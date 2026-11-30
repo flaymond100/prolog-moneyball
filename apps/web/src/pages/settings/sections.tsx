@@ -13,6 +13,7 @@ import {
   type PaPrior,
 } from '@/data/mock/model-settings.ts'
 import { useSyncHealth, useUpdateRiderProfile, type RiderProfilePatch } from '@/data/queries.ts'
+import { supabase } from '@/lib/supabase.ts'
 import { ROLE_LABELS, type StaffRole } from '@/data/role-store.ts'
 import { setTypicalError, useTypicalErrors } from '@/data/typical-error-store.ts'
 import type { Rider, RiderCohort, RiderType } from '@/data/types.ts'
@@ -216,7 +217,7 @@ export function RiderProfilesSection({ riders, role }: { riders: Rider[]; role: 
             </Button>
             {saved && (
               <p role="status" className="text-sm text-rating-band-3">
-                Profile saved (mock data, this session only).
+                {supabase ? 'Profile saved.' : 'Profile saved (mock data, this session only).'}
               </p>
             )}
           </div>
