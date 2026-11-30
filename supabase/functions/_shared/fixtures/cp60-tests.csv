@@ -1,0 +1,3 @@
+athlete_id,test_date,method,vo2max_ml_kg_min,vlamax_mmol_l_s,at_w
+x1,2026-11-25,inscyd_lab,58,0.45,245
+x3,2026-10-01,inscyd_ppd_field,,,

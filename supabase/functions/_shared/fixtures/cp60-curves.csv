@@ -1,0 +1,5 @@
+athlete_id,activity_id,ride_date,race,trainer,icu_ftp,icu_rolling_cp,icu_rolling_w_prime,icu_rolling_ftp,secs,watts
+x1,r1,2026-11-20,true,false,230,,,,"{120,180,300}","{365,323.33,290}"
+x1,r2,2026-11-22,false,true,230,238,15200,236,"{600,1200}","{265,252.5}"
+x1,r0,2026-08-01,false,false,225,231,15000,229,"{120,1200}","{400,280}"
+x2,r9,2026-11-21,false,false,,,,,"{5,30}","{900,500}"

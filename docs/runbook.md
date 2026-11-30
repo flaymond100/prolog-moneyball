@@ -248,3 +248,50 @@ pnpm dev:local    # the app against the local stack
 Sign in with `coach@example.com` (coach) or `viewer@example.com` (viewer): the magic link arrives in Mailpit at <http://127.0.0.1:54324>. `pnpm dev` without `:local` uses `apps/web/.env.local`, which points at the live project.
 
 Never load the seed into the live project: no `supabase db push --include-seed`, no pasting it into the SQL editor. `seed:derive` refuses any database that is not on localhost.
+
+## 14. 60-Day CP Check on Exported Data
+
+Checks the 60-day CP and FTP estimate (KB §10) on real rides before trusting it. It compares the estimate with intervals.icu's rolling CP and FTP and with the lab AT, per rider, for today and for each lab test date. It reads two CSV exports and prints a table with athlete ids only. It writes nothing.
+
+1. In the Supabase SQL editor, run each query below and download the result as CSV. Save both files **outside the repository** (it is public), for example in `~/prolog-data/`. Widen the 150 days so the window covers the 60 days before the oldest test.
+
+   ```sql
+   -- cp60-curves.csv: ride power curves (read-only, no body mass)
+   select c.athlete_id,
+          c.activity_id,
+          c.start_date_local::date                 as ride_date,
+          a.race,
+          a.trainer,
+          a.icu_ftp,
+          (a.raw->>'icu_rolling_cp')::numeric      as icu_rolling_cp,
+          (a.raw->>'icu_rolling_w_prime')::numeric as icu_rolling_w_prime,
+          (a.raw->>'icu_rolling_ftp')::numeric     as icu_rolling_ftp,
+          c.secs,
+          c.watts
+     from public.activity_power_curves c
+     join public.activities a on a.id = c.activity_id
+    where c.start_date_local >= current_date - 150
+    order by c.athlete_id, c.start_date_local;
+   ```
+
+   ```sql
+   -- cp60-tests.csv: lab test results
+   select athlete_id, test_date, method::text, vo2max_ml_kg_min, vlamax_mmol_l_s, at_w
+     from public.lab_tests
+    order by test_date;
+   ```
+
+2. With the local stack running (`supabase start`; the priors come from the local database), run:
+
+   ```bash
+   pnpm cp60:check --curves ~/prolog-data/cp60-curves.csv --tests ~/prolog-data/cp60-tests.csv
+   ```
+
+   A path inside the repository is refused.
+
+3. Read the table:
+   - `status` and `confidence` are as on the threshold card.
+   - Races count as maximal. The export has no W′bal depletion and no body mass, so the per-kg gates are skipped and confidence is at most medium.
+   - `cp_minus_at` is CP minus the lab AT (MLSS). CP usually sits a little above MLSS (Micheli et al. 2025), so large gaps in either direction are worth a look.
+
+4. Delete the exports when you are done.
