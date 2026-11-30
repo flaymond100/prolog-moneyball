@@ -6,7 +6,6 @@
 import {
   RIDER_TYPES,
   ratingFromBenchmark,
-  squadRatings,
   type Benchmark,
   type PaAttribute,
   type PaPriors,
@@ -110,21 +109,23 @@ export interface PaRated {
   value: number
   rating: number
   confidence: 'high' | 'low'
-  watts: number | null
-  watts_squad_rating: number | null
+  modelled: boolean
+  curve_value: number | null
+  flat_wkg: number | null
+  flat_rating: number | null
 }
 
 /**
  * The attributes PA grows for one rider. Values are rated with the active
- * benchmark set; absolute 20/60-min watts, where the rider has a squad rating,
- * are re-rated within the squad against the other squad riders' current watts.
+ * benchmark set. Where the rider has a flat rating (20 and 60 min), the
+ * projected W/kg is also rated on the flat-ground index with her body mass held
+ * constant: the factor is today's flat-equivalent W/kg over the W/kg it came
+ * from, so PA never depends on other riders (KB §6, §8).
  */
 export function paAttributes(input: {
   rated: readonly PaRated[]
   model: PaModel
   benchmarks: ReadonlyMap<string, Benchmark>
-  /** Current absolute watts of the other squad riders, per attribute. */
-  squadWatts: ReadonlyMap<RatingAttribute, readonly number[]>
 }): PaAttribute[] {
   return input.rated.map((r) => {
     const benchmark = input.benchmarks.get(r.attribute)
@@ -133,17 +134,10 @@ export function paAttributes(input: {
     const base = { attribute: r.attribute, value: r.value, confidence: r.confidence, rate }
     if (r.attribute === 'durability') {
       const { post, maxPct, ...fresh } = input.model.durability
-      return { ...base, ...fresh, retained: { ...post, maxPct }, absolute: null }
+      return { ...base, ...fresh, retained: { ...post, maxPct }, flatFactor: null }
     }
-    const others = input.squadWatts.get(r.attribute) ?? []
-    const absolute =
-      r.watts !== null && r.watts_squad_rating !== null
-        ? {
-            watts: r.watts,
-            // With a squad rating there is at least one other squad value.
-            rate: (watts: number) => squadRatings([watts, ...others])[0] ?? Number.NaN,
-          }
-        : null
-    return { ...base, ...input.model.growth[r.attribute], retained: null, absolute }
+    const ratedWkg = r.modelled && r.curve_value !== null ? r.curve_value : r.value
+    const flatFactor = r.flat_wkg !== null && r.flat_rating !== null ? r.flat_wkg / ratedWkg : null
+    return { ...base, ...input.model.growth[r.attribute], retained: null, flatFactor }
   })
 }

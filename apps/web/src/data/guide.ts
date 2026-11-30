@@ -24,7 +24,7 @@ export interface GuideWeight {
   riderType: Enums['rider_type']
   attribute: Enums['rating_attribute']
   weight: number
-  absoluteWatts: boolean
+  flatIndex: boolean
 }
 
 export interface GuidePrior {
@@ -53,7 +53,7 @@ async function fetchGuideModel(): Promise<GuideModel | null> {
       .select(
         'set_id, attribute, method, unit, mean, sd, anchor_values, anchor_ratings, status, citation',
       ),
-    supabase.from('ca_weights').select('rider_type, attribute, weight, absolute_watts'),
+    supabase.from('ca_weights').select('rider_type, attribute, weight, flat_index'),
     supabase.from('model_priors').select('key, model, value, unit, label, status').order('key'),
   ])
   for (const result of [sets, points, weights, priors]) {
@@ -79,7 +79,7 @@ async function fetchGuideModel(): Promise<GuideModel | null> {
       riderType: w.rider_type,
       attribute: w.attribute,
       weight: w.weight,
-      absoluteWatts: w.absolute_watts,
+      flatIndex: w.flat_index,
     })),
     priors: (priors.data ?? []).map((p) => ({
       key: p.key,

@@ -179,14 +179,14 @@ export class SupabaseRatingsStore implements RatingsStore {
     return [...latest.values()]
   }
 
-  async curvePriors(): Promise<PriorRow[]> {
+  async ratingPriors(): Promise<PriorRow[]> {
     return rows(
       await this.db
         .from('model_priors')
         .select('key, value')
-        .eq('model', 'curve')
+        .in('model', ['curve', 'ratings'])
         .overrideTypes<PriorRow[], { merge: false }>(),
-      'read curve priors',
+      'read rating priors',
     )
   }
 

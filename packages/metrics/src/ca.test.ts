@@ -43,7 +43,7 @@ const WEIGHTS: CaWeight[] = Object.entries(MATRIX).flatMap(([attribute, row]) =>
     riderType,
     attribute,
     weight: row[i] ?? Number.NaN,
-    absoluteWatts: riderType === 'rouleur_tt' && (attribute === 'p20m' || attribute === 'p60m'),
+    flatIndex: riderType === 'rouleur_tt' && (attribute === 'p20m' || attribute === 'p60m'),
   })),
 )
 
@@ -55,15 +55,15 @@ function rated(
   attribute: string,
   rating: number,
   confidence: 'high' | 'low' = 'high',
-  absoluteRating: number | null = null,
+  flatRating: number | null = null,
 ): CaRating {
-  return { attribute, rating, absoluteRating, confidence }
+  return { attribute, rating, flatRating, confidence }
 }
 
 describe('currentAbility', () => {
   it('reproduces the hand-worked climber of the mock data (CA 13.9)', () => {
     // Ratings 10, 10, 11 (low), 15, 14, 14, durability 14, VO2max 15; type
-    // probabilities from her shape vector. Her absolute ratings equal the W/kg ones.
+    // probabilities from her shape vector. Her flat ratings equal the W/kg ones.
     const probs = {
       sprinter: 0,
       puncheur: 0.000007,
@@ -127,9 +127,9 @@ describe('currentAbility', () => {
     expect(withLab).toBeCloseTo(930 / 75, 12)
   })
 
-  it('rates Rouleur/TT 20 and 60 min on absolute watts', () => {
+  it('rates Rouleur/TT 20 and 60 min on the flat-ground index', () => {
     const ratings = [rated('p5m', 12), rated('p20m', 10, 'high', 18), rated('p60m', 10, 'high', 16)]
-    // Rouleur/TT: 5 min 10, 20 min 25, 60 min 20, on the absolute ratings.
+    // Rouleur/TT: 5 min 10, 20 min 25, 60 min 20, on the flat ratings.
     expect(currentAbility(only('rouleur_tt'), WEIGHTS, ratings)).toBeCloseTo(
       (10 * 12 + 25 * 18 + 20 * 16) / 55,
       12,
@@ -147,7 +147,7 @@ describe('currentAbility', () => {
     )
   })
 
-  it('drops the absolute share when there is no absolute rating', () => {
+  it('drops the flat share when there is no flat rating', () => {
     const ca = currentAbility(only('rouleur_tt'), WEIGHTS, [rated('p5m', 12), rated('p20m', 10)])
     expect(ca).toBeCloseTo(12, 12)
   })

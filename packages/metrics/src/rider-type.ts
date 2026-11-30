@@ -19,8 +19,8 @@ export interface RiderTypePriors {
   sprinterBonus: { score: number; vlamaxMin: number }
   /** Added to the climber score when body mass ≤ `massMaxKg`. */
   climberBonus: { score: number; massMaxKg: number }
-  /** Added to the Rouleur/TT score when absolute 20-min power ≥ this squad percentile (0–100). */
-  rouleurTtBonus: { score: number; abs20mPercentileMin: number }
+  /** Added to the Rouleur/TT score when flat-equivalent 20-min W/kg ≥ this squad percentile (0–100). */
+  rouleurTtBonus: { score: number; flat20mPercentileMin: number }
 }
 
 export interface RiderTypeInput {
@@ -29,8 +29,8 @@ export interface RiderTypeInput {
   /** Latest lab VLamax in mmol/L/s, if any. */
   vlamax: number | null
   bodyMassKg: number | null
-  /** Squad percentile (0–100) of the rider's absolute 20-min power, if any. */
-  abs20mSquadPercentile: number | null
+  /** Squad percentile (0–100) of the rider's flat-equivalent 20-min W/kg, if any. */
+  flat20mSquadPercentile: number | null
 }
 
 /** One value per type. */
@@ -90,8 +90,8 @@ export function riderTypeProbs(
     bonus.climber = climberBonus.score
   }
   if (
-    input.abs20mSquadPercentile !== null &&
-    input.abs20mSquadPercentile >= rouleurTtBonus.abs20mPercentileMin
+    input.flat20mSquadPercentile !== null &&
+    input.flat20mSquadPercentile >= rouleurTtBonus.flat20mPercentileMin
   ) {
     bonus.rouleur_tt = rouleurTtBonus.score
   }

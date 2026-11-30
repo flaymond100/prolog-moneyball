@@ -53,7 +53,7 @@ const WEIGHTS: CaWeight[] = Object.entries(MATRIX).flatMap(([attribute, row]) =>
     riderType,
     attribute,
     weight: row[i] ?? Number.NaN,
-    absoluteWatts: riderType === 'rouleur_tt' && (attribute === 'p20m' || attribute === 'p60m'),
+    flatIndex: riderType === 'rouleur_tt' && (attribute === 'p20m' || attribute === 'p60m'),
   })),
 )
 /** Every type weighs 5-min power only, so CA is its rating. */
@@ -61,7 +61,7 @@ const P5M_ONLY: CaWeight[] = RIDER_TYPES.map((riderType) => ({
   riderType,
   attribute: 'p5m',
   weight: 100,
-  absoluteWatts: false,
+  flatIndex: false,
 }))
 
 /** A rating scale on which value 1 rates `rating` and +10% adds 2.5 points. */
@@ -89,7 +89,7 @@ function attribute(name: string, rating: number, extra: Partial<PaAttribute> = {
     ...growth,
     rate: scale(rating),
     retained: null,
-    absolute: null,
+    flatFactor: null,
     ...extra,
   }
 }
@@ -310,9 +310,7 @@ describe('potentialAbility', () => {
         input({
           age: 18,
           trainingAge: 0,
-          weights: [
-            { riderType: 'all_rounder', attribute: name, weight: 100, absoluteWatts: false },
-          ],
+          weights: [{ riderType: 'all_rounder', attribute: name, weight: 100, flatIndex: false }],
         }),
         huge,
       ).p50
@@ -334,7 +332,7 @@ describe('potentialAbility', () => {
               riderType: 'all_rounder',
               attribute: 'durability',
               weight: 100,
-              absoluteWatts: false,
+              flatIndex: false,
             },
           ],
           attributes: [a],
@@ -356,20 +354,21 @@ describe('potentialAbility', () => {
     expect(only({ ...durability(102, 10), cap: 0 }, { ...FIXED, g0Median: 5 })).toBeCloseTo(10, 10)
   })
 
-  it('grows absolute watts like the W/kg value and rates them on their own scale', () => {
+  it('rates the projected W/kg on the flat-ground index with body mass held constant', () => {
     const rouleur = { ...ONLY_ALL_ROUNDER, all_rounder: 0, rouleur_tt: 1 }
     const result = potentialAbility(
       input({
         age: 18,
         trainingAge: 0,
         typeProbs: rouleur,
-        weights: [{ riderType: 'rouleur_tt', attribute: 'p20m', weight: 100, absoluteWatts: true }],
-        attributes: [attribute('p20m', 10, { absolute: { watts: 200, rate: (w) => w / 20 } })],
+        weights: [{ riderType: 'rouleur_tt', attribute: 'p20m', weight: 100, flatIndex: true }],
+        // 10 W/kg grows to 12 (cap +20%); × 1.25 flat factor = 15, rated as is.
+        attributes: [attribute('p20m', 12, { value: 10, rate: (v) => v, flatFactor: 1.25 })],
       }),
       { ...FIXED, g0Median: 5 },
     )
-    // 200 W × 1.2 = 240 W, rated 12; the W/kg rating does not count for this type.
-    expect(result.p50).toBeCloseTo(12, 10)
+    // The plain W/kg rating (12) does not count for this type.
+    expect(result.p50).toBeCloseTo(15, 10)
   })
 
   it('peaks at the type-weighted peak age', () => {

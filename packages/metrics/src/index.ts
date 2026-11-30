@@ -34,6 +34,7 @@ export {
   type HrvReading,
   type LnRmssdStats,
 } from './hrv.ts'
+export { flatEquivalentWkg } from './flat.ts'
 export { isMeaningfulChange } from './lab.ts'
 export {
   annualChange,

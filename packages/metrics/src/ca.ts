@@ -22,23 +22,23 @@ export interface CaWeight {
   riderType: RiderType
   attribute: string
   weight: number
-  /** The type rates this attribute on absolute watts, not W/kg (Rouleur/TT 20 and 60 min). */
-  absoluteWatts: boolean
+  /** The type rates this attribute on the flat-ground index, not W/kg (Rouleur/TT 20 and 60 min, KB §6). */
+  flatIndex: boolean
 }
 
 /** A rider's rating for one attribute. */
 export interface CaRating {
   attribute: string
   rating: number
-  /** Rating of the absolute watts, where the attribute has one. */
-  absoluteRating: number | null
+  /** Rating of the flat-equivalent W/kg, where the attribute has one. */
+  flatRating: number | null
   confidence: 'high' | 'low'
 }
 
 /**
  * CA = Σ w·c·r ÷ Σ w·c, with w = Σ p_t · W_t for the type probabilities p,
  * c the confidence factor and r the rating. A type that rates an attribute
- * on absolute watts contributes its share of w to the absolute rating. An
+ * on the flat-ground index contributes its share of w to the flat rating. An
  * attribute without a rating drops out and the rest renormalise; null when
  * nothing is left.
  */
@@ -53,7 +53,7 @@ export function currentAbility(
   for (const w of weights) {
     const rated = byAttribute.get(w.attribute)
     if (!rated) continue
-    const rating = w.absoluteWatts ? rated.absoluteRating : rated.rating
+    const rating = w.flatIndex ? rated.flatRating : rated.rating
     if (rating === null) continue
     const wc = typeProbs[w.riderType] * w.weight * CONFIDENCE_FACTOR[rated.confidence]
     weighted += wc * rating

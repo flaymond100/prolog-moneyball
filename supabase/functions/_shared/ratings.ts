@@ -6,6 +6,7 @@
 
 import {
   fitOmpd,
+  flatEquivalentWkg,
   mean,
   ompdPower,
   ratingFromBenchmark,
@@ -34,8 +35,11 @@ const POWER_SECS: ReadonlyMap<RatingAttribute, number> = new Map([
 /** The power–duration curve is fitted to the bests of the last 84 days, like the ratings. */
 const CURVE_WINDOW_DAYS = 84
 
-/** Rouleur/TT attributes, also rated on absolute watts within the squad (KB §6–7). */
-const ABSOLUTE_WATTS: ReadonlySet<RatingAttribute> = new Set(['p20m', 'p60m'])
+/**
+ * Rouleur/TT attributes: rated on the flat-ground index for CA and PA (KB §6–7),
+ * and on absolute watts within the squad for the app's W view.
+ */
+const ROULEUR_ATTRIBUTES: ReadonlySet<RatingAttribute> = new Set(['p20m', 'p60m'])
 
 /**
  * The retained-% values behind the durability rating: 5 and 20 min after 20
@@ -93,6 +97,9 @@ export interface RatingRow {
   watts_squad_rating: number | null
   /** Rated on the fitted curve: no maximal effort at this duration in 84 days (KB §6). */
   modelled: boolean
+  /** Flat-equivalent W/kg of the rated value and its rating; 20 and 60 min only (KB §6). */
+  flat_wkg: number | null
+  flat_rating: number | null
   /** The fitted curve's value in the attribute's unit; null without a fit. */
   curve_value: number | null
   computed_at: string
@@ -105,8 +112,8 @@ export interface RatingsStore {
   powerProfile(asOf: string): Promise<PowerProfileRow[]>
   durabilityProfile(asOf: string): Promise<DurabilityProfileRow[]>
   latestVo2max(asOf: string): Promise<Vo2maxRow[]>
-  /** The `curve` priors (KB §6). */
-  curvePriors(): Promise<PriorRow[]>
+  /** The `curve` and `ratings` priors (KB §6). */
+  ratingPriors(): Promise<PriorRow[]>
   ridePowerPoints(from: string, to: string, secs: readonly number[]): Promise<RidePowerPoint[]>
   /** Writes the fitted Pmax into the day's rider_cp_estimates rows that exist. */
   updateCpPmax(asOf: string, pmax: ReadonlyMap<string, number>): Promise<void>
@@ -160,6 +167,20 @@ export function parseCurvePriors(rows: readonly PriorRow[]): CurvePriors {
     tau: number('curve.expectile_tau'),
     gridS: grid,
     untestedRatio: number('curve.untested_ratio'),
+  }
+}
+
+export interface FlatPriors {
+  massExponent: number
+  referenceMassKg: number
+}
+
+/** The flat-ground index priors from model_priors; throws when one is missing. */
+export function parseFlatPriors(rows: readonly PriorRow[]): FlatPriors {
+  const number = priorNumbers(rows)
+  return {
+    massExponent: number('flat.mass_exponent'),
+    referenceMassKg: number('flat.reference_mass_kg'),
   }
 }
 
@@ -226,6 +247,8 @@ interface Rated {
   modelled: boolean
   confidence: Confidence
   watts: number | null
+  /** Flat-equivalent W/kg of the rated value (20 and 60 min). */
+  flatWkg: number | null
 }
 
 /** The squad-relative rating of each squad rider's value; null for everyone else. */
@@ -253,6 +276,8 @@ export function rateRiders(input: {
   vo2max: readonly Vo2maxRow[]
   /** Fitted curves per rider; a rider without one is rated on her bests alone. */
   curves?: ReadonlyMap<string, RiderCurve>
+  /** Flat-ground index priors; without them no flat rating is written. */
+  flat?: FlatPriors
 }): { rows: RatingRow[]; withoutWeight: number; withoutBenchmark: RatingAttribute[] } {
   const { asOf, computedAt, benchmarks } = input
   const active = new Set(input.riders.map((rider) => rider.athlete_id))
@@ -280,15 +305,28 @@ export function rateRiders(input: {
     const curveValue =
       curveWatts === undefined ? null : (curveWatts * row.best_84d_wkg) / row.best_84d_w
     const modelled = curveValue !== null && curve?.untested.has(row.attribute) === true
+    const ratedValue = modelled ? curveValue : row.best_84d_wkg
+    // Flat-ground index with the body mass of the best effort (KB §6).
+    const flat = input.flat
+    const flatWkg =
+      flat && ROULEUR_ATTRIBUTES.has(row.attribute)
+        ? flatEquivalentWkg(
+            ratedValue,
+            row.best_84d_w / row.best_84d_wkg,
+            flat.massExponent,
+            flat.referenceMassKg,
+          )
+        : null
     add({
       athlete_id: row.athlete_id,
       attribute: row.attribute,
       value: row.best_84d_wkg,
-      ratedValue: modelled ? curveValue : row.best_84d_wkg,
+      ratedValue,
       curveValue,
       modelled,
       confidence: modelled ? 'low' : row.confidence,
-      watts: ABSOLUTE_WATTS.has(row.attribute) ? row.best_84d_w : null,
+      watts: ROULEUR_ATTRIBUTES.has(row.attribute) ? row.best_84d_w : null,
+      flatWkg,
     })
   }
   const retained = new Map<string, number[]>()
@@ -319,6 +357,7 @@ export function rateRiders(input: {
       modelled: false,
       confidence: 'low',
       watts: null,
+      flatWkg: null,
     })
   }
   for (const row of input.vo2max) {
@@ -332,6 +371,7 @@ export function rateRiders(input: {
       // As for durability: no confidence rule in KB §6.
       confidence: 'high',
       watts: null,
+      flatWkg: null,
     })
   }
 
@@ -359,6 +399,8 @@ export function rateRiders(input: {
         watts_squad_rating: wattsSquadRating[i] ?? null,
         modelled: row.modelled,
         curve_value: row.curveValue,
+        flat_wkg: row.flatWkg,
+        flat_rating: row.flatWkg === null ? null : ratingFromBenchmark(row.flatWkg, benchmark),
         computed_at: computedAt,
       })
     }
@@ -401,7 +443,9 @@ export async function runComputeRatings(options: {
   const benchmarks = await store.activeBenchmarks()
   if (!benchmarks) throw new Error('No benchmark set is active')
 
-  const curvePriors = parseCurvePriors(await store.curvePriors())
+  const priorRows = await store.ratingPriors()
+  const curvePriors = parseCurvePriors(priorRows)
+  const flat = parseFlatPriors(priorRows)
   const [riders, powerProfile, durability, vo2max, points] = await Promise.all([
     store.riders(),
     store.powerProfile(asOf),
@@ -420,6 +464,7 @@ export async function runComputeRatings(options: {
     durability,
     vo2max,
     curves,
+    flat,
   })
   const deleted = await store.replaceRatings(asOf, benchmarks.set_id, computedAt, rows)
   await store.updateCpPmax(

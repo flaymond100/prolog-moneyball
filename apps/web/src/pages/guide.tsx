@@ -174,8 +174,8 @@ function WeightsTable({ model }: { model: GuideModel }) {
                 return (
                   <td key={t} className={`${td} text-right tabular-nums`}>
                     {w ? `${formatNumber(w.weight)}%` : '—'}
-                    {w?.absoluteWatts && (
-                      <span className="block text-xs text-muted-foreground">absolute W</span>
+                    {w?.flatIndex && (
+                      <span className="block text-xs text-muted-foreground">flat index</span>
                     )}
                   </td>
                 )
@@ -486,8 +486,8 @@ P(type)   = softmax(score ÷ τ)        τ = ${p('type.softmax_tau', 0)}`}
               <strong>Bonuses:</strong> Sprinter +{p('type.bonus.sprinter', 1)} when lab VLamax ≥{' '}
               {p('type.bonus.sprinter_vlamax_min', 1)} mmol/L/s; Climber +
               {p('type.bonus.climber', 1)} when body mass ≤ {p('type.bonus.climber_mass_max', 0)}{' '}
-              kg; Rouleur/TT +{p('type.bonus.rouleur_tt', 1)} when absolute 20-minute power is at or
-              above the squad&rsquo;s {p('type.bonus.rouleur_tt_abs20_percentile_min', 0)}th
+              kg; Rouleur/TT +{p('type.bonus.rouleur_tt', 1)} when flat-equivalent 20-minute W/kg is
+              at or above the squad&rsquo;s {p('type.bonus.rouleur_tt_abs20_percentile_min', 0)}th
               percentile.
             </>,
             <>
@@ -508,7 +508,9 @@ P(type)   = softmax(score ÷ τ)        τ = ${p('type.softmax_tau', 0)}`}
           weights blended by how likely each rider type is.
         </p>
         <Formula>
-          {`weight of attribute i:  wᵢ = Σ P(type) × W(type, i)
+          {`flat-equivalent W/kg = W/kg × (body mass ÷ ${p('flat.reference_mass_kg', 0)} kg)^(1 − ${p('flat.mass_exponent', 2)})
+
+weight of attribute i:  wᵢ = Σ P(type) × W(type, i)
 CA = Σ wᵢ × cᵢ × ratingᵢ ÷ Σ wᵢ × cᵢ
 
 c = 1.0 high confidence, 0.5 low confidence
@@ -517,8 +519,12 @@ a missing attribute (e.g. no lab test) drops out and the rest re-weight`}
         <Bullets
           items={[
             <>
-              For Rouleur/TT, the 20 and 60-minute shares use the squad-relative rating of absolute
-              watts; every other type uses W/kg.
+              For Rouleur/TT, the 20 and 60-minute shares use the flat-ground index: on the flat,
+              ability scales with power per kg^{p('flat.mass_exponent', 2)} rather than per kg
+              (Padilla et al. 1999). The W/kg is converted to what a{' '}
+              {p('flat.reference_mass_kg', 0)}-kg rider would need and rated with the same
+              benchmark, so a heavier rider gains and a lighter one loses a little, and no rating
+              depends on who else is in the squad. Every other type uses W/kg.
             </>,
             <>Shown as 1–20 with one decimal, as 0–200 (CA × 10) and as stars (CA ÷ 4).</>,
           ]}

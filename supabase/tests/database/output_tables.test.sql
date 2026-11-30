@@ -4,7 +4,7 @@ truncate public.athletes, public.sync_runs, public.edit_history cascade;
 delete from auth.users where email in ('coach@example.com', 'viewer@example.com');
 create extension if not exists pgtap with schema extensions;
 
-select plan(46);
+select plan(49);
 
 -- Fixtures (as postgres) ------------------------------------------------------
 
@@ -79,6 +79,15 @@ select throws_ok(
   $$insert into public.rider_ratings (athlete_id, as_of, set_id, attribute, value, rating, confidence, modelled)
     values ('i1', '2026-10-20', 'female-pro-coggan-v1', 'p5s', 14, 13, 'low', true)$$,
   '23514', null, 'rider_ratings: a modelled rating has a curve value');
+select has_column('public', 'rider_ratings', 'flat_rating', 'rider_ratings: flat-ground rating (TODO 12.5)');
+select throws_ok(
+  $$insert into public.rider_ratings (athlete_id, as_of, set_id, attribute, value, rating, confidence, flat_wkg, flat_rating)
+    values ('i1', '2026-10-20', 'female-pro-coggan-v1', 'p5m', 5, 12, 'high', 4.9, 11.5)$$,
+  '23514', null, 'rider_ratings: flat-ground index only for 20 and 60 min');
+select is(
+  (select label from public.model_priors where key = 'type.bonus.rouleur_tt_abs20_percentile_min'),
+  'Rouleur/TT Bonus: Minimum Squad Percentile of Flat-Equivalent 20-Min W/kg',
+  'the Rouleur/TT bonus prior names the flat-equivalent W/kg');
 
 select throws_ok(
   $$insert into public.rider_ca_pa (athlete_id, as_of, set_id, ca, primary_type, type_probs, pa_p10, pa_p50, pa_p90, model_version, seed)

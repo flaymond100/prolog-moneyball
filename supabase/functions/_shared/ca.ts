@@ -30,7 +30,7 @@ export const MODEL_VERSION = 'v2'
 
 /** The shape vector's attributes, in its order (KB §7). */
 const POWER_ATTRIBUTES: readonly RatingAttribute[] = ['p5s', 'p30s', 'p1m', 'p5m', 'p20m', 'p60m']
-const ABSOLUTE_20_MIN: RatingAttribute = 'p20m'
+const FLAT_20_MIN: RatingAttribute = 'p20m'
 
 // Inputs --------------------------------------------------------------------
 
@@ -51,8 +51,12 @@ export interface RatedAttribute {
   value: number
   rating: number
   confidence: Confidence
-  watts: number | null
-  watts_squad_rating: number | null
+  /** Rated on the fitted curve (KB §6); the rating is then taken from curve_value. */
+  modelled: boolean
+  curve_value: number | null
+  /** Flat-equivalent W/kg and its rating, 20 and 60 min (KB §6). */
+  flat_wkg: number | null
+  flat_rating: number | null
 }
 
 // Output --------------------------------------------------------------------
@@ -148,7 +152,7 @@ export function parseRiderTypePriors(rows: readonly PriorRow[]): RiderTypePriors
     },
     rouleurTtBonus: {
       score: number('type.bonus.rouleur_tt'),
-      abs20mPercentileMin: number('type.bonus.rouleur_tt_abs20_percentile_min'),
+      flat20mPercentileMin: number('type.bonus.rouleur_tt_abs20_percentile_min'),
     },
   }
 }
@@ -190,23 +194,12 @@ export function rateAbility(input: {
     else byRider.set(rated.athlete_id, [rated])
   }
 
-  // Squad percentile of absolute 20-min power, for the Rouleur/TT bonus.
+  // Squad percentile of flat-equivalent 20-min W/kg, for the Rouleur/TT bonus (KB §7).
   const squad = input.riders.filter((rider) => rider.in_squad)
-  const abs20m = (athleteId: string): number | null =>
-    byRider.get(athleteId)?.find((r) => r.attribute === ABSOLUTE_20_MIN)?.watts ?? null
-  const percentiles = squadPercentiles(squad.map((rider) => abs20m(rider.athlete_id)))
-  const abs20mPercentile = new Map(squad.map((rider, i) => [rider.athlete_id, percentiles[i]]))
-  const inSquad = new Set(squad.map((rider) => rider.athlete_id))
-
-  // Squad riders' absolute watts per attribute, to re-rate a projected value among them.
-  const squadWatts = (athleteId: string): Map<RatingAttribute, number[]> => {
-    const others = new Map<RatingAttribute, number[]>()
-    for (const r of input.ratings) {
-      if (r.watts === null || r.athlete_id === athleteId || !inSquad.has(r.athlete_id)) continue
-      others.set(r.attribute, [...(others.get(r.attribute) ?? []), r.watts])
-    }
-    return others
-  }
+  const flat20m = (athleteId: string): number | null =>
+    byRider.get(athleteId)?.find((r) => r.attribute === FLAT_20_MIN)?.flat_wkg ?? null
+  const percentiles = squadPercentiles(squad.map((rider) => flat20m(rider.athlete_id)))
+  const flat20mPercentile = new Map(squad.map((rider, i) => [rider.athlete_id, percentiles[i]]))
 
   const rows: CaRow[] = []
   let withoutPowerProfile = 0
@@ -226,7 +219,7 @@ export function rateAbility(input: {
         powerRatings,
         vlamax: input.vlamax.get(rider.athlete_id) ?? null,
         bodyMassKg: input.bodyMass.get(rider.athlete_id) ?? null,
-        abs20mSquadPercentile: abs20mPercentile.get(rider.athlete_id) ?? null,
+        flat20mSquadPercentile: flat20mPercentile.get(rider.athlete_id) ?? null,
       },
       input.priors,
     )
@@ -238,7 +231,7 @@ export function rateAbility(input: {
       rated.map((r) => ({
         attribute: r.attribute,
         rating: r.rating,
-        absoluteRating: r.watts_squad_rating,
+        flatRating: r.flat_rating,
         confidence: r.confidence,
       })),
     )
@@ -264,7 +257,6 @@ export function rateAbility(input: {
             rated,
             model: input.paModel,
             benchmarks: input.benchmarks,
-            squadWatts: squadWatts(rider.athlete_id),
           }),
           ca,
           vo2maxRating: rating('vo2max'),

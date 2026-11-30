@@ -1,11 +1,12 @@
 import { ompdPower, type Benchmark } from '@prolog/metrics'
 import { describe, expect, it } from 'vitest'
 import type { RidePowerPoint } from './cp60.ts'
-import { CURVE_PRIOR_ROWS } from './test-helpers.ts'
+import { CURVE_PRIOR_ROWS, FLAT_PRIOR_ROWS } from './test-helpers.ts'
 import {
   fitRiderCurves,
   parseAsOf,
   parseCurvePriors,
+  parseFlatPriors,
   rateRiders,
   runComputeRatings,
   type BenchmarkSet,
@@ -129,6 +130,8 @@ describe('rateRiders', () => {
         watts_squad_rating: null,
         modelled: false,
         curve_value: null,
+        flat_wkg: null,
+        flat_rating: null,
         computed_at: COMPUTED_AT,
       },
     ])
@@ -323,8 +326,8 @@ class FakeRatingsStore implements RatingsStore {
     this.asked.push(`vo2max ${asOf}`)
     return Promise.resolve(this.vo2max)
   }
-  curvePriors() {
-    return Promise.resolve(CURVE_PRIOR_ROWS)
+  ratingPriors() {
+    return Promise.resolve([...CURVE_PRIOR_ROWS, ...FLAT_PRIOR_ROWS])
   }
   ridePowerPoints(from: string, to: string) {
     this.asked.push(`points ${from}–${to}`)
@@ -525,5 +528,25 @@ describe('rateRiders with fitted curves', () => {
     const result = await runComputeRatings({ store, asOf: AS_OF, now: new Date(COMPUTED_AT) })
     expect(result.modelled).toBe(1)
     expect(Math.abs((store.pmax.get('a') ?? 0) - 900) / 900).toBeLessThan(0.05)
+  })
+})
+
+describe('rateRiders: flat-ground index (KB §6)', () => {
+  it('writes the flat-equivalent W/kg and its rating for 20 and 60 min only', () => {
+    // 52 kg at 4.40 W/kg: flat-equivalent 3.992 W/kg (fixture 8).
+    const { rows } = rateRiders({
+      asOf: AS_OF,
+      computedAt: COMPUTED_AT,
+      benchmarks: KB_SET,
+      riders: squad('a'),
+      powerProfile: [power('a', 'p20m', 4.4, 4.4 * 52), power('a', 'p5m', 5, 5 * 52)],
+      durability: [],
+      vo2max: [],
+      flat: parseFlatPriors(FLAT_PRIOR_ROWS),
+    })
+    const p20m = find(rows, 'a', 'p20m')
+    expect(p20m.flat_wkg).toBeCloseTo(3.992, 3)
+    expect(p20m.flat_rating).toBeLessThan(p20m.rating)
+    expect(find(rows, 'a', 'p5m')).toMatchObject({ flat_wkg: null, flat_rating: null })
   })
 })
