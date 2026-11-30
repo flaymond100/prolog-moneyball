@@ -80,6 +80,7 @@ export function parsePaModel(rows: readonly PriorRow[]): PaModel {
       g0Median: number('gain.g0_median'),
       g0SigmaFactor: number('gain.g0_sigma_factor'),
       gainDecay: number('gain.decay'),
+      capLogSd: number('cap.log_sd'),
       taper,
       modifiers: {
         vo2maxRatingGap: number('modifier.vo2max_rating_gap'),

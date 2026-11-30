@@ -472,9 +472,11 @@ PA is the CA a rider is projected to reach at her **peak age**: the median (P50)
 g_0 = \tilde{g}_0 \cdot e^{\sigma z_1}, \quad \sigma = \ln(1.5)
 \qquad
 \text{peak} = \sum_t P(t)\,\text{peak}_t + 1.5\, z_2
+\qquad
+\kappa = e^{0.4\, z_3}
 ```
 
-Here z₁ and z₂ are standard normal (Box–Muller from a mulberry32 stream), g̃₀ = 0.10 is the median and the peak-age noise SD is 1.5 years.
+Here z₁, z₂ and z₃ are standard normal (Box–Muller from a mulberry32 stream), g̃₀ = 0.10 is the median and the peak-age noise SD is 1.5 years. κ is the draw's **cap factor** _(prior: `cap.log_sd` 0.4, metrics v2)_, shared by every attribute in the draw.
 
 **Annual change** of an attribute in the year starting at age a, with training age t:
 
@@ -499,24 +501,26 @@ From age 31, once f = 0 (at or after peak + 2), every attribute **declines** by 
 > **Example.** Training age 1, g₀ = 0.10, m = 1 (5 or 20 min), well before peak:
 > 0.10 × e^(−0.35) ≈ **7 %** a year. Training age 4 gives ≈ 2.5 %, and 8 or more gives ≤ 0.6 %.
 
-**Growth to the peak.** Over Y = max(1, peak − age) years (a final part-year counts pro rata), capped:
+**Growth to the peak.** Over Y = max(1, peak − age) years (a final part-year counts pro rata), capped at the drawn cap:
 
 ```math
-G = \min\!\left(\prod_{y=0}^{\lceil Y \rceil - 1} \bigl(1 + \Delta(a+y,\, t+y)\cdot \min(1, Y-y)\bigr),\ 1 + \text{cap}\right)
+G = \min\!\left(\prod_{y=0}^{\lceil Y \rceil - 1} \bigl(1 + \Delta(a+y,\, t+y)\cdot \min(1, Y-y)\bigr),\ 1 + \text{cap}\cdot\kappa\right)
 ```
+
+The caps below are the medians. Drawing them per simulation keeps the band widening as training age falls; with a fixed cap most young riders' draws ended on it and the band narrowed again.
 
 **Durations, multipliers and caps** _(prior)_
 
-| Attribute          | Multiplier m | Cap on total gain |
-| ------------------ | ------------ | ----------------- |
-| 5 s                | 0.3          | +8 %              |
-| 30 s               | 0.5          | +12 %             |
-| 1 min              | 0.7          | +12 %             |
-| 5 min              | 1.0          | +20 %             |
-| 20 min             | 1.0          | +20 %             |
-| 60 min             | 1.1          | +20 %             |
-| Post-fatigue power | 1.3          | +20 %             |
-| VO2max             | 0.8          | +10 %             |
+| Attribute          | Multiplier m | Median cap on total gain |
+| ------------------ | ------------ | ------------------------ |
+| 5 s                | 0.3          | +8 %                     |
+| 30 s               | 0.5          | +12 %                    |
+| 1 min              | 0.7          | +12 %                    |
+| 5 min              | 1.0          | +20 %                    |
+| 20 min             | 1.0          | +20 %                    |
+| 60 min             | 1.1          | +20 %                    |
+| Post-fatigue power | 1.3          | +20 %                    |
+| VO2max             | 0.8          | +10 %                    |
 
 **Durability** grows as a ratio of two growth factors. Fresh power grows with the mean of the 5 and 20-min multipliers, post-fatigue power with 1.3:
 
@@ -749,7 +753,7 @@ The estimate is **shown and tracked only**: it does not enter ratings, rider typ
 From [`TODO.md`](TODO.md); each needs a decision from Kosta before the model changes.
 
 - **Durability measure.** Retained % from training rides understates durability. How should it be measured and shown?
-- **PA band for the youngest riders.** The gain caps bind first for them, which narrows the band again instead of widening it.
+- **How often young riders' draws end on the cap.** With `cap.log_sd` 0.4 the band widens for the youngest riders again, but for an 18-year-old with training age 0 most draws still end on their (drawn) cap: about 83 % for 5 min (89 % with a fixed cap), 65 % for 5 s, 96 % for VO2max. The build guide expected under half; a wider spread or higher median caps would be needed for that.
 - **Reference mass for the flat-ground index.** 60 kg for now; confirm, or use the benchmark population's mean body mass.
 - **Readiness minimum.** Whether ≥ 3 readings in 7 days fits every marker, not just HRV.
 - **HRV method.** One morning chest-strap method for the squad; overnight watch HRV is not comparable.
