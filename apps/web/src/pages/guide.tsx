@@ -484,11 +484,14 @@ P(type)   = softmax(score ÷ τ)        τ = ${p('type.softmax_tau', 0)}`}
           items={[
             <>
               <strong>Bonuses:</strong> Sprinter +{p('type.bonus.sprinter', 1)} when lab VLamax ≥{' '}
-              {p('type.bonus.sprinter_vlamax_min', 1)} mmol/L/s; Climber +
-              {p('type.bonus.climber', 1)} when body mass ≤ {p('type.bonus.climber_mass_max', 0)}{' '}
-              kg; Rouleur/TT +{p('type.bonus.rouleur_tt', 1)} when flat-equivalent 20-minute W/kg is
-              at or above the squad&rsquo;s {p('type.bonus.rouleur_tt_abs20_percentile_min', 0)}th
-              percentile.
+              {p('type.bonus.sprinter_vlamax_min', 1)} mmol/L/s; Rouleur/TT +
+              {p('type.bonus.rouleur_tt', 1)} when flat-equivalent 20-minute W/kg is at or above the
+              squad&rsquo;s {p('type.bonus.rouleur_tt_abs20_percentile_min', 0)}th percentile.
+            </>,
+            <>
+              <strong>No body-mass bonus:</strong> rider type never reads body mass. A weight
+              threshold would work as a weight target, and the W/kg shape already shows climbing
+              ability.
             </>,
             <>
               <strong>Override:</strong> a type set in Settings replaces the result and CA then uses

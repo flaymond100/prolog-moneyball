@@ -20,7 +20,6 @@ const PRIORS: RiderTypePriors = {
   },
   tau: 4,
   sprinterBonus: { score: 0.5, vlamaxMin: 0.6 },
-  climberBonus: { score: 0.5, massMaxKg: 55 },
   rouleurTtBonus: { score: 0.5, flat20mPercentileMin: 60 },
 }
 
@@ -33,7 +32,7 @@ const FLAT = [12, 12, 12, 12, 12, 12]
 
 function probs(powerRatings: number[], extra: Partial<RiderTypeInput> = {}, priors = PRIORS) {
   return riderTypeProbs(
-    { powerRatings, vlamax: null, bodyMassKg: null, flat20mSquadPercentile: null, ...extra },
+    { powerRatings, vlamax: null, flat20mSquadPercentile: null, ...extra },
     priors,
   )
 }
@@ -104,15 +103,6 @@ describe('riderTypeProbs', () => {
     expect(probs(FLAT, { vlamax: 0.59 })).toEqual(base)
   })
 
-  it('adds the climber bonus up to 55 kg body mass', () => {
-    const base = probs(FLAT)
-    expect(odds(probs(FLAT, { bodyMassKg: 55 }), 'climber')).toBeCloseTo(
-      odds(base, 'climber') * oddsGain,
-      12,
-    )
-    expect(probs(FLAT, { bodyMassKg: 55.1 })).toEqual(base)
-  })
-
   it('adds the Rouleur/TT bonus from the squad’s 60th percentile of flat-equivalent 20-min W/kg', () => {
     const base = probs(FLAT)
     expect(odds(probs(FLAT, { flat20mSquadPercentile: 60 }), 'rouleur_tt')).toBeCloseTo(
@@ -124,9 +114,12 @@ describe('riderTypeProbs', () => {
 
   it('applies each bonus to its own type only', () => {
     const base = probs(FLAT)
-    const all = probs(FLAT, { vlamax: 0.9, bodyMassKg: 50, flat20mSquadPercentile: 100 })
-    expect(odds(all, 'puncheur')).toBeCloseTo(odds(base, 'puncheur'), 12)
-    for (const type of ['sprinter', 'climber', 'rouleur_tt'] as const) {
+    const all = probs(FLAT, { vlamax: 0.9, flat20mSquadPercentile: 100 })
+    // No bonus for puncheur or climber (the climber body-mass bonus is gone, KB §7).
+    for (const type of ['puncheur', 'climber'] as const) {
+      expect(odds(all, type)).toBeCloseTo(odds(base, type), 12)
+    }
+    for (const type of ['sprinter', 'rouleur_tt'] as const) {
       expect(odds(all, type)).toBeCloseTo(odds(base, type) * oddsGain, 12)
     }
   })

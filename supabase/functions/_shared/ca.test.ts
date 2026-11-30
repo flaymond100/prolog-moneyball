@@ -33,8 +33,6 @@ const PRIOR_ROWS: PriorRow[] = [
   { key: 'type.prototype.all_rounder', value: [0, 0, 0, 0, 0, 0] },
   { key: 'type.bonus.sprinter_vlamax_min', value: 0.6 },
   { key: 'type.bonus.sprinter', value: 0.5 },
-  { key: 'type.bonus.climber_mass_max', value: 55 },
-  { key: 'type.bonus.climber', value: 0.5 },
   { key: 'type.bonus.rouleur_tt_abs20_percentile_min', value: 60 },
   { key: 'type.bonus.rouleur_tt', value: 0.5 },
   { key: 'type.softmax_tau', value: 4 },
@@ -146,7 +144,6 @@ function rate(input: {
   riders: CaRider[]
   ratings: RatedAttribute[]
   vlamax?: Record<string, number>
-  bodyMass?: Record<string, number>
 }) {
   return rateAbility({
     asOf: AS_OF,
@@ -157,7 +154,6 @@ function rate(input: {
     weights: WEIGHTS,
     priors: PRIORS,
     vlamax: new Map(Object.entries(input.vlamax ?? {})),
-    bodyMass: new Map(Object.entries(input.bodyMass ?? {})),
     paModel: PA_MODEL,
     benchmarks: BENCHMARKS,
   })
@@ -181,7 +177,6 @@ describe('parseRiderTypePriors', () => {
       },
       tau: 4,
       sprinterBonus: { score: 0.5, vlamaxMin: 0.6 },
-      climberBonus: { score: 0.5, massMaxKg: 55 },
       rouleurTtBonus: { score: 0.5, flat20mPercentileMin: 60 },
     })
   })
@@ -192,8 +187,8 @@ describe('parseRiderTypePriors', () => {
     expect(() => parseRiderTypePriors(without('type.softmax_tau'))).toThrow(
       'model_priors type.softmax_tau must be a number',
     )
-    expect(() => parseRiderTypePriors(withValue('type.bonus.climber', '0.5'))).toThrow(
-      'model_priors type.bonus.climber must be a number',
+    expect(() => parseRiderTypePriors(withValue('type.bonus.sprinter', '0.5'))).toThrow(
+      'model_priors type.bonus.sprinter must be a number',
     )
     expect(() => parseRiderTypePriors(without('type.prototype.climber'))).toThrow(
       'model_priors type.prototype.climber must be 6 numbers',
@@ -272,17 +267,15 @@ describe('rateAbility', () => {
     expect(withoutPowerProfile).toBe(0)
   })
 
-  it('adds the climber bonus from body mass and the sprinter bonus from VLamax', () => {
+  it('adds the sprinter bonus from VLamax and no bonus for body mass', () => {
     const flat = [12, 12, 12, 12, 12, 12]
     const { rows } = rate({
-      riders: [rider('base'), rider('light'), rider('heavy'), rider('fast')],
-      ratings: ['base', 'light', 'heavy', 'fast'].flatMap((id) => power(id, flat)),
-      bodyMass: { light: 55, heavy: 61 },
-      vlamax: { fast: 0.7, heavy: 0.4 },
+      riders: [rider('base'), rider('slow'), rider('fast')],
+      ratings: ['base', 'slow', 'fast'].flatMap((id) => power(id, flat)),
+      vlamax: { fast: 0.7, slow: 0.4 },
     })
     const base = find(rows, 'base').type_probs
-    expect(find(rows, 'light').type_probs.climber).toBeGreaterThan(base.climber)
-    expect(find(rows, 'heavy').type_probs).toEqual(base)
+    expect(find(rows, 'slow').type_probs).toEqual(base)
     expect(find(rows, 'fast').type_probs.sprinter).toBeGreaterThan(base.sprinter)
     expect(find(rows, 'fast').type_probs.climber).toBeLessThan(base.climber)
   })
@@ -449,7 +442,6 @@ class FakeCaStore implements CaStore {
   priors: PriorRow[] = PRIOR_ROWS
   paRows: PriorRow[] = PA_PRIOR_ROWS
   vlamax = new Map<string, number>()
-  mass = new Map<string, number>()
   ca = new Map<string, CaRow>()
   asked: string[] = []
 
@@ -480,10 +472,6 @@ class FakeCaStore implements CaStore {
     this.asked.push(`vlamax ${asOf}`)
     return Promise.resolve(this.vlamax)
   }
-  bodyMass(asOf: string) {
-    this.asked.push(`mass ${asOf}`)
-    return Promise.resolve(this.mass)
-  }
   replaceCa(asOf: string, computedAt: string, rows: CaRow[]) {
     for (const row of rows) this.ca.set(`${row.athlete_id}|${row.as_of}`, row)
     let deleted = 0
@@ -502,7 +490,6 @@ describe('runComputeCa', () => {
     const store = new FakeCaStore()
     store.riderRows = [rider('e'), rider('a')]
     store.ratingRows = [...erika(), ...power('a', [12, 12, 12])]
-    store.mass.set('e', 54)
 
     const result = await runComputeCa({ store, asOf: '2026-11-10', now: new Date(COMPUTED_AT) })
 
@@ -517,14 +504,13 @@ describe('runComputeCa', () => {
     })
     expect(store.asked.sort()).toEqual([
       `benchmarks ${SET_ID}`,
-      'mass 2026-11-10',
       `ratings 2026-11-10 ${SET_ID}`,
       'vlamax 2026-11-10',
     ])
     const row = store.ca.get('e|2026-11-10')
     expect(row?.primary_type).toBe('climber')
-    // 54 kg earns the climber bonus: above the 0.837 without it.
-    expect(row?.type_probs.climber).toBeCloseTo(0.8538, 4)
+    // No body-mass bonus any more (KB §7): the shape alone gives 0.8375.
+    expect(row?.type_probs.climber).toBeCloseTo(0.8375, 4)
   })
 
   it('replaces the day on a re-run and drops riders who no longer qualify', async () => {

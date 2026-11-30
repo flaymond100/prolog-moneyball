@@ -93,8 +93,6 @@ export interface CaStore {
   paPriors(): Promise<PriorRow[]>
   /** Latest lab VLamax (mmol/L/s) per rider on or before the day. */
   latestVlamax(asOf: string): Promise<Map<string, number>>
-  /** Latest body mass (kg) per rider on or before the day. */
-  bodyMass(asOf: string): Promise<Map<string, number>>
   /**
    * Upserts the rows, then deletes the day's other rows (those computed
    * before `computedAt`); returns how many it deleted.
@@ -146,10 +144,6 @@ export function parseRiderTypePriors(rows: readonly PriorRow[]): RiderTypePriors
       score: number('type.bonus.sprinter'),
       vlamaxMin: number('type.bonus.sprinter_vlamax_min'),
     },
-    climberBonus: {
-      score: number('type.bonus.climber'),
-      massMaxKg: number('type.bonus.climber_mass_max'),
-    },
     rouleurTtBonus: {
       score: number('type.bonus.rouleur_tt'),
       flat20mPercentileMin: number('type.bonus.rouleur_tt_abs20_percentile_min'),
@@ -183,7 +177,6 @@ export function rateAbility(input: {
   weights: readonly CaWeight[]
   priors: RiderTypePriors
   vlamax: ReadonlyMap<string, number>
-  bodyMass: ReadonlyMap<string, number>
   paModel: PaModel
   benchmarks: ReadonlyMap<string, Benchmark>
 }): { rows: CaRow[]; withoutPowerProfile: number; withoutPaInputs: number } {
@@ -218,7 +211,6 @@ export function rateAbility(input: {
       {
         powerRatings,
         vlamax: input.vlamax.get(rider.athlete_id) ?? null,
-        bodyMassKg: input.bodyMass.get(rider.athlete_id) ?? null,
         flat20mSquadPercentile: flat20mPercentile.get(rider.athlete_id) ?? null,
       },
       input.priors,
@@ -304,17 +296,15 @@ export async function runComputeCa(options: {
   const setId = await store.activeSetId()
   if (setId === null) throw new Error('No benchmark set is active')
 
-  const [riders, ratings, weights, priorRows, paRows, benchmarks, vlamax, bodyMass] =
-    await Promise.all([
-      store.riders(),
-      store.ratings(asOf, setId),
-      store.caWeights(),
-      store.riderTypePriors(),
-      store.paPriors(),
-      store.benchmarks(setId),
-      store.latestVlamax(asOf),
-      store.bodyMass(asOf),
-    ])
+  const [riders, ratings, weights, priorRows, paRows, benchmarks, vlamax] = await Promise.all([
+    store.riders(),
+    store.ratings(asOf, setId),
+    store.caWeights(),
+    store.riderTypePriors(),
+    store.paPriors(),
+    store.benchmarks(setId),
+    store.latestVlamax(asOf),
+  ])
   for (const type of RIDER_TYPES) {
     if (!weights.some((w) => w.riderType === type)) {
       throw new Error(`ca_weights has no rows for ${type}`)
@@ -330,7 +320,6 @@ export async function runComputeCa(options: {
     weights,
     priors: parseRiderTypePriors(priorRows),
     vlamax,
-    bodyMass,
     paModel: parsePaModel(paRows),
     benchmarks,
   })
