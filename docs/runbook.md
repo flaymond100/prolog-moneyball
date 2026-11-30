@@ -142,11 +142,12 @@ Then run a backfill over the history you want (section 3) to fill in HRV, restin
 
 ## 9. Ratings, Rider Type and CA
 
-Every night at 03:15 UTC, after the sync, pg_cron calls `refresh-derived`. It runs three jobs in order (KB §6–7) and logs one row in `sync_runs` with `job = 'refresh-derived'`:
+Every night at 03:15 UTC, after the sync, pg_cron calls `refresh-derived`. It runs four jobs in order (KB §6–7, §10) and logs one row in `sync_runs` with `job = 'refresh-derived'`:
 
 1. Durability efforts for long rides of the last four days (section 10; this job logs its own row too).
-2. Ratings: every active rider is rated 1–20 with the active benchmark set and within the squad (`rider_ratings`).
-3. Rider type and CA from that day's ratings (`rider_ca_pa`).
+2. The 60-day CP, W′ and FTP estimate per squad rider (`rider_cp_estimates`, model `cp60-1`). Show and track only; a failure here makes the run partial but does not stop it.
+3. Ratings: every active rider is rated 1–20 with the active benchmark set and within the squad (`rider_ratings`).
+4. Rider type, CA and PA from that day's ratings (`rider_ca_pa`).
 
 Check last night's run (SQL editor):
 

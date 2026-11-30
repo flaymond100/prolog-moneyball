@@ -9,6 +9,7 @@ import { IcuClient } from '../_shared/icu.ts'
 import { parseAsOf } from '../_shared/ratings.ts'
 import { runRefreshDerived } from '../_shared/refresh.ts'
 import { SupabaseCaStore } from '../_shared/supabase-ca-store.ts'
+import { SupabaseCp60Store } from '../_shared/supabase-cp60-store.ts'
 import { SupabaseDurabilityStore } from '../_shared/supabase-durability-store.ts'
 import { SupabaseRatingsStore } from '../_shared/supabase-ratings-store.ts'
 
@@ -43,6 +44,7 @@ Deno.serve(async (request) => {
     log: durabilityStore,
     client: new IcuClient({ apiKey: env('INTERVALS_API_KEY') }),
     durabilityStore,
+    cp60Store: new SupabaseCp60Store(db),
     ratingsStore: new SupabaseRatingsStore(db),
     caStore: new SupabaseCaStore(db),
     asOf: parsed.asOf,
