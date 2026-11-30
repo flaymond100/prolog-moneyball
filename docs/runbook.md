@@ -295,3 +295,16 @@ Checks the 60-day CP and FTP estimate (KB §10) on real rides before trusting it
    - `cp_minus_at` is CP minus the lab AT (MLSS). CP usually sits a little above MLSS (Micheli et al. 2025), so large gaps in either direction are worth a look.
 
 4. Delete the exports when you are done.
+
+## 15. Public Demo
+
+`https://app.prolog-cycling.com/demo/` shows the app with the 12 fictional riders of the synthetic seed, for presentations. It has no sign-in and no backend: the Pages workflow builds it with `VITE_DEMO=1` and no Supabase settings, from a snapshot in `apps/web/src/data/demo/`. Entries made in the demo last for that visit only. The "Viewing As" switch in the header previews each staff role.
+
+Refresh the snapshot after a model change, so the demo shows the current ratings, CA, PA and CP estimates:
+
+```bash
+pnpm db:seed          # local stack, synthetic seed, model jobs
+pnpm demo:snapshot    # signs in as the seed coach and writes the snapshot
+```
+
+Then commit `apps/web/src/data/demo/` in a PR. The script reads the local stack only and refuses any rider that is not a seed rider (`seed-…`), so real rider data can never reach the public demo.

@@ -1,0 +1,3962 @@
+{
+  "asOf": "2026-11-30",
+  "riders": [
+    {
+      "id": "seed-01",
+      "name": "Alma Kessler",
+      "dateOfBirth": "2001-04-12",
+      "trainingAgeYears": 6,
+      "trainingAgeEnteredOn": "2026-01-01",
+      "background": "Track sprinter, road since 2021",
+      "primaryTypeOverride": null,
+      "cohort": "squad",
+      "hrvSource": "HRV4Training, Polar H10",
+      "contractEnd": null,
+      "asOf": "2026-11-30",
+      "attributes": {
+        "p5s": {
+          "rating": 18.485449735449734,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 17.80952380952381,
+          "modelled": false,
+          "capacityValue": 17.80952380952381
+        },
+        "p30s": {
+          "rating": 18.647186147186147,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 11.904761904761905,
+          "modelled": false,
+          "capacityValue": 11.904761904761905
+        },
+        "p1m": {
+          "rating": 16.875,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 9,
+          "modelled": false,
+          "capacityValue": 9
+        },
+        "p5m": {
+          "rating": 10.735930735930735,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 4.968253968253968,
+          "modelled": false,
+          "capacityValue": 4.968253968253968
+        },
+        "p20m": {
+          "rating": 8.640109890109887,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": -0.09157509157509125,
+          "value": 4.0476190476190474,
+          "modelled": false,
+          "capacityValue": 4.063492063492063
+        },
+        "p60m": {
+          "rating": 11.567460317460316,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": -0.09920634920634797,
+          "value": 3.6507936507936507,
+          "modelled": false,
+          "capacityValue": 3.6666666666666665
+        },
+        "durability": {
+          "rating": 10.710768652508927,
+          "confidence": "low",
+          "change28d": 0,
+          "change28dExact": 0.007094531103168933,
+          "value": 87.85128108751488,
+          "modelled": false,
+          "capacityValue": 87.85128108751488
+        },
+        "vo2max": {
+          "rating": 11.142857142857142,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 55,
+          "modelled": false,
+          "capacityValue": 55
+        }
+      },
+      "caPa": {
+        "ca": 15.306087771086995,
+        "paP10": 15.390884655482397,
+        "paP50": 15.544633529848642,
+        "paP90": 15.768450976143907,
+        "ca12mP50": 15.43565510506927,
+        "typeProbs": {
+          "climber": 6.858597454250158e-21,
+          "puncheur": 0.000021904133236266172,
+          "sprinter": 0.9999780327712782,
+          "rouleur_tt": 2.3377020360663123e-14,
+          "all_rounder": 6.30954622531097e-8
+        },
+        "modelVersion": "v3"
+      },
+      "powerCurves": [
+        {
+          "window": "season",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [
+            1174, 1145, 1107, 947, 865, 740, 560, 437, 377, 313, 282, 248, 239, 224, 211, 199
+          ],
+          "wkg": [
+            18.63, 18.17, 17.57, 15.03, 13.73, 11.75, 8.89, 6.94, 5.98, 4.97, 4.48, 3.94, 3.79,
+            3.56, 3.35, 3.16
+          ]
+        },
+        {
+          "window": "84d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [
+            1190, 1161, 1122, 960, 877, 750, 567, 437, 377, 313, 282, 255, 246, 230, 219, 211
+          ],
+          "wkg": [
+            18.89, 18.43, 17.81, 15.24, 13.92, 11.9, 9, 6.94, 5.98, 4.97, 4.48, 4.05, 3.9, 3.65,
+            3.48, 3.35
+          ]
+        },
+        {
+          "window": "42d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [
+            1174, 1145, 1107, 947, 865, 740, 560, 435, 375, 312, 280, 248, 238, 223, 211, 199
+          ],
+          "wkg": [
+            18.63, 18.17, 17.57, 15.03, 13.73, 11.75, 8.89, 6.9, 5.95, 4.95, 4.44, 3.94, 3.78, 3.54,
+            3.35, 3.16
+          ]
+        }
+      ],
+      "durability": [
+        { "kjPerKg": 0, "p5mWkg": 4.97, "p20mWkg": 4.05 },
+        { "kjPerKg": 10, "p5mWkg": 4.684185303514377, "p20mWkg": 3.8276470588235294 },
+        { "kjPerKg": 20, "p5mWkg": 4.4460063897763575, "p20mWkg": 3.6529411764705886 },
+        { "kjPerKg": 30, "p5mWkg": 4.287220447284344, "p20mWkg": 3.46235294117647 }
+      ],
+      "labTests": [
+        {
+          "date": "2026-07-03",
+          "method": "inscyd_lab",
+          "vo2maxMlKgMin": 53.4,
+          "vlamaxMmolLS": 0.74,
+          "fatmaxW": 138,
+          "carbmaxGH": 128,
+          "atW": 216,
+          "vo2maxLMin": 3.41,
+          "fatmaxGH": 48,
+          "heightCm": 168,
+          "tester": "Seed Lab",
+          "notes": "Start of the build phase"
+        },
+        {
+          "date": "2026-10-26",
+          "method": "inscyd_ppd_field",
+          "vo2maxMlKgMin": 55,
+          "vlamaxMmolLS": 0.72,
+          "fatmaxW": 143,
+          "carbmaxGH": 128,
+          "atW": 223,
+          "vo2maxLMin": 3.47,
+          "fatmaxGH": 48,
+          "heightCm": 168,
+          "tester": "Seed Lab",
+          "notes": "Field test after the race season"
+        }
+      ],
+      "powerTests": [
+        {
+          "date": "2026-09-03",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 253, "wkg": 3.95 }],
+          "notes": "Outdoor climb, dry"
+        },
+        {
+          "date": "2026-10-23",
+          "method": "cp",
+          "efforts": [
+            { "durationS": 180, "watts": 373, "wkg": 5.83 },
+            { "durationS": 420, "watts": 287, "wkg": 4.48 },
+            { "durationS": 720, "watts": 274, "wkg": 4.28 }
+          ],
+          "notes": "Track session, full recovery between efforts"
+        },
+        {
+          "date": "2026-11-13",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 245, "wkg": 3.89 }],
+          "notes": "Indoor on the smart trainer"
+        }
+      ],
+      "threshold": {
+        "asOf": "2026-11-30",
+        "status": "none",
+        "confidence": null,
+        "cpW": null,
+        "cpWkg": null,
+        "wPrimeJ": null,
+        "ftpW": null,
+        "ftpWkg": null,
+        "efforts": [],
+        "reasons": ["both efforts from one ride"],
+        "icuEftpW": 223,
+        "icuRollingCpW": null
+      },
+      "training": {
+        "ctl": 84.3,
+        "atl": 75.6,
+        "tsb": 8.700000000000003,
+        "rampRate": -1.6,
+        "compliance12wPct": null,
+        "indoorPct": 28.35820895522388,
+        "rides84d": 67
+      },
+      "readiness": {
+        "light": "grey",
+        "reasons": ["Wellness is not collected yet"],
+        "lnRmssdZ": null,
+        "restingHrDeltaBpm": null,
+        "sleepHours": null
+      },
+      "form": {
+        "lnRmssd7d": [],
+        "baselineMean": null,
+        "baselineSd": null,
+        "hrvReadings7d": 0,
+        "eftpWkg": [
+          { "date": "2026-10-05", "value": 3.59 },
+          { "date": "2026-10-12", "value": 3.58 },
+          { "date": "2026-10-19", "value": 3.53 },
+          { "date": "2026-10-26", "value": 3.59 },
+          { "date": "2026-11-02", "value": 3.57 },
+          { "date": "2026-11-09", "value": 3.52 },
+          { "date": "2026-11-16", "value": 3.54 },
+          { "date": "2026-11-23", "value": 3.57 },
+          { "date": "2026-11-30", "value": 3.54 }
+        ],
+        "nextRace": {
+          "name": "Season Opener (Synthetic)",
+          "date": "2027-02-27",
+          "projectedTsb": null
+        }
+      },
+      "notes": []
+    },
+    {
+      "id": "seed-02",
+      "name": "Bea Lindqvist",
+      "dateOfBirth": "2006-09-03",
+      "trainingAgeYears": 2,
+      "trainingAgeEnteredOn": "2026-01-01",
+      "background": "Former BMX racer",
+      "primaryTypeOverride": null,
+      "cohort": "squad",
+      "hrvSource": "HRV4Training, Polar H10",
+      "contractEnd": null,
+      "asOf": "2026-11-30",
+      "attributes": {
+        "p5s": {
+          "rating": 17.083333333333332,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": -0.27777777777777857,
+          "value": 16.8,
+          "modelled": false,
+          "capacityValue": 16.915
+        },
+        "p30s": {
+          "rating": 17.348484848484848,
+          "confidence": "high",
+          "change28d": -1,
+          "change28dExact": -0.303030303030301,
+          "value": 11.333333333333334,
+          "modelled": false,
+          "capacityValue": 11.409333333333333
+        },
+        "p1m": {
+          "rating": 16.406249999999996,
+          "confidence": "high",
+          "change28d": -1,
+          "change28dExact": -0.3125,
+          "value": 8.85,
+          "modelled": false,
+          "capacityValue": 8.90525
+        },
+        "p5m": {
+          "rating": 12,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": -0.16666666666666607,
+          "value": 5.2,
+          "modelled": false,
+          "capacityValue": 5.233333333333333
+        },
+        "p20m": {
+          "rating": 8.846153846153843,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 4.083333333333333,
+          "modelled": false,
+          "capacityValue": 4.083333333333333
+        },
+        "p60m": {
+          "rating": 11.770833333333332,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 3.683333333333333,
+          "modelled": false,
+          "capacityValue": 3.683333333333333
+        },
+        "durability": {
+          "rating": 7.743328100470961,
+          "confidence": "low",
+          "change28d": 0,
+          "change28dExact": -0.3511859739075014,
+          "value": 82.90554683411827,
+          "modelled": false,
+          "capacityValue": 82.90554683411827
+        },
+        "vo2max": {
+          "rating": 11.571428571428571,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 56,
+          "modelled": false,
+          "capacityValue": 56
+        }
+      },
+      "caPa": {
+        "ca": 14.297470253430793,
+        "paP10": 15.934766389553033,
+        "paP50": 16.528461990783278,
+        "paP90": 17.359176933371312,
+        "ca12mP50": 14.961235846160935,
+        "typeProbs": {
+          "climber": 8.672061905123916e-17,
+          "puncheur": 0.0013353584215631054,
+          "sprinter": 0.998657141124484,
+          "rouleur_tt": 2.0637132587351373e-11,
+          "all_rounder": 0.000007500433315810921
+        },
+        "modelVersion": "v3"
+      },
+      "powerCurves": [
+        {
+          "window": "season",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [
+            1060, 1035, 1000, 859, 786, 675, 527, 424, 371, 312, 277, 243, 234, 219, 203, 196
+          ],
+          "wkg": [
+            17.67, 17.25, 16.67, 14.32, 13.1, 11.25, 8.78, 7.07, 6.18, 5.2, 4.62, 4.05, 3.9, 3.65,
+            3.38, 3.27
+          ]
+        },
+        {
+          "window": "84d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [
+            1068, 1042, 1008, 865, 791, 680, 531, 424, 371, 312, 277, 245, 236, 221, 207, 200
+          ],
+          "wkg": [
+            17.8, 17.37, 16.8, 14.42, 13.18, 11.33, 8.85, 7.07, 6.18, 5.2, 4.62, 4.08, 3.93, 3.68,
+            3.45, 3.33
+          ]
+        },
+        {
+          "window": "42d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [
+            1060, 1035, 1000, 859, 786, 675, 527, 418, 365, 308, 273, 243, 234, 219, 202, 195
+          ],
+          "wkg": [
+            17.67, 17.25, 16.67, 14.32, 13.1, 11.25, 8.78, 6.97, 6.08, 5.13, 4.55, 4.05, 3.9, 3.65,
+            3.37, 3.25
+          ]
+        }
+      ],
+      "durability": [
+        { "kjPerKg": 0, "p5mWkg": 5.2, "p20mWkg": 4.08 },
+        { "kjPerKg": 10, "p5mWkg": 4.816666666666666, "p20mWkg": 3.730285714285715 },
+        { "kjPerKg": 20, "p5mWkg": 4.516666666666667, "p20mWkg": 3.4638367346938774 },
+        { "kjPerKg": 30, "p5mWkg": 4.216666666666667, "p20mWkg": 3.2140408163265306 }
+      ],
+      "labTests": [
+        {
+          "date": "2026-07-03",
+          "method": "inscyd_lab",
+          "vo2maxMlKgMin": 54.3,
+          "vlamaxMmolLS": 0.66,
+          "fatmaxW": 134,
+          "carbmaxGH": 121,
+          "atW": 209,
+          "vo2maxLMin": 3.31,
+          "fatmaxGH": 51,
+          "heightCm": 165,
+          "tester": "Seed Lab",
+          "notes": "Start of the build phase"
+        },
+        {
+          "date": "2026-10-26",
+          "method": "inscyd_ppd_field",
+          "vo2maxMlKgMin": 56,
+          "vlamaxMmolLS": 0.64,
+          "fatmaxW": 138,
+          "carbmaxGH": 121,
+          "atW": 215,
+          "vo2maxLMin": 3.36,
+          "fatmaxGH": 51,
+          "heightCm": 165,
+          "tester": "Seed Lab",
+          "notes": "Field test after the race season"
+        }
+      ],
+      "powerTests": [
+        {
+          "date": "2026-09-03",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 244, "wkg": 4 }],
+          "notes": "Outdoor climb, dry"
+        },
+        {
+          "date": "2026-10-23",
+          "method": "cp",
+          "efforts": [
+            { "durationS": 180, "watts": 370, "wkg": 6.07 },
+            { "durationS": 420, "watts": 291, "wkg": 4.77 },
+            { "durationS": 720, "watts": 260, "wkg": 4.26 }
+          ],
+          "notes": "Track session, full recovery between efforts"
+        },
+        {
+          "date": "2026-11-13",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 236, "wkg": 3.93 }],
+          "notes": "Indoor on the smart trainer"
+        }
+      ],
+      "threshold": {
+        "asOf": "2026-11-30",
+        "status": "fallback",
+        "confidence": "low",
+        "cpW": 233.2,
+        "cpWkg": 3.89,
+        "wPrimeJ": 24171,
+        "ftpW": 240.7,
+        "ftpWkg": 4.01,
+        "efforts": [
+          {
+            "activityId": "seed-02-20261013",
+            "date": "2026-10-13",
+            "durationS": 180,
+            "watts": 371
+          },
+          { "activityId": "seed-02-20260915", "date": "2026-09-15", "durationS": 600, "watts": 277 }
+        ],
+        "reasons": ["both efforts from one ride"],
+        "icuEftpW": 217,
+        "icuRollingCpW": null
+      },
+      "training": {
+        "ctl": 63.9,
+        "atl": 45.2,
+        "tsb": 18.699999999999996,
+        "rampRate": -3.4,
+        "compliance12wPct": null,
+        "indoorPct": 17.741935483870968,
+        "rides84d": 62
+      },
+      "readiness": {
+        "light": "grey",
+        "reasons": ["Wellness is not collected yet"],
+        "lnRmssdZ": null,
+        "restingHrDeltaBpm": null,
+        "sleepHours": null
+      },
+      "form": {
+        "lnRmssd7d": [],
+        "baselineMean": null,
+        "baselineSd": null,
+        "hrvReadings7d": 0,
+        "eftpWkg": [
+          { "date": "2026-10-05", "value": 3.7 },
+          { "date": "2026-10-12", "value": 3.61 },
+          { "date": "2026-10-19", "value": 3.61 },
+          { "date": "2026-10-26", "value": 3.75 },
+          { "date": "2026-11-02", "value": 3.67 },
+          { "date": "2026-11-09", "value": 3.67 },
+          { "date": "2026-11-16", "value": 3.63 },
+          { "date": "2026-11-23", "value": 3.63 },
+          { "date": "2026-11-30", "value": 3.62 }
+        ],
+        "nextRace": {
+          "name": "Season Opener (Synthetic)",
+          "date": "2027-02-27",
+          "projectedTsb": null
+        }
+      },
+      "notes": []
+    },
+    {
+      "id": "seed-03",
+      "name": "Clara Novák",
+      "dateOfBirth": "1999-02-20",
+      "trainingAgeYears": 8,
+      "trainingAgeEnteredOn": "2026-01-01",
+      "background": "Junior national team, then U23",
+      "primaryTypeOverride": null,
+      "cohort": "squad",
+      "hrvSource": "HRV4Training, Polar H10",
+      "contractEnd": null,
+      "asOf": "2026-11-30",
+      "attributes": {
+        "p5s": {
+          "rating": 15.589080459770113,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 15.724137931034482,
+          "modelled": false,
+          "capacityValue": 15.724137931034482
+        },
+        "p30s": {
+          "rating": 19.417058061471366,
+          "confidence": "low",
+          "change28d": 0,
+          "change28dExact": 0.02684326015878824,
+          "value": 10.948275862068966,
+          "modelled": true,
+          "capacityValue": 12.243505547047402
+        },
+        "p1m": {
+          "rating": 17.359913793103445,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 9.155172413793103,
+          "modelled": false,
+          "capacityValue": 9.155172413793103
+        },
+        "p5m": {
+          "rating": 14.965517241379311,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 5.793103448275862,
+          "modelled": false,
+          "capacityValue": 5.793103448275862
+        },
+        "p20m": {
+          "rating": 10.852122015915121,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": -0.09946949602121613,
+          "value": 4.431034482758621,
+          "modelled": false,
+          "capacityValue": 4.448275862068965
+        },
+        "p60m": {
+          "rating": 13.642241379310345,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 3.9827586206896552,
+          "modelled": false,
+          "capacityValue": 3.9827586206896552
+        },
+        "durability": {
+          "rating": 11.774840188993887,
+          "confidence": "low",
+          "change28d": 0,
+          "change28dExact": -0.03122293392970299,
+          "value": 89.62473364832314,
+          "modelled": false,
+          "capacityValue": 89.62473364832314
+        },
+        "vo2max": {
+          "rating": 14,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 61,
+          "modelled": false,
+          "capacityValue": 61
+        }
+      },
+      "caPa": {
+        "ca": 15.086761834945989,
+        "paP10": 15.098028378338354,
+        "paP50": 15.124318205179065,
+        "paP90": 15.201455736181696,
+        "ca12mP50": 15.1231726209874,
+        "typeProbs": {
+          "climber": 9.324320476938385e-12,
+          "puncheur": 0.3531881158214033,
+          "sprinter": 0.6446166410217966,
+          "rouleur_tt": 6.579208849074917e-8,
+          "all_rounder": 0.002195177355387322
+        },
+        "modelVersion": "v3"
+      },
+      "powerCurves": [
+        {
+          "window": "season",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [958, 934, 904, 785, 724, 629, 526, 428, 381, 329, 288, 249, 239, 224, 213, 201],
+          "wkg": [
+            16.52, 16.1, 15.59, 13.53, 12.48, 10.84, 9.07, 7.38, 6.57, 5.67, 4.97, 4.29, 4.12, 3.86,
+            3.67, 3.47
+          ]
+        },
+        {
+          "window": "84d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [967, 944, 912, 793, 731, 635, 531, 437, 389, 336, 294, 257, 247, 231, 220, 205],
+          "wkg": [
+            16.67, 16.28, 15.72, 13.67, 12.6, 10.95, 9.16, 7.53, 6.71, 5.79, 5.07, 4.43, 4.26, 3.98,
+            3.79, 3.53
+          ]
+        },
+        {
+          "window": "42d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [956, 933, 902, 784, 723, 628, 525, 428, 381, 329, 288, 247, 237, 222, 201, 194],
+          "wkg": [
+            16.48, 16.09, 15.55, 13.52, 12.47, 10.83, 9.05, 7.38, 6.57, 5.67, 4.97, 4.26, 4.09,
+            3.83, 3.47, 3.34
+          ]
+        }
+      ],
+      "durability": [
+        { "kjPerKg": 0, "p5mWkg": 5.79, "p20mWkg": 4.43 },
+        { "kjPerKg": 10, "p5mWkg": 5.497053571428571, "p20mWkg": 4.033540856031128 },
+        { "kjPerKg": 20, "p5mWkg": 5.341964285714286, "p20mWkg": 3.9990661478599225 },
+        { "kjPerKg": 30, "p5mWkg": 5.186875, "p20mWkg": 3.8266926070038907 }
+      ],
+      "labTests": [
+        {
+          "date": "2026-07-03",
+          "method": "inscyd_lab",
+          "vo2maxMlKgMin": 59.2,
+          "vlamaxMmolLS": 0.54,
+          "fatmaxW": 140,
+          "carbmaxGH": 112,
+          "atW": 218,
+          "vo2maxLMin": 3.49,
+          "fatmaxGH": 54,
+          "heightCm": 166,
+          "tester": "Seed Lab",
+          "notes": "Start of the build phase"
+        },
+        {
+          "date": "2026-10-26",
+          "method": "inscyd_ppd_field",
+          "vo2maxMlKgMin": 61,
+          "vlamaxMmolLS": 0.52,
+          "fatmaxW": 144,
+          "carbmaxGH": 112,
+          "atW": 225,
+          "vo2maxLMin": 3.54,
+          "fatmaxGH": 54,
+          "heightCm": 166,
+          "tester": "Seed Lab",
+          "notes": "Field test after the race season"
+        }
+      ],
+      "powerTests": [
+        {
+          "date": "2026-09-03",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 256, "wkg": 4.34 }],
+          "notes": "Outdoor climb, dry"
+        },
+        {
+          "date": "2026-10-23",
+          "method": "cp",
+          "efforts": [
+            { "durationS": 180, "watts": 381, "wkg": 6.46 },
+            { "durationS": 420, "watts": 318, "wkg": 5.39 },
+            { "durationS": 720, "watts": 275, "wkg": 4.66 },
+            { "durationS": 1200, "watts": 257, "wkg": 4.36 }
+          ],
+          "notes": "Track session, full recovery between efforts"
+        },
+        {
+          "date": "2026-11-13",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 248, "wkg": 4.28 }],
+          "notes": "Indoor on the smart trainer"
+        }
+      ],
+      "threshold": {
+        "asOf": "2026-11-30",
+        "status": "stale",
+        "confidence": "low",
+        "cpW": 238.5,
+        "cpWkg": 4.11,
+        "wPrimeJ": 24600,
+        "ftpW": 246,
+        "ftpWkg": 4.24,
+        "efforts": [
+          {
+            "activityId": "seed-03-20260822",
+            "date": "2026-08-22",
+            "durationS": 300,
+            "watts": 334
+          },
+          { "activityId": "seed-03-20260908", "date": "2026-09-08", "durationS": 600, "watts": 293 }
+        ],
+        "reasons": [
+          "efforts too close in duration",
+          "both efforts from one ride",
+          "W′ outside 80–450 J/kg"
+        ],
+        "icuEftpW": 228,
+        "icuRollingCpW": null
+      },
+      "training": {
+        "ctl": 83.5,
+        "atl": 79.7,
+        "tsb": 3.799999999999997,
+        "rampRate": 0.6,
+        "compliance12wPct": null,
+        "indoorPct": 20.967741935483872,
+        "rides84d": 62
+      },
+      "readiness": {
+        "light": "grey",
+        "reasons": ["Wellness is not collected yet"],
+        "lnRmssdZ": null,
+        "restingHrDeltaBpm": null,
+        "sleepHours": null
+      },
+      "form": {
+        "lnRmssd7d": [],
+        "baselineMean": null,
+        "baselineSd": null,
+        "hrvReadings7d": 0,
+        "eftpWkg": [
+          { "date": "2026-10-05", "value": 3.86 },
+          { "date": "2026-10-12", "value": 3.97 },
+          { "date": "2026-10-19", "value": 3.92 },
+          { "date": "2026-10-26", "value": 3.88 },
+          { "date": "2026-11-02", "value": 3.91 },
+          { "date": "2026-11-09", "value": 3.93 },
+          { "date": "2026-11-16", "value": 3.91 },
+          { "date": "2026-11-23", "value": 3.79 },
+          { "date": "2026-11-30", "value": 3.93 }
+        ],
+        "nextRace": {
+          "name": "Season Opener (Synthetic)",
+          "date": "2027-02-27",
+          "projectedTsb": null
+        }
+      },
+      "notes": []
+    },
+    {
+      "id": "seed-04",
+      "name": "Dana Ferreira",
+      "dateOfBirth": "2004-06-30",
+      "trainingAgeYears": 4,
+      "trainingAgeEnteredOn": "2026-01-01",
+      "background": "Cyclocross in winter",
+      "primaryTypeOverride": null,
+      "cohort": "squad",
+      "hrvSource": "HRV4Training, Polar H10",
+      "contractEnd": null,
+      "asOf": "2026-11-30",
+      "attributes": {
+        "p5s": {
+          "rating": 14.707341269841267,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 15.089285714285714,
+          "modelled": false,
+          "capacityValue": 15.089285714285714
+        },
+        "p30s": {
+          "rating": 18.444142440985974,
+          "confidence": "low",
+          "change28d": 0,
+          "change28dExact": 0.09921426922226573,
+          "value": 10.625,
+          "modelled": true,
+          "capacityValue": 11.81542267403383
+        },
+        "p1m": {
+          "rating": 16.372767857142854,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 8.839285714285714,
+          "modelled": false,
+          "capacityValue": 8.839285714285714
+        },
+        "p5m": {
+          "rating": 14.125,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 5.625,
+          "modelled": false,
+          "capacityValue": 5.625
+        },
+        "p20m": {
+          "rating": 10.219780219780217,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 4.321428571428571,
+          "modelled": false,
+          "capacityValue": 4.321428571428571
+        },
+        "p60m": {
+          "rating": 13.191964285714285,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 3.9107142857142856,
+          "modelled": false,
+          "capacityValue": 3.9107142857142856
+        },
+        "durability": {
+          "rating": 10.262101534828805,
+          "confidence": "low",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 87.103502558048,
+          "modelled": false,
+          "capacityValue": 87.103502558048
+        },
+        "vo2max": {
+          "rating": 13,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 59,
+          "modelled": false,
+          "capacityValue": 59
+        }
+      },
+      "caPa": {
+        "ca": 14.107340211365157,
+        "paP10": 14.588659892317008,
+        "paP50": 14.953070237377108,
+        "paP90": 15.578985703731798,
+        "ca12mP50": 14.419155466676184,
+        "typeProbs": {
+          "climber": 5.973970474891516e-11,
+          "puncheur": 0.4302816181681177,
+          "sprinter": 0.5641667536778112,
+          "rouleur_tt": 2.9417680550395936e-7,
+          "all_rounder": 0.005551333917525901
+        },
+        "modelVersion": "v3"
+      },
+      "powerCurves": [
+        {
+          "window": "season",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [884, 862, 834, 728, 672, 587, 488, 404, 359, 310, 272, 235, 227, 213, 195, 188],
+          "wkg": [
+            15.79, 15.39, 14.89, 13, 12, 10.48, 8.71, 7.21, 6.41, 5.54, 4.86, 4.2, 4.05, 3.8, 3.48,
+            3.36
+          ]
+        },
+        {
+          "window": "84d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [896, 874, 845, 738, 681, 595, 495, 410, 365, 315, 276, 242, 233, 219, 209, 202],
+          "wkg": [
+            16, 15.61, 15.09, 13.18, 12.16, 10.63, 8.84, 7.32, 6.52, 5.63, 4.93, 4.32, 4.16, 3.91,
+            3.73, 3.61
+          ]
+        },
+        {
+          "window": "42d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [870, 849, 821, 717, 662, 578, 481, 404, 359, 310, 272, 234, 226, 213, 195, 188],
+          "wkg": [
+            15.54, 15.16, 14.66, 12.8, 11.82, 10.32, 8.59, 7.21, 6.41, 5.54, 4.86, 4.18, 4.04, 3.8,
+            3.48, 3.36
+          ]
+        }
+      ],
+      "durability": [
+        { "kjPerKg": 0, "p5mWkg": 5.63, "p20mWkg": 4.32 },
+        { "kjPerKg": 10, "p5mWkg": 5.236793650793651, "p20mWkg": 3.9986776859504136 },
+        { "kjPerKg": 20, "p5mWkg": 4.986571428571429, "p20mWkg": 3.909421487603306 },
+        { "kjPerKg": 30, "p5mWkg": 4.71847619047619, "p20mWkg": 3.695206611570248 }
+      ],
+      "labTests": [
+        {
+          "date": "2026-07-03",
+          "method": "inscyd_lab",
+          "vo2maxMlKgMin": 57.2,
+          "vlamaxMmolLS": 0.52,
+          "fatmaxW": 131,
+          "carbmaxGH": 110,
+          "atW": 205,
+          "vo2maxLMin": 3.26,
+          "fatmaxGH": 55,
+          "heightCm": 163,
+          "tester": "Seed Lab",
+          "notes": "Start of the build phase"
+        },
+        {
+          "date": "2026-10-26",
+          "method": "inscyd_ppd_field",
+          "vo2maxMlKgMin": 59,
+          "vlamaxMmolLS": 0.5,
+          "fatmaxW": 135,
+          "carbmaxGH": 110,
+          "atW": 212,
+          "vo2maxLMin": 3.3,
+          "fatmaxGH": 55,
+          "heightCm": 163,
+          "tester": "Seed Lab",
+          "notes": "Field test after the race season"
+        }
+      ],
+      "powerTests": [
+        {
+          "date": "2026-09-03",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 238, "wkg": 4.18 }],
+          "notes": "Outdoor climb, dry"
+        },
+        {
+          "date": "2026-10-23",
+          "method": "cp",
+          "efforts": [
+            { "durationS": 180, "watts": 362, "wkg": 6.35 },
+            { "durationS": 420, "watts": 287, "wkg": 5.04 },
+            { "durationS": 720, "watts": 262, "wkg": 4.6 }
+          ],
+          "notes": "Track session, full recovery between efforts"
+        },
+        {
+          "date": "2026-11-13",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 231, "wkg": 4.13 }],
+          "notes": "Indoor on the smart trainer"
+        }
+      ],
+      "threshold": {
+        "asOf": "2026-11-30",
+        "status": "ok",
+        "confidence": "high",
+        "cpW": 233.4,
+        "cpWkg": 4.17,
+        "wPrimeJ": 23143,
+        "ftpW": 240.1,
+        "ftpWkg": 4.29,
+        "efforts": [
+          {
+            "activityId": "test:d4718854-260d-41f8-8995-4510a9ae8bd3",
+            "date": "2026-10-23",
+            "durationS": 180,
+            "watts": 362
+          },
+          { "activityId": "seed-04-20261020", "date": "2026-10-20", "durationS": 600, "watts": 272 }
+        ],
+        "reasons": [],
+        "icuEftpW": 211,
+        "icuRollingCpW": null
+      },
+      "training": {
+        "ctl": 71.2,
+        "atl": 57.1,
+        "tsb": 14.100000000000001,
+        "rampRate": -2.8,
+        "compliance12wPct": null,
+        "indoorPct": 32.758620689655174,
+        "rides84d": 58
+      },
+      "readiness": {
+        "light": "grey",
+        "reasons": ["Wellness is not collected yet"],
+        "lnRmssdZ": null,
+        "restingHrDeltaBpm": null,
+        "sleepHours": null
+      },
+      "form": {
+        "lnRmssd7d": [],
+        "baselineMean": null,
+        "baselineSd": null,
+        "hrvReadings7d": 0,
+        "eftpWkg": [
+          { "date": "2026-10-05", "value": 3.75 },
+          { "date": "2026-10-12", "value": 3.79 },
+          { "date": "2026-10-19", "value": 3.79 },
+          { "date": "2026-10-26", "value": 3.84 },
+          { "date": "2026-11-02", "value": 3.8 },
+          { "date": "2026-11-09", "value": 3.86 },
+          { "date": "2026-11-16", "value": 3.86 },
+          { "date": "2026-11-23", "value": 3.75 },
+          { "date": "2026-11-30", "value": 3.77 }
+        ],
+        "nextRace": {
+          "name": "Season Opener (Synthetic)",
+          "date": "2027-02-27",
+          "projectedTsb": null
+        }
+      },
+      "notes": []
+    },
+    {
+      "id": "seed-05",
+      "name": "Elin Haugen",
+      "dateOfBirth": "2008-01-15",
+      "trainingAgeYears": 1,
+      "trainingAgeEnteredOn": "2026-01-01",
+      "background": "Cross-country skier, first road season",
+      "primaryTypeOverride": null,
+      "cohort": "squad",
+      "hrvSource": "HRV4Training, Polar H10",
+      "contractEnd": null,
+      "asOf": "2026-11-30",
+      "attributes": {
+        "p5s": {
+          "rating": 14.223251028806583,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 14.74074074074074,
+          "modelled": false,
+          "capacityValue": 14.74074074074074
+        },
+        "p30s": {
+          "rating": 18.010162812256954,
+          "confidence": "low",
+          "change28d": 0,
+          "change28dExact": 0.19429745371838436,
+          "value": 10.407407407407407,
+          "modelled": true,
+          "capacityValue": 11.62447163739306
+        },
+        "p1m": {
+          "rating": 15.891203703703702,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 8.685185185185185,
+          "modelled": false,
+          "capacityValue": 8.685185185185185
+        },
+        "p5m": {
+          "rating": 13.314814814814813,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 5.462962962962963,
+          "modelled": false,
+          "capacityValue": 5.462962962962963
+        },
+        "p20m": {
+          "rating": 10.78076846578863,
+          "confidence": "low",
+          "change28d": 2,
+          "change28dExact": 1.3470077820279478,
+          "value": 4,
+          "modelled": true,
+          "capacityValue": 4.418666534070029
+        },
+        "p60m": {
+          "rating": 11.319444444444443,
+          "confidence": "low",
+          "change28d": -1,
+          "change28dExact": -1.041666666666666,
+          "value": 3.611111111111111,
+          "modelled": false,
+          "capacityValue": 3.7777777777777777
+        },
+        "durability": {
+          "rating": 10.080508474576277,
+          "confidence": "low",
+          "change28d": 0,
+          "change28dExact": 0.23230088495575352,
+          "value": 86.80084745762713,
+          "modelled": false,
+          "capacityValue": 86.80084745762713
+        },
+        "vo2max": {
+          "rating": 12,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 57,
+          "modelled": false,
+          "capacityValue": 57
+        }
+      },
+      "caPa": {
+        "ca": 13.764855516731938,
+        "paP10": 15.697082412077995,
+        "paP50": 16.410022813446375,
+        "paP90": 17.38449658126383,
+        "ca12mP50": 14.631689366564759,
+        "typeProbs": {
+          "climber": 1.4828700609837835e-11,
+          "puncheur": 0.3221559196117122,
+          "sprinter": 0.6759422099278865,
+          "rouleur_tt": 5.5020890650142175e-8,
+          "all_rounder": 0.0019018154246819884
+        },
+        "modelVersion": "v3"
+      },
+      "powerCurves": [
+        {
+          "window": "season",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [842, 821, 794, 694, 641, 560, 468, 384, 341, 294, 258, 203, 196, 184, 169, 163],
+          "wkg": [
+            15.59, 15.2, 14.7, 12.85, 11.87, 10.37, 8.67, 7.11, 6.31, 5.44, 4.78, 3.76, 3.63, 3.41,
+            3.13, 3.02
+          ]
+        },
+        {
+          "window": "84d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [844, 823, 796, 696, 643, 562, 469, 385, 342, 295, 259, 216, 208, 195, 186, 179],
+          "wkg": [
+            15.63, 15.24, 14.74, 12.89, 11.91, 10.41, 8.69, 7.13, 6.33, 5.46, 4.8, 4, 3.85, 3.61,
+            3.44, 3.31
+          ]
+        },
+        {
+          "window": "42d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [834, 813, 786, 687, 635, 555, 463, 378, 336, 290, 254, 196, 189, 177, 163, 158],
+          "wkg": [
+            15.44, 15.06, 14.56, 12.72, 11.76, 10.28, 8.57, 7, 6.22, 5.37, 4.7, 3.63, 3.5, 3.28,
+            3.02, 2.93
+          ]
+        }
+      ],
+      "durability": [
+        { "kjPerKg": 0, "p5mWkg": 5.46, "p20mWkg": 4 },
+        { "kjPerKg": 10, "p5mWkg": 4.99728813559322, "p20mWkg": 3.6481481481481484 },
+        { "kjPerKg": 20, "p5mWkg": 4.701152542372882, "p20mWkg": 3.5 }
+      ],
+      "labTests": [
+        {
+          "date": "2026-07-03",
+          "method": "inscyd_lab",
+          "vo2maxMlKgMin": 55.3,
+          "vlamaxMmolLS": 0.49,
+          "fatmaxW": 122,
+          "carbmaxGH": 108,
+          "atW": 191,
+          "vo2maxLMin": 3.04,
+          "fatmaxGH": 56,
+          "heightCm": 162,
+          "tester": "Seed Lab",
+          "notes": "Start of the build phase"
+        },
+        {
+          "date": "2026-10-26",
+          "method": "inscyd_ppd_field",
+          "vo2maxMlKgMin": 57,
+          "vlamaxMmolLS": 0.48,
+          "fatmaxW": 126,
+          "carbmaxGH": 108,
+          "atW": 196,
+          "vo2maxLMin": 3.08,
+          "fatmaxGH": 56,
+          "heightCm": 162,
+          "tester": "Seed Lab",
+          "notes": "Field test after the race season"
+        }
+      ],
+      "powerTests": [
+        {
+          "date": "2026-09-03",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 222, "wkg": 4.04 }],
+          "notes": "Outdoor climb, dry"
+        },
+        {
+          "date": "2026-10-23",
+          "method": "cp",
+          "efforts": [
+            { "durationS": 180, "watts": 322, "wkg": 5.85 },
+            { "durationS": 420, "watts": 273, "wkg": 4.96 },
+            { "durationS": 720, "watts": 238, "wkg": 4.33 }
+          ],
+          "notes": "Track session, full recovery between efforts"
+        },
+        {
+          "date": "2026-11-13",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 215, "wkg": 3.98 }],
+          "notes": "Indoor on the smart trainer"
+        }
+      ],
+      "threshold": {
+        "asOf": "2026-11-30",
+        "status": "none",
+        "confidence": null,
+        "cpW": null,
+        "cpWkg": null,
+        "wPrimeJ": null,
+        "ftpW": null,
+        "ftpWkg": null,
+        "efforts": [],
+        "reasons": ["both efforts from one ride"],
+        "icuEftpW": 202,
+        "icuRollingCpW": null
+      },
+      "training": {
+        "ctl": 66,
+        "atl": 62.3,
+        "tsb": 3.700000000000003,
+        "rampRate": -0.9,
+        "compliance12wPct": null,
+        "indoorPct": 40.32258064516129,
+        "rides84d": 62
+      },
+      "readiness": {
+        "light": "grey",
+        "reasons": ["Wellness is not collected yet"],
+        "lnRmssdZ": null,
+        "restingHrDeltaBpm": null,
+        "sleepHours": null
+      },
+      "form": {
+        "lnRmssd7d": [],
+        "baselineMean": null,
+        "baselineSd": null,
+        "hrvReadings7d": 0,
+        "eftpWkg": [
+          { "date": "2026-10-05", "value": 3.65 },
+          { "date": "2026-10-12", "value": 3.76 },
+          { "date": "2026-10-19", "value": 3.65 },
+          { "date": "2026-10-26", "value": 3.69 },
+          { "date": "2026-11-02", "value": 3.7 },
+          { "date": "2026-11-09", "value": 3.72 },
+          { "date": "2026-11-16", "value": 3.78 },
+          { "date": "2026-11-23", "value": 3.65 },
+          { "date": "2026-11-30", "value": 3.74 }
+        ],
+        "nextRace": {
+          "name": "Season Opener (Synthetic)",
+          "date": "2027-02-27",
+          "projectedTsb": null
+        }
+      },
+      "notes": []
+    },
+    {
+      "id": "seed-06",
+      "name": "Frida Moreau",
+      "dateOfBirth": "1997-11-08",
+      "trainingAgeYears": 10,
+      "trainingAgeEnteredOn": "2026-01-01",
+      "background": "Mountain runner, road since 2016",
+      "primaryTypeOverride": null,
+      "cohort": "squad",
+      "hrvSource": "HRV4Training, Polar H10",
+      "contractEnd": null,
+      "asOf": "2026-11-30",
+      "attributes": {
+        "p5s": {
+          "rating": 11.151960784313724,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 12.529411764705882,
+          "modelled": false,
+          "capacityValue": 12.529411764705882
+        },
+        "p30s": {
+          "rating": 11.644385026737968,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 8.823529411764707,
+          "modelled": false,
+          "capacityValue": 8.823529411764707
+        },
+        "p1m": {
+          "rating": 11.727941176470587,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 7.352941176470588,
+          "modelled": false,
+          "capacityValue": 7.352941176470588
+        },
+        "p5m": {
+          "rating": 15.019607843137255,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": -0.2941176470588225,
+          "value": 5.803921568627451,
+          "modelled": false,
+          "capacityValue": 5.862745098039215
+        },
+        "p20m": {
+          "rating": 16.353532132099293,
+          "confidence": "low",
+          "change28d": -1,
+          "change28dExact": -0.14754084460096806,
+          "value": 4.882352941176471,
+          "modelled": true,
+          "capacityValue": 5.326565141135887
+        },
+        "p60m": {
+          "rating": 16.691176470588236,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 4.470588235294118,
+          "modelled": false,
+          "capacityValue": 4.470588235294118
+        },
+        "durability": {
+          "rating": 13.483962878541195,
+          "confidence": "low",
+          "change28d": 0,
+          "change28dExact": 0.221441220000683,
+          "value": 92.47327146423532,
+          "modelled": false,
+          "capacityValue": 92.47327146423532
+        },
+        "vo2max": {
+          "rating": 16.285714285714285,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 66,
+          "modelled": false,
+          "capacityValue": 66
+        }
+      },
+      "caPa": {
+        "ca": 14.678271969594283,
+        "paP10": 14.749363686144532,
+        "paP50": 14.751022283941351,
+        "paP90": 14.767868537878913,
+        "ca12mP50": 14.751022283941351,
+        "typeProbs": {
+          "climber": 0.8126742384084049,
+          "puncheur": 3.4472495569614074e-8,
+          "sprinter": 1.6939900537581534e-13,
+          "rouleur_tt": 0.18689183538503568,
+          "all_rounder": 0.00043389173389459716
+        },
+        "modelVersion": "v3"
+      },
+      "powerCurves": [
+        {
+          "window": "season",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [678, 661, 639, 558, 515, 450, 375, 339, 319, 295, 271, 246, 239, 227, 216, 200],
+          "wkg": [
+            13.29, 12.96, 12.53, 10.94, 10.1, 8.82, 7.35, 6.65, 6.25, 5.78, 5.31, 4.82, 4.69, 4.45,
+            4.24, 3.92
+          ]
+        },
+        {
+          "window": "84d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [678, 661, 639, 558, 515, 450, 375, 339, 320, 296, 271, 249, 241, 228, 216, 206],
+          "wkg": [
+            13.29, 12.96, 12.53, 10.94, 10.1, 8.82, 7.35, 6.65, 6.27, 5.8, 5.31, 4.88, 4.73, 4.47,
+            4.24, 4.04
+          ]
+        },
+        {
+          "window": "42d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [676, 660, 638, 557, 514, 449, 374, 333, 314, 291, 266, 246, 239, 227, 216, 199],
+          "wkg": [
+            13.25, 12.94, 12.51, 10.92, 10.08, 8.8, 7.33, 6.53, 6.16, 5.71, 5.22, 4.82, 4.69, 4.45,
+            4.24, 3.9
+          ]
+        }
+      ],
+      "durability": [
+        { "kjPerKg": 0, "p5mWkg": 5.8, "p20mWkg": 4.88 },
+        { "kjPerKg": 10, "p5mWkg": 5.564864864864864, "p20mWkg": 4.566425702811245 },
+        { "kjPerKg": 20, "p5mWkg": 5.466891891891891, "p20mWkg": 4.527228915662651 },
+        { "kjPerKg": 30, "p5mWkg": 5.388513513513513, "p20mWkg": 4.390040160642569 }
+      ],
+      "labTests": [
+        {
+          "date": "2026-07-03",
+          "method": "inscyd_lab",
+          "vo2maxMlKgMin": 64,
+          "vlamaxMmolLS": 0.34,
+          "fatmaxW": 140,
+          "carbmaxGH": 96,
+          "atW": 218,
+          "vo2maxLMin": 3.33,
+          "fatmaxGH": 60,
+          "heightCm": 160,
+          "tester": "Seed Lab",
+          "notes": "Start of the build phase"
+        },
+        {
+          "date": "2026-10-26",
+          "method": "inscyd_ppd_field",
+          "vo2maxMlKgMin": 66,
+          "vlamaxMmolLS": 0.33,
+          "fatmaxW": 144,
+          "carbmaxGH": 96,
+          "atW": 225,
+          "vo2maxLMin": 3.37,
+          "fatmaxGH": 60,
+          "heightCm": 160,
+          "tester": "Seed Lab",
+          "notes": "Field test after the race season"
+        }
+      ],
+      "powerTests": [
+        {
+          "date": "2026-09-03",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 250, "wkg": 4.81 }],
+          "notes": "Outdoor climb, dry"
+        },
+        {
+          "date": "2026-10-23",
+          "method": "cp",
+          "efforts": [
+            { "durationS": 180, "watts": 315, "wkg": 6.06 },
+            { "durationS": 420, "watts": 290, "wkg": 5.58 },
+            { "durationS": 720, "watts": 266, "wkg": 5.12 },
+            { "durationS": 1200, "watts": 243, "wkg": 4.67 }
+          ],
+          "notes": "Track session, full recovery between efforts"
+        },
+        {
+          "date": "2026-11-13",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 242, "wkg": 4.75 }],
+          "notes": "Indoor on the smart trainer"
+        }
+      ],
+      "threshold": {
+        "asOf": "2026-11-30",
+        "status": "none",
+        "confidence": null,
+        "cpW": null,
+        "cpWkg": null,
+        "wPrimeJ": null,
+        "ftpW": null,
+        "ftpWkg": null,
+        "efforts": [],
+        "reasons": [
+          "efforts too close in duration",
+          "both efforts from one ride",
+          "W′ outside 80–450 J/kg"
+        ],
+        "icuEftpW": 225,
+        "icuRollingCpW": null
+      },
+      "training": {
+        "ctl": 78.7,
+        "atl": 62.2,
+        "tsb": 16.5,
+        "rampRate": -3.6,
+        "compliance12wPct": null,
+        "indoorPct": 11.475409836065573,
+        "rides84d": 61
+      },
+      "readiness": {
+        "light": "grey",
+        "reasons": ["Wellness is not collected yet"],
+        "lnRmssdZ": null,
+        "restingHrDeltaBpm": null,
+        "sleepHours": null
+      },
+      "form": {
+        "lnRmssd7d": [],
+        "baselineMean": null,
+        "baselineSd": null,
+        "hrvReadings7d": 0,
+        "eftpWkg": [
+          { "date": "2026-10-05", "value": 4.5 },
+          { "date": "2026-10-12", "value": 4.38 },
+          { "date": "2026-10-19", "value": 4.4 },
+          { "date": "2026-10-26", "value": 4.57 },
+          { "date": "2026-11-02", "value": 4.47 },
+          { "date": "2026-11-09", "value": 4.35 },
+          { "date": "2026-11-16", "value": 4.33 },
+          { "date": "2026-11-23", "value": 4.35 },
+          { "date": "2026-11-30", "value": 4.41 }
+        ],
+        "nextRace": {
+          "name": "Season Opener (Synthetic)",
+          "date": "2027-02-27",
+          "projectedTsb": null
+        }
+      },
+      "notes": []
+    },
+    {
+      "id": "seed-07",
+      "name": "Greta Vos",
+      "dateOfBirth": "2003-03-25",
+      "trainingAgeYears": 5,
+      "trainingAgeEnteredOn": "2026-01-01",
+      "background": "Climbing specialist from the U23 ranks",
+      "primaryTypeOverride": null,
+      "cohort": "squad",
+      "hrvSource": "HRV4Training, Polar H10",
+      "contractEnd": null,
+      "asOf": "2026-11-30",
+      "attributes": {
+        "p5s": {
+          "rating": 12.099358974358974,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 13.211538461538462,
+          "modelled": false,
+          "capacityValue": 13.211538461538462
+        },
+        "p30s": {
+          "rating": 14.508774336442182,
+          "confidence": "low",
+          "change28d": 0,
+          "change28dExact": -0.03616744860060628,
+          "value": 9.211538461538462,
+          "modelled": true,
+          "capacityValue": 10.08386070803456
+        },
+        "p1m": {
+          "rating": 12.848557692307692,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 7.711538461538462,
+          "modelled": false,
+          "capacityValue": 7.711538461538462
+        },
+        "p5m": {
+          "rating": 14.557692307692308,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 5.711538461538462,
+          "modelled": false,
+          "capacityValue": 5.711538461538462
+        },
+        "p20m": {
+          "rating": 14.951817948987475,
+          "confidence": "low",
+          "change28d": 0,
+          "change28dExact": 0.02852596639085725,
+          "value": 4.673076923076923,
+          "modelled": true,
+          "capacityValue": 5.1022908718379965
+        },
+        "p60m": {
+          "rating": 15.552884615384613,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 4.288461538461538,
+          "modelled": false,
+          "capacityValue": 4.288461538461538
+        },
+        "durability": {
+          "rating": 10.553310886644217,
+          "confidence": "low",
+          "change28d": 0,
+          "change28dExact": -0.8810325476992187,
+          "value": 87.58885147774036,
+          "modelled": false,
+          "capacityValue": 87.58885147774036
+        },
+        "vo2max": {
+          "rating": 15,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 63,
+          "modelled": false,
+          "capacityValue": 63
+        }
+      },
+      "caPa": {
+        "ca": 13.079645859345842,
+        "paP10": 13.367659549759003,
+        "paP50": 13.720526185554723,
+        "paP90": 14.250793405351454,
+        "ca12mP50": 13.351211733656408,
+        "typeProbs": {
+          "climber": 0.12825769608328594,
+          "puncheur": 0.0007907618900142017,
+          "sprinter": 2.554719266348759e-7,
+          "rouleur_tt": 0.6886790542808816,
+          "all_rounder": 0.1822722322738916
+        },
+        "modelVersion": "v3"
+      },
+      "powerCurves": [
+        {
+          "window": "season",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [719, 702, 678, 590, 544, 473, 396, 349, 324, 294, 267, 243, 236, 223, 201, 194],
+          "wkg": [
+            13.83, 13.5, 13.04, 11.35, 10.46, 9.1, 7.62, 6.71, 6.23, 5.65, 5.13, 4.67, 4.54, 4.29,
+            3.87, 3.73
+          ]
+        },
+        {
+          "window": "84d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [728, 710, 687, 597, 550, 479, 401, 352, 327, 297, 270, 243, 236, 223, 211, 196],
+          "wkg": [
+            14, 13.65, 13.21, 11.48, 10.58, 9.21, 7.71, 6.77, 6.29, 5.71, 5.19, 4.67, 4.54, 4.29,
+            4.06, 3.77
+          ]
+        },
+        {
+          "window": "42d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [698, 681, 658, 573, 528, 459, 384, 349, 324, 294, 267, 239, 231, 218, 201, 194],
+          "wkg": [
+            13.42, 13.1, 12.65, 11.02, 10.15, 8.83, 7.38, 6.71, 6.23, 5.65, 5.13, 4.6, 4.44, 4.19,
+            3.87, 3.73
+          ]
+        }
+      ],
+      "durability": [
+        { "kjPerKg": 0, "p5mWkg": 5.71, "p20mWkg": 4.67 },
+        { "kjPerKg": 10, "p5mWkg": 5.402390572390573, "p20mWkg": 4.26641975308642 },
+        { "kjPerKg": 20, "p5mWkg": 5.152457912457912, "p20mWkg": 4.151111111111111 },
+        { "kjPerKg": 30, "p5mWkg": 4.96020202020202, "p20mWkg": 3.9397119341563784 }
+      ],
+      "labTests": [
+        {
+          "date": "2026-07-03",
+          "method": "inscyd_lab",
+          "vo2maxMlKgMin": 61.1,
+          "vlamaxMmolLS": 0.37,
+          "fatmaxW": 134,
+          "carbmaxGH": 99,
+          "atW": 210,
+          "vo2maxLMin": 3.24,
+          "fatmaxGH": 59,
+          "heightCm": 161,
+          "tester": "Seed Lab",
+          "notes": "Start of the build phase"
+        },
+        {
+          "date": "2026-10-26",
+          "method": "inscyd_ppd_field",
+          "vo2maxMlKgMin": 63,
+          "vlamaxMmolLS": 0.36,
+          "fatmaxW": 139,
+          "carbmaxGH": 99,
+          "atW": 217,
+          "vo2maxLMin": 3.28,
+          "fatmaxGH": 59,
+          "heightCm": 161,
+          "tester": "Seed Lab",
+          "notes": "Field test after the race season"
+        }
+      ],
+      "powerTests": [
+        {
+          "date": "2026-09-03",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 242, "wkg": 4.57 }],
+          "notes": "Outdoor climb, dry"
+        },
+        {
+          "date": "2026-10-23",
+          "method": "cp",
+          "efforts": [
+            { "durationS": 180, "watts": 315, "wkg": 5.94 },
+            { "durationS": 420, "watts": 281, "wkg": 5.3 },
+            { "durationS": 720, "watts": 261, "wkg": 4.92 }
+          ],
+          "notes": "Track session, full recovery between efforts"
+        },
+        {
+          "date": "2026-11-13",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 235, "wkg": 4.52 }],
+          "notes": "Indoor on the smart trainer"
+        }
+      ],
+      "threshold": {
+        "asOf": "2026-11-30",
+        "status": "none",
+        "confidence": null,
+        "cpW": null,
+        "cpWkg": null,
+        "wPrimeJ": null,
+        "ftpW": null,
+        "ftpWkg": null,
+        "efforts": [],
+        "reasons": ["efforts too close in duration"],
+        "icuEftpW": 220,
+        "icuRollingCpW": null
+      },
+      "training": {
+        "ctl": 80.3,
+        "atl": 76.5,
+        "tsb": 3.799999999999997,
+        "rampRate": 0.1,
+        "compliance12wPct": null,
+        "indoorPct": 23.076923076923077,
+        "rides84d": 65
+      },
+      "readiness": {
+        "light": "grey",
+        "reasons": ["Wellness is not collected yet"],
+        "lnRmssdZ": null,
+        "restingHrDeltaBpm": null,
+        "sleepHours": null
+      },
+      "form": {
+        "lnRmssd7d": [],
+        "baselineMean": null,
+        "baselineSd": null,
+        "hrvReadings7d": 0,
+        "eftpWkg": [
+          { "date": "2026-10-05", "value": 4.13 },
+          { "date": "2026-10-12", "value": 4.23 },
+          { "date": "2026-10-19", "value": 4.09 },
+          { "date": "2026-10-26", "value": 4.25 },
+          { "date": "2026-11-02", "value": 4.31 },
+          { "date": "2026-11-09", "value": 4.21 },
+          { "date": "2026-11-16", "value": 4.27 },
+          { "date": "2026-11-23", "value": 4.1 },
+          { "date": "2026-11-30", "value": 4.23 }
+        ],
+        "nextRace": {
+          "name": "Season Opener (Synthetic)",
+          "date": "2027-02-27",
+          "projectedTsb": null
+        }
+      },
+      "notes": []
+    },
+    {
+      "id": "seed-08",
+      "name": "Hanna Brandt",
+      "dateOfBirth": "2007-07-19",
+      "trainingAgeYears": 1.5,
+      "trainingAgeEnteredOn": "2026-01-01",
+      "background": "Triathlete, switched to road in 2025",
+      "primaryTypeOverride": null,
+      "cohort": "squad",
+      "hrvSource": "HRV4Training, Polar H10",
+      "contractEnd": null,
+      "asOf": "2026-11-30",
+      "attributes": {
+        "p5s": {
+          "rating": 11.388888888888888,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 12.7,
+          "modelled": false,
+          "capacityValue": 12.7
+        },
+        "p30s": {
+          "rating": 13.597364339692135,
+          "confidence": "low",
+          "change28d": 0,
+          "change28dExact": 0.00739237281286087,
+          "value": 8.86,
+          "modelled": true,
+          "capacityValue": 9.68284030946454
+        },
+        "p1m": {
+          "rating": 11.75,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 7.36,
+          "modelled": false,
+          "capacityValue": 7.36
+        },
+        "p5m": {
+          "rating": 13.599999999999998,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": -0.20000000000000107,
+          "value": 5.52,
+          "modelled": false,
+          "capacityValue": 5.56
+        },
+        "p20m": {
+          "rating": 13.695803521723903,
+          "confidence": "low",
+          "change28d": 0,
+          "change28dExact": -0.3056836889277985,
+          "value": 4.44,
+          "modelled": true,
+          "capacityValue": 4.901328563475825
+        },
+        "p60m": {
+          "rating": 14,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": -0.37499999999999645,
+          "value": 4.04,
+          "modelled": false,
+          "capacityValue": 4.1
+        },
+        "durability": {
+          "rating": 9.72003525264395,
+          "confidence": "low",
+          "change28d": 1,
+          "change28dExact": 0.39845251883099486,
+          "value": 86.20005875440658,
+          "modelled": false,
+          "capacityValue": 86.20005875440658
+        },
+        "vo2max": {
+          "rating": 14.5,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 62,
+          "modelled": false,
+          "capacityValue": 62
+        }
+      },
+      "caPa": {
+        "ca": 11.994227160975594,
+        "paP10": 13.740444841108792,
+        "paP50": 14.659745526864441,
+        "paP90": 15.94320106826027,
+        "ca12mP50": 13.022469923693322,
+        "typeProbs": {
+          "climber": 0.07055738097009544,
+          "puncheur": 0.003325575957160198,
+          "sprinter": 0.0000025122613818168287,
+          "rouleur_tt": 0.541002659782551,
+          "all_rounder": 0.3851118710288115
+        },
+        "modelVersion": "v3"
+      },
+      "powerCurves": [
+        {
+          "window": "season",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [657, 641, 620, 540, 497, 433, 359, 324, 302, 276, 249, 201, 194, 183, 169, 164],
+          "wkg": [
+            13.14, 12.82, 12.4, 10.8, 9.94, 8.66, 7.18, 6.48, 6.04, 5.52, 4.98, 4.02, 3.88, 3.66,
+            3.38, 3.28
+          ]
+        },
+        {
+          "window": "84d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [673, 657, 635, 553, 510, 443, 368, 324, 302, 276, 249, 222, 215, 202, 193, 186],
+          "wkg": [
+            13.46, 13.14, 12.7, 11.06, 10.2, 8.86, 7.36, 6.48, 6.04, 5.52, 4.98, 4.44, 4.3, 4.04,
+            3.86, 3.72
+          ]
+        },
+        {
+          "window": "42d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [657, 641, 620, 540, 497, 433, 359, 317, 295, 269, 244, 201, 194, 183, 167, 161],
+          "wkg": [
+            13.14, 12.82, 12.4, 10.8, 9.94, 8.66, 7.18, 6.34, 5.9, 5.38, 4.88, 4.02, 3.88, 3.66,
+            3.34, 3.22
+          ]
+        }
+      ],
+      "durability": [
+        { "kjPerKg": 0, "p5mWkg": 5.52, "p20mWkg": 4.44 },
+        { "kjPerKg": 10, "p5mWkg": 5.119999999999999, "p20mWkg": 4.180000000000001 },
+        { "kjPerKg": 20, "p5mWkg": 4.92, "p20mWkg": 3.94 },
+        { "kjPerKg": 30, "p5mWkg": 4.539999999999999, "p20mWkg": 3.76 }
+      ],
+      "labTests": [
+        {
+          "date": "2026-07-03",
+          "method": "inscyd_lab",
+          "vo2maxMlKgMin": 60.1,
+          "vlamaxMmolLS": 0.36,
+          "fatmaxW": 123,
+          "carbmaxGH": 98,
+          "atW": 193,
+          "vo2maxLMin": 3.07,
+          "fatmaxGH": 60,
+          "heightCm": 158,
+          "tester": "Seed Lab",
+          "notes": "Start of the build phase"
+        },
+        {
+          "date": "2026-10-26",
+          "method": "inscyd_ppd_field",
+          "vo2maxMlKgMin": 62,
+          "vlamaxMmolLS": 0.35,
+          "fatmaxW": 127,
+          "carbmaxGH": 98,
+          "atW": 199,
+          "vo2maxLMin": 3.1,
+          "fatmaxGH": 60,
+          "heightCm": 158,
+          "tester": "Seed Lab",
+          "notes": "Field test after the race season"
+        }
+      ],
+      "powerTests": [
+        {
+          "date": "2026-09-03",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 223, "wkg": 4.37 }],
+          "notes": "Outdoor climb, dry"
+        },
+        {
+          "date": "2026-10-23",
+          "method": "cp",
+          "efforts": [
+            { "durationS": 180, "watts": 297, "wkg": 5.82 },
+            { "durationS": 420, "watts": 257, "wkg": 5.04 },
+            { "durationS": 720, "watts": 235, "wkg": 4.61 }
+          ],
+          "notes": "Track session, full recovery between efforts"
+        },
+        {
+          "date": "2026-11-13",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 216, "wkg": 4.32 }],
+          "notes": "Indoor on the smart trainer"
+        }
+      ],
+      "threshold": {
+        "asOf": "2026-11-30",
+        "status": "none",
+        "confidence": null,
+        "cpW": null,
+        "cpWkg": null,
+        "wPrimeJ": null,
+        "ftpW": null,
+        "ftpWkg": null,
+        "efforts": [],
+        "reasons": ["both efforts from one ride"],
+        "icuEftpW": 200,
+        "icuRollingCpW": null
+      },
+      "training": {
+        "ctl": 70.2,
+        "atl": 68.8,
+        "tsb": 1.4000000000000057,
+        "rampRate": 0.3,
+        "compliance12wPct": null,
+        "indoorPct": 37.096774193548384,
+        "rides84d": 62
+      },
+      "readiness": {
+        "light": "grey",
+        "reasons": ["Wellness is not collected yet"],
+        "lnRmssdZ": null,
+        "restingHrDeltaBpm": null,
+        "sleepHours": null
+      },
+      "form": {
+        "lnRmssd7d": [],
+        "baselineMean": null,
+        "baselineSd": null,
+        "hrvReadings7d": 0,
+        "eftpWkg": [
+          { "date": "2026-10-05", "value": 4.02 },
+          { "date": "2026-10-12", "value": 4 },
+          { "date": "2026-10-19", "value": 3.98 },
+          { "date": "2026-10-26", "value": 4.08 },
+          { "date": "2026-11-02", "value": 4.08 },
+          { "date": "2026-11-09", "value": 4.02 },
+          { "date": "2026-11-16", "value": 4.06 },
+          { "date": "2026-11-23", "value": 3.96 },
+          { "date": "2026-11-30", "value": 4 }
+        ],
+        "nextRace": {
+          "name": "Season Opener (Synthetic)",
+          "date": "2027-02-27",
+          "projectedTsb": null
+        }
+      },
+      "notes": []
+    },
+    {
+      "id": "seed-09",
+      "name": "Ines Kowalski",
+      "dateOfBirth": "1994-05-02",
+      "trainingAgeYears": 12,
+      "trainingAgeEnteredOn": "2026-01-01",
+      "background": "Time trial specialist, road captain",
+      "primaryTypeOverride": null,
+      "cohort": "squad",
+      "hrvSource": "HRV4Training, Polar H10",
+      "contractEnd": null,
+      "asOf": "2026-11-30",
+      "attributes": {
+        "p5s": {
+          "rating": 12.683823529411764,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 13.632352941176471,
+          "modelled": false,
+          "capacityValue": 13.632352941176471
+        },
+        "p30s": {
+          "rating": 12.914438502673796,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 9.382352941176471,
+          "modelled": false,
+          "capacityValue": 9.382352941176471
+        },
+        "p1m": {
+          "rating": 12.509191176470587,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 7.602941176470588,
+          "modelled": false,
+          "capacityValue": 7.602941176470588
+        },
+        "p5m": {
+          "rating": 11.310160427807483,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 5.073529411764706,
+          "modelled": false,
+          "capacityValue": 5.073529411764706
+        },
+        "p20m": {
+          "rating": 11.165158371040725,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 4.485294117647059,
+          "modelled": false,
+          "capacityValue": 4.485294117647059
+        },
+        "p60m": {
+          "rating": 15.220588235294116,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 4.235294117647059,
+          "modelled": false,
+          "capacityValue": 4.235294117647059
+        },
+        "durability": {
+          "rating": 14.887384176764069,
+          "confidence": "low",
+          "change28d": 0,
+          "change28dExact": -0.25551342980723746,
+          "value": 94.81230696127345,
+          "modelled": false,
+          "capacityValue": 94.81230696127345
+        },
+        "vo2max": {
+          "rating": 13.5,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 60,
+          "modelled": false,
+          "capacityValue": 60
+        }
+      },
+      "caPa": {
+        "ca": 13.315717849201702,
+        "paP10": 13.649256612001379,
+        "paP50": 13.649256612001379,
+        "paP90": 13.649256612001379,
+        "ca12mP50": 13.149256612001379,
+        "typeProbs": {
+          "climber": 0.0010169507851700732,
+          "puncheur": 0.0036141795991195104,
+          "sprinter": 0.00014618779735932658,
+          "rouleur_tt": 0.30742938486689064,
+          "all_rounder": 0.6877932969514605
+        },
+        "modelVersion": "v3"
+      },
+      "powerCurves": [
+        {
+          "window": "season",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [983, 959, 927, 802, 737, 638, 517, 431, 389, 341, 322, 304, 297, 287, 265, 255],
+          "wkg": [
+            14.46, 14.1, 13.63, 11.79, 10.84, 9.38, 7.6, 6.34, 5.72, 5.01, 4.74, 4.47, 4.37, 4.22,
+            3.9, 3.75
+          ]
+        },
+        {
+          "window": "84d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [983, 959, 927, 802, 737, 638, 517, 436, 393, 345, 326, 305, 298, 288, 274, 265],
+          "wkg": [
+            14.46, 14.1, 13.63, 11.79, 10.84, 9.38, 7.6, 6.41, 5.78, 5.07, 4.79, 4.49, 4.38, 4.24,
+            4.03, 3.9
+          ]
+        },
+        {
+          "window": "42d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [976, 952, 921, 797, 732, 634, 514, 430, 388, 340, 322, 301, 295, 284, 265, 254],
+          "wkg": [
+            14.35, 14, 13.54, 11.72, 10.76, 9.32, 7.56, 6.32, 5.71, 5, 4.74, 4.43, 4.34, 4.18, 3.9,
+            3.74
+          ]
+        }
+      ],
+      "durability": [
+        { "kjPerKg": 0, "p5mWkg": 5.07, "p20mWkg": 4.49 },
+        { "kjPerKg": 10, "p5mWkg": 4.878956521739131, "p20mWkg": 4.328065573770491 },
+        { "kjPerKg": 20, "p5mWkg": 4.834869565217391, "p20mWkg": 4.283901639344262 },
+        { "kjPerKg": 30, "p5mWkg": 4.834869565217391, "p20mWkg": 4.180852459016394 }
+      ],
+      "labTests": [
+        {
+          "date": "2026-07-03",
+          "method": "inscyd_lab",
+          "vo2maxMlKgMin": 58.2,
+          "vlamaxMmolLS": 0.41,
+          "fatmaxW": 176,
+          "carbmaxGH": 102,
+          "atW": 275,
+          "vo2maxLMin": 4.02,
+          "fatmaxGH": 58,
+          "heightCm": 176,
+          "tester": "Seed Lab",
+          "notes": "Start of the build phase"
+        },
+        {
+          "date": "2026-10-26",
+          "method": "inscyd_ppd_field",
+          "vo2maxMlKgMin": 60,
+          "vlamaxMmolLS": 0.4,
+          "fatmaxW": 181,
+          "carbmaxGH": 102,
+          "atW": 284,
+          "vo2maxLMin": 4.08,
+          "fatmaxGH": 58,
+          "heightCm": 176,
+          "tester": "Seed Lab",
+          "notes": "Field test after the race season"
+        }
+      ],
+      "powerTests": [
+        {
+          "date": "2026-09-03",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 306, "wkg": 4.43 }],
+          "notes": "Outdoor climb, dry"
+        },
+        {
+          "date": "2026-10-23",
+          "method": "cp",
+          "efforts": [
+            { "durationS": 180, "watts": 381, "wkg": 5.52 },
+            { "durationS": 420, "watts": 330, "wkg": 4.78 },
+            { "durationS": 720, "watts": 317, "wkg": 4.59 },
+            { "durationS": 1200, "watts": 304, "wkg": 4.41 }
+          ],
+          "notes": "Track session, full recovery between efforts"
+        },
+        {
+          "date": "2026-11-13",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 297, "wkg": 4.37 }],
+          "notes": "Indoor on the smart trainer"
+        }
+      ],
+      "threshold": {
+        "asOf": "2026-11-30",
+        "status": "none",
+        "confidence": null,
+        "cpW": null,
+        "cpWkg": null,
+        "wPrimeJ": null,
+        "ftpW": null,
+        "ftpWkg": null,
+        "efforts": [],
+        "reasons": ["both efforts from one ride"],
+        "icuEftpW": 276,
+        "icuRollingCpW": null
+      },
+      "training": {
+        "ctl": 81.4,
+        "atl": 79.5,
+        "tsb": 1.9000000000000057,
+        "rampRate": 1.8,
+        "compliance12wPct": null,
+        "indoorPct": 29.03225806451613,
+        "rides84d": 62
+      },
+      "readiness": {
+        "light": "grey",
+        "reasons": ["Wellness is not collected yet"],
+        "lnRmssdZ": null,
+        "restingHrDeltaBpm": null,
+        "sleepHours": null
+      },
+      "form": {
+        "lnRmssd7d": [],
+        "baselineMean": null,
+        "baselineSd": null,
+        "hrvReadings7d": 0,
+        "eftpWkg": [
+          { "date": "2026-10-05", "value": 4.26 },
+          { "date": "2026-10-12", "value": 4.14 },
+          { "date": "2026-10-19", "value": 4.26 },
+          { "date": "2026-10-26", "value": 4.16 },
+          { "date": "2026-11-02", "value": 4.19 },
+          { "date": "2026-11-09", "value": 4.26 },
+          { "date": "2026-11-16", "value": 4.12 },
+          { "date": "2026-11-23", "value": 4.1 },
+          { "date": "2026-11-30", "value": 4.06 }
+        ],
+        "nextRace": {
+          "name": "Season Opener (Synthetic)",
+          "date": "2027-02-27",
+          "projectedTsb": null
+        }
+      },
+      "notes": []
+    },
+    {
+      "id": "seed-10",
+      "name": "Jule Ambrosi",
+      "dateOfBirth": "2002-10-11",
+      "trainingAgeYears": 5,
+      "trainingAgeEnteredOn": "2026-01-01",
+      "background": "Rower until 2021",
+      "primaryTypeOverride": null,
+      "cohort": "squad",
+      "hrvSource": "HRV4Training, Polar H10",
+      "contractEnd": null,
+      "asOf": "2026-11-30",
+      "attributes": {
+        "p5s": {
+          "rating": 12.962962962962962,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 13.833333333333334,
+          "modelled": false,
+          "capacityValue": 13.833333333333334
+        },
+        "p30s": {
+          "rating": 13.147382920110191,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 9.484848484848484,
+          "modelled": false,
+          "capacityValue": 9.484848484848484
+        },
+        "p1m": {
+          "rating": 12.850378787878785,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 7.712121212121212,
+          "modelled": false,
+          "capacityValue": 7.712121212121212
+        },
+        "p5m": {
+          "rating": 11.735537190082642,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 5.151515151515151,
+          "modelled": false,
+          "capacityValue": 5.151515151515151
+        },
+        "p20m": {
+          "rating": 11.075174825174825,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 4.46969696969697,
+          "modelled": false,
+          "capacityValue": 4.46969696969697
+        },
+        "p60m": {
+          "rating": 14.886363636363635,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 4.181818181818182,
+          "modelled": false,
+          "capacityValue": 4.181818181818182
+        },
+        "durability": {
+          "rating": 12.207128614157522,
+          "confidence": "low",
+          "change28d": 0,
+          "change28dExact": -0.04148028886314137,
+          "value": 90.3452143569292,
+          "modelled": false,
+          "capacityValue": 90.3452143569292
+        },
+        "vo2max": {
+          "rating": 13,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 59,
+          "modelled": false,
+          "capacityValue": 59
+        }
+      },
+      "caPa": {
+        "ca": 12.736102203079913,
+        "paP10": 12.89383275460147,
+        "paP50": 13.166610501212237,
+        "paP90": 13.605194915594284,
+        "ca12mP50": 12.96441970640258,
+        "typeProbs": {
+          "climber": 0.00044267635526885473,
+          "puncheur": 0.01161343245420694,
+          "sprinter": 0.0005868139353010875,
+          "rouleur_tt": 0.15652755074060265,
+          "all_rounder": 0.8308295265146204
+        },
+        "modelVersion": "v3"
+      },
+      "powerCurves": [
+        {
+          "window": "season",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [964, 941, 910, 786, 722, 624, 507, 427, 386, 339, 316, 295, 288, 276, 251, 243],
+          "wkg": [
+            14.61, 14.26, 13.79, 11.91, 10.94, 9.45, 7.68, 6.47, 5.85, 5.14, 4.79, 4.47, 4.36, 4.18,
+            3.8, 3.68
+          ]
+        },
+        {
+          "window": "84d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [967, 944, 913, 789, 724, 626, 509, 428, 386, 340, 316, 295, 288, 276, 262, 252],
+          "wkg": [
+            14.65, 14.3, 13.83, 11.95, 10.97, 9.48, 7.71, 6.48, 5.85, 5.15, 4.79, 4.47, 4.36, 4.18,
+            3.97, 3.82
+          ]
+        },
+        {
+          "window": "42d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [964, 941, 910, 786, 722, 624, 507, 427, 386, 339, 316, 290, 283, 270, 240, 232],
+          "wkg": [
+            14.61, 14.26, 13.79, 11.91, 10.94, 9.45, 7.68, 6.47, 5.85, 5.14, 4.79, 4.39, 4.29, 4.09,
+            3.64, 3.52
+          ]
+        }
+      ],
+      "durability": [
+        { "kjPerKg": 0, "p5mWkg": 5.15, "p20mWkg": 4.47 },
+        { "kjPerKg": 10, "p5mWkg": 4.92279411764706, "p20mWkg": 4.288169491525424 },
+        { "kjPerKg": 20, "p5mWkg": 4.771323529411765, "p20mWkg": 4.13664406779661 },
+        { "kjPerKg": 30, "p5mWkg": 4.604705882352942, "p20mWkg": 3.8790508474576266 }
+      ],
+      "labTests": [
+        {
+          "date": "2026-07-03",
+          "method": "inscyd_lab",
+          "vo2maxMlKgMin": 57.2,
+          "vlamaxMmolLS": 0.43,
+          "fatmaxW": 167,
+          "carbmaxGH": 104,
+          "atW": 261,
+          "vo2maxLMin": 3.83,
+          "fatmaxGH": 57,
+          "heightCm": 174,
+          "tester": "Seed Lab",
+          "notes": "Start of the build phase"
+        },
+        {
+          "date": "2026-10-26",
+          "method": "inscyd_ppd_field",
+          "vo2maxMlKgMin": 59,
+          "vlamaxMmolLS": 0.42,
+          "fatmaxW": 172,
+          "carbmaxGH": 104,
+          "atW": 269,
+          "vo2maxLMin": 3.89,
+          "fatmaxGH": 57,
+          "heightCm": 174,
+          "tester": "Seed Lab",
+          "notes": "Field test after the race season"
+        }
+      ],
+      "powerTests": [
+        {
+          "date": "2026-09-03",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 294, "wkg": 4.39 }],
+          "notes": "Outdoor climb, dry"
+        },
+        {
+          "date": "2026-10-23",
+          "method": "cp",
+          "efforts": [
+            { "durationS": 180, "watts": 389, "wkg": 5.81 },
+            { "durationS": 420, "watts": 334, "wkg": 4.99 },
+            { "durationS": 720, "watts": 310, "wkg": 4.63 }
+          ],
+          "notes": "Track session, full recovery between efforts"
+        },
+        {
+          "date": "2026-11-13",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 285, "wkg": 4.32 }],
+          "notes": "Indoor on the smart trainer"
+        }
+      ],
+      "threshold": {
+        "asOf": "2026-11-30",
+        "status": "none",
+        "confidence": null,
+        "cpW": null,
+        "cpWkg": null,
+        "wPrimeJ": null,
+        "ftpW": null,
+        "ftpWkg": null,
+        "efforts": [],
+        "reasons": ["efforts too close in duration", "both efforts from one ride"],
+        "icuEftpW": 267,
+        "icuRollingCpW": null
+      },
+      "training": {
+        "ctl": 78,
+        "atl": 74.6,
+        "tsb": 3.4000000000000057,
+        "rampRate": 1,
+        "compliance12wPct": null,
+        "indoorPct": 37.5,
+        "rides84d": 64
+      },
+      "readiness": {
+        "light": "grey",
+        "reasons": ["Wellness is not collected yet"],
+        "lnRmssdZ": null,
+        "restingHrDeltaBpm": null,
+        "sleepHours": null
+      },
+      "form": {
+        "lnRmssd7d": [],
+        "baselineMean": null,
+        "baselineSd": null,
+        "hrvReadings7d": 0,
+        "eftpWkg": [
+          { "date": "2026-10-05", "value": 4.15 },
+          { "date": "2026-10-12", "value": 4.1 },
+          { "date": "2026-10-19", "value": 4.12 },
+          { "date": "2026-10-26", "value": 4.15 },
+          { "date": "2026-11-02", "value": 4.2 },
+          { "date": "2026-11-09", "value": 4.2 },
+          { "date": "2026-11-16", "value": 4.11 },
+          { "date": "2026-11-23", "value": 4 },
+          { "date": "2026-11-30", "value": 4.05 }
+        ],
+        "nextRace": {
+          "name": "Season Opener (Synthetic)",
+          "date": "2027-02-27",
+          "projectedTsb": null
+        }
+      },
+      "notes": []
+    },
+    {
+      "id": "seed-11",
+      "name": "Kaja Petersen",
+      "dateOfBirth": "2000-12-05",
+      "trainingAgeYears": 7,
+      "trainingAgeEnteredOn": "2026-01-01",
+      "background": "All-round racer, strong in crosswinds",
+      "primaryTypeOverride": null,
+      "cohort": "squad",
+      "hrvSource": "HRV4Training, Polar H10",
+      "contractEnd": null,
+      "asOf": "2026-11-30",
+      "attributes": {
+        "p5s": {
+          "rating": 14.559386973180075,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 14.982758620689655,
+          "modelled": false,
+          "capacityValue": 14.982758620689655
+        },
+        "p30s": {
+          "rating": 17.220391749035148,
+          "confidence": "low",
+          "change28d": 0,
+          "change28dExact": -0.05638749767878437,
+          "value": 10.293103448275863,
+          "modelled": true,
+          "capacityValue": 11.276972369575466
+        },
+        "p1m": {
+          "rating": 14.989224137931032,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 8.39655172413793,
+          "modelled": false,
+          "capacityValue": 8.39655172413793
+        },
+        "p5m": {
+          "rating": 13.413793103448274,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 5.482758620689655,
+          "modelled": false,
+          "capacityValue": 5.482758620689655
+        },
+        "p20m": {
+          "rating": 10.553713527851459,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": -0.19893899204243937,
+          "value": 4.379310344827586,
+          "modelled": false,
+          "capacityValue": 4.413793103448276
+        },
+        "p60m": {
+          "rating": 13.965517241379308,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": -0.10775862068965836,
+          "value": 4.0344827586206895,
+          "modelled": false,
+          "capacityValue": 4.051724137931035
+        },
+        "durability": {
+          "rating": 11.815926311097908,
+          "confidence": "low",
+          "change28d": 0,
+          "change28dExact": 0.2946684741073131,
+          "value": 89.69321051849651,
+          "modelled": false,
+          "capacityValue": 89.69321051849651
+        },
+        "vo2max": {
+          "rating": 13.5,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 60,
+          "modelled": false,
+          "capacityValue": 60
+        }
+      },
+      "caPa": {
+        "ca": 13.835501674440401,
+        "paP10": 13.892384950509731,
+        "paP50": 13.979651234798808,
+        "paP90": 14.138126239025492,
+        "ca12mP50": 13.938658981844453,
+        "typeProbs": {
+          "climber": 2.2836254230020732e-8,
+          "puncheur": 0.42033693045959375,
+          "sprinter": 0.45981057447301976,
+          "rouleur_tt": 0.00007731758316081779,
+          "all_rounder": 0.11977515464797144
+        },
+        "modelVersion": "v3"
+      },
+      "powerCurves": [
+        {
+          "window": "season",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [898, 876, 847, 732, 672, 581, 474, 398, 358, 313, 280, 253, 245, 233, 222, 203],
+          "wkg": [
+            15.48, 15.1, 14.6, 12.62, 11.59, 10.02, 8.17, 6.86, 6.17, 5.4, 4.83, 4.36, 4.22, 4.02,
+            3.83, 3.5
+          ]
+        },
+        {
+          "window": "84d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [922, 899, 869, 752, 690, 597, 487, 404, 363, 318, 284, 254, 247, 234, 223, 214],
+          "wkg": [
+            15.9, 15.5, 14.98, 12.97, 11.9, 10.29, 8.4, 6.97, 6.26, 5.48, 4.9, 4.38, 4.26, 4.03,
+            3.84, 3.69
+          ]
+        },
+        {
+          "window": "42d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [898, 876, 847, 732, 672, 581, 474, 397, 357, 312, 279, 247, 240, 227, 210, 203],
+          "wkg": [
+            15.48, 15.1, 14.6, 12.62, 11.59, 10.02, 8.17, 6.84, 6.16, 5.38, 4.81, 4.26, 4.14, 3.91,
+            3.62, 3.5
+          ]
+        }
+      ],
+      "durability": [
+        { "kjPerKg": 0, "p5mWkg": 5.48, "p20mWkg": 4.38 },
+        { "kjPerKg": 10, "p5mWkg": 5.204276729559748, "p20mWkg": 4.138582677165354 },
+        { "kjPerKg": 20, "p5mWkg": 5.014716981132076, "p20mWkg": 3.9833858267716535 },
+        { "kjPerKg": 30, "p5mWkg": 4.8079245283018865, "p20mWkg": 3.879921259842519 }
+      ],
+      "labTests": [
+        {
+          "date": "2026-07-03",
+          "method": "inscyd_lab",
+          "vo2maxMlKgMin": 58.2,
+          "vlamaxMmolLS": 0.46,
+          "fatmaxW": 141,
+          "carbmaxGH": 106,
+          "atW": 221,
+          "vo2maxLMin": 3.43,
+          "fatmaxGH": 57,
+          "heightCm": 167,
+          "tester": "Seed Lab",
+          "notes": "Start of the build phase"
+        },
+        {
+          "date": "2026-10-26",
+          "method": "inscyd_ppd_field",
+          "vo2maxMlKgMin": 60,
+          "vlamaxMmolLS": 0.45,
+          "fatmaxW": 146,
+          "carbmaxGH": 106,
+          "atW": 228,
+          "vo2maxLMin": 3.48,
+          "fatmaxGH": 57,
+          "heightCm": 167,
+          "tester": "Seed Lab",
+          "notes": "Field test after the race season"
+        }
+      ],
+      "powerTests": [
+        {
+          "date": "2026-09-03",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 253, "wkg": 4.29 }],
+          "notes": "Outdoor climb, dry"
+        },
+        {
+          "date": "2026-10-23",
+          "method": "cp",
+          "efforts": [
+            { "durationS": 180, "watts": 362, "wkg": 6.14 },
+            { "durationS": 420, "watts": 294, "wkg": 4.98 },
+            { "durationS": 720, "watts": 272, "wkg": 4.61 }
+          ],
+          "notes": "Track session, full recovery between efforts"
+        },
+        {
+          "date": "2026-11-13",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 245, "wkg": 4.22 }],
+          "notes": "Indoor on the smart trainer"
+        }
+      ],
+      "threshold": {
+        "asOf": "2026-11-30",
+        "status": "ok",
+        "confidence": "high",
+        "cpW": 244.9,
+        "cpWkg": 4.22,
+        "wPrimeJ": 21086,
+        "ftpW": 249.3,
+        "ftpWkg": 4.3,
+        "efforts": [
+          {
+            "activityId": "test:df30c814-7039-4d3d-9133-dc28d6a28f70",
+            "date": "2026-10-23",
+            "durationS": 180,
+            "watts": 362
+          },
+          { "activityId": "seed-11-20261003", "date": "2026-10-03", "durationS": 600, "watts": 280 }
+        ],
+        "reasons": [],
+        "icuEftpW": 226,
+        "icuRollingCpW": null
+      },
+      "training": {
+        "ctl": 79.4,
+        "atl": 74.9,
+        "tsb": 4.5,
+        "rampRate": 1.4,
+        "compliance12wPct": null,
+        "indoorPct": 25.806451612903224,
+        "rides84d": 62
+      },
+      "readiness": {
+        "light": "grey",
+        "reasons": ["Wellness is not collected yet"],
+        "lnRmssdZ": null,
+        "restingHrDeltaBpm": null,
+        "sleepHours": null
+      },
+      "form": {
+        "lnRmssd7d": [],
+        "baselineMean": null,
+        "baselineSd": null,
+        "hrvReadings7d": 0,
+        "eftpWkg": [
+          { "date": "2026-10-05", "value": 3.95 },
+          { "date": "2026-10-12", "value": 3.97 },
+          { "date": "2026-10-19", "value": 3.9 },
+          { "date": "2026-10-26", "value": 3.95 },
+          { "date": "2026-11-02", "value": 3.97 },
+          { "date": "2026-11-09", "value": 4.02 },
+          { "date": "2026-11-16", "value": 3.95 },
+          { "date": "2026-11-23", "value": 3.95 },
+          { "date": "2026-11-30", "value": 3.9 }
+        ],
+        "nextRace": {
+          "name": "Season Opener (Synthetic)",
+          "date": "2027-02-27",
+          "projectedTsb": null
+        }
+      },
+      "notes": []
+    },
+    {
+      "id": "seed-12",
+      "name": "Lotte Engel",
+      "dateOfBirth": "2005-08-22",
+      "trainingAgeYears": 3,
+      "trainingAgeEnteredOn": "2026-01-01",
+      "background": "Club racer, first team contract",
+      "primaryTypeOverride": null,
+      "cohort": "squad",
+      "hrvSource": "HRV4Training, Polar H10",
+      "contractEnd": null,
+      "asOf": "2026-11-30",
+      "attributes": {
+        "p5s": {
+          "rating": 14.364035087719298,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 14.842105263157896,
+          "modelled": false,
+          "capacityValue": 14.842105263157896
+        },
+        "p30s": {
+          "rating": 17.000128004995155,
+          "confidence": "low",
+          "change28d": 0,
+          "change28dExact": 0.034046137479904814,
+          "value": 10.12280701754386,
+          "modelled": true,
+          "capacityValue": 11.180056322197869
+        },
+        "p1m": {
+          "rating": 14.462719298245611,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 8.228070175438596,
+          "modelled": false,
+          "capacityValue": 8.228070175438596
+        },
+        "p5m": {
+          "rating": 13.192982456140351,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 5.43859649122807,
+          "modelled": false,
+          "capacityValue": 5.43859649122807
+        },
+        "p20m": {
+          "rating": 9.984817813765181,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": -0.10121457489878338,
+          "value": 4.280701754385965,
+          "modelled": false,
+          "capacityValue": 4.298245614035087
+        },
+        "p60m": {
+          "rating": 13.31140350877193,
+          "confidence": "high",
+          "change28d": -1,
+          "change28dExact": -0.21929824561403244,
+          "value": 3.929824561403509,
+          "modelled": false,
+          "capacityValue": 3.9649122807017543
+        },
+        "durability": {
+          "rating": 7.689978847170809,
+          "confidence": "low",
+          "change28d": -2,
+          "change28dExact": -2.3044253661274157,
+          "value": 82.81663141195135,
+          "modelled": false,
+          "capacityValue": 82.81663141195135
+        },
+        "vo2max": {
+          "rating": 12.5,
+          "confidence": "high",
+          "change28d": 0,
+          "change28dExact": 0,
+          "value": 58,
+          "modelled": false,
+          "capacityValue": 58
+        }
+      },
+      "caPa": {
+        "ca": 12.919269310563182,
+        "paP10": 13.68187620527539,
+        "paP50": 14.224032793792144,
+        "paP90": 15.05951212227811,
+        "ca12mP50": 13.382032556551607,
+        "typeProbs": {
+          "climber": 5.543410488839946e-9,
+          "puncheur": 0.3350145583661499,
+          "sprinter": 0.6003493307470538,
+          "rouleur_tt": 0.00002503762646153316,
+          "all_rounder": 0.06461106771692442
+        },
+        "modelVersion": "v3"
+      },
+      "powerCurves": [
+        {
+          "window": "season",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [884, 863, 834, 720, 660, 569, 462, 388, 349, 306, 273, 244, 236, 224, 204, 197],
+          "wkg": [
+            15.51, 15.14, 14.63, 12.63, 11.58, 9.98, 8.11, 6.81, 6.12, 5.37, 4.79, 4.28, 4.14, 3.93,
+            3.58, 3.46
+          ]
+        },
+        {
+          "window": "84d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [897, 875, 846, 730, 669, 577, 469, 393, 354, 310, 276, 244, 236, 224, 204, 197],
+          "wkg": [
+            15.74, 15.35, 14.84, 12.81, 11.74, 10.12, 8.23, 6.89, 6.21, 5.44, 4.84, 4.28, 4.14,
+            3.93, 3.58, 3.46
+          ]
+        },
+        {
+          "window": "42d",
+          "secs": [1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3600, 5400, 7200],
+          "watts": [856, 836, 808, 697, 639, 551, 448, 388, 349, 306, 273, 244, 236, 224, 201, 194],
+          "wkg": [
+            15.02, 14.67, 14.18, 12.23, 11.21, 9.67, 7.86, 6.81, 6.12, 5.37, 4.79, 4.28, 4.14, 3.93,
+            3.53, 3.4
+          ]
+        }
+      ],
+      "durability": [
+        { "kjPerKg": 0, "p5mWkg": 5.44, "p20mWkg": 4.28 },
+        { "kjPerKg": 10, "p5mWkg": 4.966193548387097, "p20mWkg": 3.823934426229508 },
+        { "kjPerKg": 20, "p5mWkg": 4.702967741935484, "p20mWkg": 3.61344262295082 },
+        { "kjPerKg": 30, "p5mWkg": 4.4221935483870976, "p20mWkg": 3.385409836065574 }
+      ],
+      "labTests": [
+        {
+          "date": "2026-07-03",
+          "method": "inscyd_lab",
+          "vo2maxMlKgMin": 56.3,
+          "vlamaxMmolLS": 0.47,
+          "fatmaxW": 135,
+          "carbmaxGH": 107,
+          "atW": 212,
+          "vo2maxLMin": 3.26,
+          "fatmaxGH": 56,
+          "heightCm": 165,
+          "tester": "Seed Lab",
+          "notes": "Start of the build phase"
+        },
+        {
+          "date": "2026-10-26",
+          "method": "inscyd_ppd_field",
+          "vo2maxMlKgMin": 58,
+          "vlamaxMmolLS": 0.46,
+          "fatmaxW": 140,
+          "carbmaxGH": 107,
+          "atW": 218,
+          "vo2maxLMin": 3.31,
+          "fatmaxGH": 56,
+          "heightCm": 165,
+          "tester": "Seed Lab",
+          "notes": "Field test after the race season"
+        }
+      ],
+      "powerTests": [
+        {
+          "date": "2026-09-03",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 243, "wkg": 4.19 }],
+          "notes": "Outdoor climb, dry"
+        },
+        {
+          "date": "2026-10-23",
+          "method": "cp",
+          "efforts": [
+            { "durationS": 180, "watts": 341, "wkg": 5.88 },
+            { "durationS": 420, "watts": 277, "wkg": 4.78 },
+            { "durationS": 720, "watts": 261, "wkg": 4.5 },
+            { "durationS": 1200, "watts": 236, "wkg": 4.07 }
+          ],
+          "notes": "Track session, full recovery between efforts"
+        },
+        {
+          "date": "2026-11-13",
+          "method": "ftp_20min",
+          "efforts": [{ "durationS": 1200, "watts": 235, "wkg": 4.12 }],
+          "notes": "Indoor on the smart trainer"
+        }
+      ],
+      "threshold": {
+        "asOf": "2026-11-30",
+        "status": "none",
+        "confidence": null,
+        "cpW": null,
+        "cpWkg": null,
+        "wPrimeJ": null,
+        "ftpW": null,
+        "ftpWkg": null,
+        "efforts": [],
+        "reasons": ["both efforts from one ride"],
+        "icuEftpW": 222,
+        "icuRollingCpW": null
+      },
+      "training": {
+        "ctl": 72.3,
+        "atl": 72.6,
+        "tsb": -0.29999999999999716,
+        "rampRate": 1.1,
+        "compliance12wPct": null,
+        "indoorPct": 34.375,
+        "rides84d": 64
+      },
+      "readiness": {
+        "light": "grey",
+        "reasons": ["Wellness is not collected yet"],
+        "lnRmssdZ": null,
+        "restingHrDeltaBpm": null,
+        "sleepHours": null
+      },
+      "form": {
+        "lnRmssd7d": [],
+        "baselineMean": null,
+        "baselineSd": null,
+        "hrvReadings7d": 0,
+        "eftpWkg": [
+          { "date": "2026-10-05", "value": 3.84 },
+          { "date": "2026-10-12", "value": 3.88 },
+          { "date": "2026-10-19", "value": 3.83 },
+          { "date": "2026-10-26", "value": 3.86 },
+          { "date": "2026-11-02", "value": 3.93 },
+          { "date": "2026-11-09", "value": 3.84 },
+          { "date": "2026-11-16", "value": 3.82 },
+          { "date": "2026-11-23", "value": 3.82 },
+          { "date": "2026-11-30", "value": 3.89 }
+        ],
+        "nextRace": {
+          "name": "Season Opener (Synthetic)",
+          "date": "2027-02-27",
+          "projectedTsb": null
+        }
+      },
+      "notes": []
+    }
+  ],
+  "guide": {
+    "benchmarkSet": "Female Pro + Coggan Provisional",
+    "benchmarks": [
+      {
+        "attribute": "p5s",
+        "method": "z_score",
+        "unit": "W/kg",
+        "mean": 15.3,
+        "sd": 1.8,
+        "anchorValues": [],
+        "anchorRatings": [],
+        "status": "source",
+        "citation": "Mateo-March et al. 2022, IJSPP 17(5):682–686"
+      },
+      {
+        "attribute": "p30s",
+        "method": "z_score",
+        "unit": "W/kg",
+        "mean": 10.3,
+        "sd": 1.1,
+        "anchorValues": [],
+        "anchorRatings": [],
+        "status": "prior",
+        "citation": "Provisional: log-interpolated between 5 s and 60 s"
+      },
+      {
+        "attribute": "p1m",
+        "method": "z_score",
+        "unit": "W/kg",
+        "mean": 8.4,
+        "sd": 0.8,
+        "anchorValues": [],
+        "anchorRatings": [],
+        "status": "source",
+        "citation": "Mateo-March et al. 2022, IJSPP 17(5):682–686"
+      },
+      {
+        "attribute": "p5m",
+        "method": "anchors",
+        "unit": "W/kg",
+        "mean": null,
+        "sd": null,
+        "anchorValues": [4.65, 5.2, 5.8],
+        "anchorRatings": [9, 12, 15],
+        "status": "prior",
+        "citation": "Provisional: Coggan Very good / Excellent / Exceptional band mids"
+      },
+      {
+        "attribute": "p20m",
+        "method": "anchors",
+        "unit": "W/kg",
+        "mean": null,
+        "sd": null,
+        "anchorValues": [4.11, 4.63, 5.11],
+        "anchorRatings": [9, 12, 15],
+        "status": "prior",
+        "citation": "Provisional: Coggan FTP band mids ÷ 0.95"
+      },
+      {
+        "attribute": "p60m",
+        "method": "z_score",
+        "unit": "W/kg",
+        "mean": 4.2,
+        "sd": 0.4,
+        "anchorValues": [],
+        "anchorRatings": [],
+        "status": "source",
+        "citation": "Mateo-March et al. 2022, IJSPP 17(5):682–686"
+      },
+      {
+        "attribute": "durability",
+        "method": "anchors",
+        "unit": "%",
+        "mean": null,
+        "sd": null,
+        "anchorValues": [85, 90, 95, 100],
+        "anchorRatings": [9, 12, 15, 18],
+        "status": "prior",
+        "citation": "Coach prior (KB §6)"
+      },
+      {
+        "attribute": "vo2max",
+        "method": "anchors",
+        "unit": "mL/kg/min",
+        "mean": null,
+        "sd": null,
+        "anchorValues": [50, 57, 63, 70],
+        "anchorRatings": [9, 12, 15, 18],
+        "status": "prior",
+        "citation": "Coach prior (KB §6)"
+      }
+    ],
+    "weights": [
+      { "riderType": "sprinter", "attribute": "p5s", "weight": 25, "flatIndex": false },
+      { "riderType": "sprinter", "attribute": "p30s", "weight": 15, "flatIndex": false },
+      { "riderType": "sprinter", "attribute": "p1m", "weight": 15, "flatIndex": false },
+      { "riderType": "sprinter", "attribute": "p5m", "weight": 5, "flatIndex": false },
+      { "riderType": "sprinter", "attribute": "p20m", "weight": 5, "flatIndex": false },
+      { "riderType": "sprinter", "attribute": "p60m", "weight": 5, "flatIndex": false },
+      { "riderType": "sprinter", "attribute": "durability", "weight": 25, "flatIndex": false },
+      { "riderType": "sprinter", "attribute": "vo2max", "weight": 5, "flatIndex": false },
+      { "riderType": "puncheur", "attribute": "p5s", "weight": 10, "flatIndex": false },
+      { "riderType": "puncheur", "attribute": "p30s", "weight": 10, "flatIndex": false },
+      { "riderType": "puncheur", "attribute": "p1m", "weight": 20, "flatIndex": false },
+      { "riderType": "puncheur", "attribute": "p5m", "weight": 20, "flatIndex": false },
+      { "riderType": "puncheur", "attribute": "p20m", "weight": 5, "flatIndex": false },
+      { "riderType": "puncheur", "attribute": "p60m", "weight": 5, "flatIndex": false },
+      { "riderType": "puncheur", "attribute": "durability", "weight": 25, "flatIndex": false },
+      { "riderType": "puncheur", "attribute": "vo2max", "weight": 5, "flatIndex": false },
+      { "riderType": "climber", "attribute": "p5s", "weight": 0, "flatIndex": false },
+      { "riderType": "climber", "attribute": "p30s", "weight": 5, "flatIndex": false },
+      { "riderType": "climber", "attribute": "p1m", "weight": 5, "flatIndex": false },
+      { "riderType": "climber", "attribute": "p5m", "weight": 20, "flatIndex": false },
+      { "riderType": "climber", "attribute": "p20m", "weight": 25, "flatIndex": false },
+      { "riderType": "climber", "attribute": "p60m", "weight": 15, "flatIndex": false },
+      { "riderType": "climber", "attribute": "durability", "weight": 25, "flatIndex": false },
+      { "riderType": "climber", "attribute": "vo2max", "weight": 5, "flatIndex": false },
+      { "riderType": "rouleur_tt", "attribute": "p5s", "weight": 5, "flatIndex": false },
+      { "riderType": "rouleur_tt", "attribute": "p30s", "weight": 5, "flatIndex": false },
+      { "riderType": "rouleur_tt", "attribute": "p1m", "weight": 5, "flatIndex": false },
+      { "riderType": "rouleur_tt", "attribute": "p5m", "weight": 10, "flatIndex": false },
+      { "riderType": "rouleur_tt", "attribute": "p20m", "weight": 25, "flatIndex": true },
+      { "riderType": "rouleur_tt", "attribute": "p60m", "weight": 20, "flatIndex": true },
+      { "riderType": "rouleur_tt", "attribute": "durability", "weight": 25, "flatIndex": false },
+      { "riderType": "rouleur_tt", "attribute": "vo2max", "weight": 5, "flatIndex": false },
+      { "riderType": "all_rounder", "attribute": "p5s", "weight": 8, "flatIndex": false },
+      { "riderType": "all_rounder", "attribute": "p30s", "weight": 8, "flatIndex": false },
+      { "riderType": "all_rounder", "attribute": "p1m", "weight": 12, "flatIndex": false },
+      { "riderType": "all_rounder", "attribute": "p5m", "weight": 15, "flatIndex": false },
+      { "riderType": "all_rounder", "attribute": "p20m", "weight": 15, "flatIndex": false },
+      { "riderType": "all_rounder", "attribute": "p60m", "weight": 12, "flatIndex": false },
+      { "riderType": "all_rounder", "attribute": "durability", "weight": 25, "flatIndex": false },
+      { "riderType": "all_rounder", "attribute": "vo2max", "weight": 5, "flatIndex": false }
+    ],
+    "priors": [
+      {
+        "key": "cap.durability_retained_max",
+        "model": "pa",
+        "value": 100,
+        "unit": "%",
+        "label": "Cap: Durability Retained",
+        "status": "prior"
+      },
+      {
+        "key": "cap.log_sd",
+        "model": "pa",
+        "value": 0.4,
+        "unit": "log-SD",
+        "label": "Drawn Cap: Spread (Log-SD)",
+        "status": "prior"
+      },
+      {
+        "key": "cap.p30s_p1m",
+        "model": "pa",
+        "value": 12,
+        "unit": "%",
+        "label": "Gain Cap: 30 s and 1 min",
+        "status": "prior"
+      },
+      {
+        "key": "cap.p5m_p60m",
+        "model": "pa",
+        "value": 20,
+        "unit": "%",
+        "label": "Gain Cap: 5–60 min and Post-Fatigue Power",
+        "status": "prior"
+      },
+      {
+        "key": "cap.p5s",
+        "model": "pa",
+        "value": 8,
+        "unit": "%",
+        "label": "Gain Cap: 5 s",
+        "status": "prior"
+      },
+      {
+        "key": "cap.vo2max",
+        "model": "pa",
+        "value": 10,
+        "unit": "%",
+        "label": "Gain Cap: VO2max",
+        "status": "prior"
+      },
+      {
+        "key": "capacity.decay_pct_per_week",
+        "model": "ratings",
+        "value": 0.5,
+        "unit": "%/week",
+        "label": "Capacity: Discount per Week",
+        "status": "prior"
+      },
+      {
+        "key": "capacity.grace_days",
+        "model": "ratings",
+        "value": 84,
+        "unit": "days",
+        "label": "Capacity: Days Before Discounting",
+        "status": "prior"
+      },
+      {
+        "key": "capacity.window_days",
+        "model": "ratings",
+        "value": 365,
+        "unit": "days",
+        "label": "Capacity: Window",
+        "status": "prior"
+      },
+      {
+        "key": "cp60.cp_wkg_max",
+        "model": "cp_model",
+        "value": 6,
+        "unit": "W/kg",
+        "label": "CP Estimate: Highest Plausible CP",
+        "status": "prior"
+      },
+      {
+        "key": "cp60.cp_wkg_min",
+        "model": "cp_model",
+        "value": 2,
+        "unit": "W/kg",
+        "label": "CP Estimate: Lowest Plausible CP",
+        "status": "prior"
+      },
+      {
+        "key": "cp60.durations_s",
+        "model": "cp_model",
+        "value": [120, 180, 240, 300, 420, 600, 720, 900, 1200],
+        "unit": "s",
+        "label": "CP Estimate: Fit Durations",
+        "status": "prior"
+      },
+      {
+        "key": "cp60.fallback_decay_pct_per_week",
+        "model": "cp_model",
+        "value": 0.5,
+        "unit": "%/week",
+        "label": "CP Estimate: Fallback Decay",
+        "status": "prior"
+      },
+      {
+        "key": "cp60.jump_review_days",
+        "model": "cp_model",
+        "value": 14,
+        "unit": "days",
+        "label": "CP Estimate: Jump Review Window",
+        "status": "prior"
+      },
+      {
+        "key": "cp60.jump_review_pct",
+        "model": "cp_model",
+        "value": 8,
+        "unit": "%",
+        "label": "CP Estimate: Jump Needing Review",
+        "status": "prior"
+      },
+      {
+        "key": "cp60.long_min_s",
+        "model": "cp_model",
+        "value": 600,
+        "unit": "s",
+        "label": "CP Estimate: Long Effort At Least",
+        "status": "prior"
+      },
+      {
+        "key": "cp60.maximal_wbal_fraction",
+        "model": "cp_model",
+        "value": 0.9,
+        "unit": "× W′",
+        "label": "CP Estimate: Maximal W′bal Depletion",
+        "status": "prior"
+      },
+      {
+        "key": "cp60.min_activities",
+        "model": "cp_model",
+        "value": 2,
+        "unit": "activities",
+        "label": "CP Estimate: Distinct Activities",
+        "status": "prior"
+      },
+      {
+        "key": "cp60.short_max_s",
+        "model": "cp_model",
+        "value": 300,
+        "unit": "s",
+        "label": "CP Estimate: Short Effort At Most",
+        "status": "prior"
+      },
+      {
+        "key": "cp60.stale_after_weeks",
+        "model": "cp_model",
+        "value": 6,
+        "unit": "weeks",
+        "label": "CP Estimate: Stale After",
+        "status": "prior"
+      },
+      {
+        "key": "cp60.window_days",
+        "model": "cp_model",
+        "value": 60,
+        "unit": "days",
+        "label": "CP Estimate: Window",
+        "status": "prior"
+      },
+      {
+        "key": "cp60.wprime_jkg_max",
+        "model": "cp_model",
+        "value": 450,
+        "unit": "J/kg",
+        "label": "CP Estimate: Highest Plausible W′",
+        "status": "prior"
+      },
+      {
+        "key": "cp60.wprime_jkg_min",
+        "model": "cp_model",
+        "value": 80,
+        "unit": "J/kg",
+        "label": "CP Estimate: Lowest Plausible W′",
+        "status": "prior"
+      },
+      {
+        "key": "curve.expectile_tau",
+        "model": "curve",
+        "value": 0.9,
+        "unit": "τ",
+        "label": "Power Curve: Expectile",
+        "status": "prior"
+      },
+      {
+        "key": "curve.grid_s",
+        "model": "curve",
+        "value": [
+          1, 2, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300, 420, 600, 720, 900, 1200, 1800,
+          2400, 3600
+        ],
+        "unit": "s",
+        "label": "Power Curve: Fit Durations",
+        "status": "prior"
+      },
+      {
+        "key": "curve.tcp_max_s",
+        "model": "curve",
+        "value": 1800,
+        "unit": "s",
+        "label": "Power Curve: TCPmax",
+        "status": "source"
+      },
+      {
+        "key": "curve.untested_ratio",
+        "model": "curve",
+        "value": 0.92,
+        "unit": "× curve",
+        "label": "Power Curve: Untested Below",
+        "status": "prior"
+      },
+      {
+        "key": "flat.mass_exponent",
+        "model": "ratings",
+        "value": 0.32,
+        "unit": "",
+        "label": "Flat-Ground Index: Mass Exponent",
+        "status": "source"
+      },
+      {
+        "key": "flat.reference_mass_kg",
+        "model": "ratings",
+        "value": 60,
+        "unit": "kg",
+        "label": "Flat-Ground Index: Reference Mass",
+        "status": "prior"
+      },
+      {
+        "key": "ftp.factor_20min",
+        "model": "power_test",
+        "value": 0.95,
+        "unit": "×",
+        "label": "FTP Factor: 20-Min Test",
+        "status": "source"
+      },
+      {
+        "key": "gain.decay",
+        "model": "pa",
+        "value": 0.35,
+        "unit": "per training year",
+        "label": "Gain Decay per Training Year",
+        "status": "prior"
+      },
+      {
+        "key": "gain.g0_median",
+        "model": "pa",
+        "value": 0.1,
+        "unit": "fraction",
+        "label": "Annual Gain g0 (Median)",
+        "status": "prior"
+      },
+      {
+        "key": "gain.g0_sigma_factor",
+        "model": "pa",
+        "value": 1.5,
+        "unit": "×",
+        "label": "g0 Lognormal Spread (×)",
+        "status": "prior"
+      },
+      {
+        "key": "modifier.vo2max_bonus",
+        "model": "pa",
+        "value": 0.5,
+        "unit": "rating",
+        "label": "Modifier: Lab VO2max Bonus",
+        "status": "prior"
+      },
+      {
+        "key": "modifier.vo2max_rating_gap",
+        "model": "pa",
+        "value": 2,
+        "unit": "rating",
+        "label": "Modifier: Lab VO2max Rating Above 5-Min Rating By",
+        "status": "prior"
+      },
+      {
+        "key": "modifier.young_bonus",
+        "model": "pa",
+        "value": 0.5,
+        "unit": "rating",
+        "label": "Modifier: Young High-CA Bonus",
+        "status": "prior"
+      },
+      {
+        "key": "modifier.young_ca_min",
+        "model": "pa",
+        "value": 13,
+        "unit": "rating",
+        "label": "Modifier: Minimum CA",
+        "status": "prior"
+      },
+      {
+        "key": "modifier.young_training_age_below",
+        "model": "pa",
+        "value": 3,
+        "unit": "years",
+        "label": "Modifier: Training Age Below",
+        "status": "prior"
+      },
+      {
+        "key": "multiplier.p1m",
+        "model": "pa",
+        "value": 0.7,
+        "unit": "×",
+        "label": "Duration Multiplier: 1 min",
+        "status": "prior"
+      },
+      {
+        "key": "multiplier.p20m",
+        "model": "pa",
+        "value": 1,
+        "unit": "×",
+        "label": "Duration Multiplier: 20 min",
+        "status": "prior"
+      },
+      {
+        "key": "multiplier.p30s",
+        "model": "pa",
+        "value": 0.5,
+        "unit": "×",
+        "label": "Duration Multiplier: 30 s",
+        "status": "prior"
+      },
+      {
+        "key": "multiplier.p5m",
+        "model": "pa",
+        "value": 1,
+        "unit": "×",
+        "label": "Duration Multiplier: 5 min",
+        "status": "prior"
+      },
+      {
+        "key": "multiplier.p5s",
+        "model": "pa",
+        "value": 0.3,
+        "unit": "×",
+        "label": "Duration Multiplier: 5 s",
+        "status": "prior"
+      },
+      {
+        "key": "multiplier.p60m",
+        "model": "pa",
+        "value": 1.1,
+        "unit": "×",
+        "label": "Duration Multiplier: 60 min",
+        "status": "prior"
+      },
+      {
+        "key": "multiplier.post_fatigue",
+        "model": "pa",
+        "value": 1.3,
+        "unit": "×",
+        "label": "Duration Multiplier: Post-Fatigue Power",
+        "status": "prior"
+      },
+      {
+        "key": "multiplier.vo2max",
+        "model": "pa",
+        "value": 0.8,
+        "unit": "×",
+        "label": "Duration Multiplier: VO2max",
+        "status": "prior"
+      },
+      {
+        "key": "pa.draws",
+        "model": "pa",
+        "value": 1000,
+        "unit": "draws",
+        "label": "Monte Carlo Draws",
+        "status": "prior"
+      },
+      {
+        "key": "peak_age.all_rounder",
+        "model": "pa",
+        "value": 27,
+        "unit": "years",
+        "label": "Peak Age: All-Rounder",
+        "status": "source"
+      },
+      {
+        "key": "peak_age.climber",
+        "model": "pa",
+        "value": 27,
+        "unit": "years",
+        "label": "Peak Age: Climber",
+        "status": "prior"
+      },
+      {
+        "key": "peak_age.noise_sd",
+        "model": "pa",
+        "value": 1.5,
+        "unit": "years",
+        "label": "Peak Age Noise (SD)",
+        "status": "prior"
+      },
+      {
+        "key": "peak_age.puncheur",
+        "model": "pa",
+        "value": 27.5,
+        "unit": "years",
+        "label": "Peak Age: Puncheur",
+        "status": "prior"
+      },
+      {
+        "key": "peak_age.rouleur_tt",
+        "model": "pa",
+        "value": 28.5,
+        "unit": "years",
+        "label": "Peak Age: Rouleur/TT",
+        "status": "prior"
+      },
+      {
+        "key": "peak_age.sprinter",
+        "model": "pa",
+        "value": 28.7,
+        "unit": "years",
+        "label": "Peak Age: Sprinter",
+        "status": "source"
+      },
+      {
+        "key": "ratings.change_arrow_min",
+        "model": "ratings",
+        "value": 2,
+        "unit": "points",
+        "label": "28-Day Arrow: Minimum Rounded Change",
+        "status": "prior"
+      },
+      {
+        "key": "readiness.ln_rmssd_band_sd",
+        "model": "readiness",
+        "value": 0.5,
+        "unit": "SD",
+        "label": "ln rMSSD Band (± SD)",
+        "status": "prior"
+      },
+      {
+        "key": "readiness.min_hrv_readings_7d",
+        "model": "readiness",
+        "value": 3,
+        "unit": "readings",
+        "label": "Minimum HRV Readings in 7 Days",
+        "status": "prior"
+      },
+      {
+        "key": "readiness.red_min_days",
+        "model": "readiness",
+        "value": 2,
+        "unit": "days",
+        "label": "Red: Minimum Consecutive Days",
+        "status": "prior"
+      },
+      {
+        "key": "readiness.red_min_markers",
+        "model": "readiness",
+        "value": 2,
+        "unit": "markers",
+        "label": "Red: Minimum Markers Out",
+        "status": "prior"
+      },
+      {
+        "key": "readiness.resting_hr_rise_max",
+        "model": "readiness",
+        "value": 5,
+        "unit": "bpm",
+        "label": "Resting HR Band (+ bpm)",
+        "status": "prior"
+      },
+      {
+        "key": "readiness.sleep_min_hours",
+        "model": "readiness",
+        "value": 6.5,
+        "unit": "h",
+        "label": "Minimum Sleep",
+        "status": "prior"
+      },
+      {
+        "key": "readiness.wellness_band_sd",
+        "model": "readiness",
+        "value": 1,
+        "unit": "SD",
+        "label": "Wellness Composite Band (− SD)",
+        "status": "prior"
+      },
+      {
+        "key": "recalibration.shrinkage_n",
+        "model": "pa",
+        "value": 20,
+        "unit": "rider-seasons",
+        "label": "Recalibration Shrinkage Constant",
+        "status": "prior"
+      },
+      {
+        "key": "taper.decline_from_age",
+        "model": "pa",
+        "value": 31,
+        "unit": "years",
+        "label": "Age Taper: Decline From Age",
+        "status": "prior"
+      },
+      {
+        "key": "taper.decline_pct_per_year",
+        "model": "pa",
+        "value": 0.75,
+        "unit": "%",
+        "label": "Age Taper: Decline per Year",
+        "status": "prior"
+      },
+      {
+        "key": "taper.factor_at_peak",
+        "model": "pa",
+        "value": 0.3,
+        "unit": "×",
+        "label": "Age Taper: Factor at Peak",
+        "status": "prior"
+      },
+      {
+        "key": "taper.full_years_before_peak",
+        "model": "pa",
+        "value": 3,
+        "unit": "years",
+        "label": "Age Taper: Full Gain Until Peak Minus",
+        "status": "prior"
+      },
+      {
+        "key": "taper.zero_years_after_peak",
+        "model": "pa",
+        "value": 2,
+        "unit": "years",
+        "label": "Age Taper: Zero Gain From Peak Plus",
+        "status": "prior"
+      },
+      {
+        "key": "type.bonus.rouleur_tt",
+        "model": "rider_type",
+        "value": 0.5,
+        "unit": "score",
+        "label": "Rouleur/TT Bonus",
+        "status": "prior"
+      },
+      {
+        "key": "type.bonus.rouleur_tt_abs20_percentile_min",
+        "model": "rider_type",
+        "value": 60,
+        "unit": "percentile",
+        "label": "Rouleur/TT Bonus: Minimum Squad Percentile of Flat-Equivalent 20-Min W/kg",
+        "status": "prior"
+      },
+      {
+        "key": "type.bonus.sprinter",
+        "model": "rider_type",
+        "value": 0.5,
+        "unit": "score",
+        "label": "Sprinter Bonus",
+        "status": "prior"
+      },
+      {
+        "key": "type.bonus.sprinter_vlamax_min",
+        "model": "rider_type",
+        "value": 0.6,
+        "unit": "mmol/L/s",
+        "label": "Sprinter Bonus: Minimum VLamax",
+        "status": "prior"
+      },
+      {
+        "key": "type.prototype.all_rounder",
+        "model": "rider_type",
+        "value": [0, 0, 0, 0, 0, 0],
+        "unit": "rating",
+        "label": "Shape Prototype: All-Rounder",
+        "status": "prior"
+      },
+      {
+        "key": "type.prototype.climber",
+        "model": "rider_type",
+        "value": [-3, -2, -1, 1, 2.5, 2],
+        "unit": "rating",
+        "label": "Shape Prototype: Climber",
+        "status": "prior"
+      },
+      {
+        "key": "type.prototype.puncheur",
+        "model": "rider_type",
+        "value": [0, 1, 2, 1, -1, -2],
+        "unit": "rating",
+        "label": "Shape Prototype: Puncheur",
+        "status": "prior"
+      },
+      {
+        "key": "type.prototype.rouleur_tt",
+        "model": "rider_type",
+        "value": [-1, -1, -1, 0, 1.5, 2],
+        "unit": "rating",
+        "label": "Shape Prototype: Rouleur/TT",
+        "status": "prior"
+      },
+      {
+        "key": "type.prototype.sprinter",
+        "model": "rider_type",
+        "value": [3, 2, 1, -1, -2, -3],
+        "unit": "rating",
+        "label": "Shape Prototype: Sprinter",
+        "status": "prior"
+      },
+      {
+        "key": "type.softmax_tau",
+        "model": "rider_type",
+        "value": 4,
+        "unit": "",
+        "label": "Softmax Temperature (τ)",
+        "status": "prior"
+      }
+    ]
+  },
+  "roster": [
+    {
+      "id": "f87aa795-92d6-4ca5-bb90-9a2a37f83037",
+      "name": "Alma Kessler",
+      "tier": "core",
+      "base": "Leipzig",
+      "weightKg": 63,
+      "efforts": {
+        "p20m": { "watts": 255, "wkg": 4.05, "rating": 8.653846153846152 },
+        "p5m": { "watts": 315, "wkg": 5, "rating": 10.909090909090908 },
+        "p1m": { "watts": 567, "wkg": 9, "rating": 16.875 }
+      },
+      "dataQuality": "sub_maximal",
+      "raceScore": 3,
+      "teamScore": 2,
+      "totalScore": 5,
+      "scoutingNotes": "Synthetic rider for local testing. Track sprinter, road since 2021.",
+      "staffNotes": "Synthetic call note: keen to race abroad."
+    },
+    {
+      "id": "81e9ef92-119f-45be-bd1c-05c2bc7c338f",
+      "name": "Bea Lindqvist",
+      "tier": "development",
+      "base": "Halle",
+      "weightKg": 60,
+      "efforts": {
+        "p20m": { "watts": 246, "wkg": 4.1, "rating": 8.942307692307688 },
+        "p5m": { "watts": 312, "wkg": 5.2, "rating": 12 },
+        "p1m": { "watts": 534, "wkg": 8.9, "rating": 16.5625 }
+      },
+      "dataQuality": "garmin_estimate",
+      "raceScore": 5,
+      "teamScore": 5,
+      "totalScore": 10,
+      "scoutingNotes": "Synthetic rider for local testing. Former BMX racer.",
+      "staffNotes": "Synthetic call note: keen to race abroad."
+    },
+    {
+      "id": "58bfadb5-6175-4dc0-96b1-4e883bc5a8e6",
+      "name": "Clara Novák",
+      "tier": "core",
+      "base": "Dresden",
+      "weightKg": 58,
+      "efforts": {
+        "p20m": { "watts": 258, "wkg": 4.45, "rating": 10.961538461538462 },
+        "p5m": { "watts": 336, "wkg": 5.8, "rating": 15 },
+        "p1m": { "watts": 534, "wkg": 9.2, "rating": 17.499999999999996 }
+      },
+      "dataQuality": "modelled",
+      "raceScore": 2,
+      "teamScore": 5,
+      "totalScore": 7,
+      "scoutingNotes": "Synthetic rider for local testing. Junior national team, then U23.",
+      "staffNotes": "Synthetic call note: keen to race abroad."
+    },
+    {
+      "id": "1422de61-19d1-4957-a6e5-bc057ac8ef80",
+      "name": "Dana Ferreira",
+      "tier": "core",
+      "base": "Leipzig",
+      "weightKg": 56,
+      "efforts": {
+        "p20m": { "watts": 241, "wkg": 4.3, "rating": 10.096153846153845 },
+        "p5m": { "watts": 314, "wkg": 5.6, "rating": 13.999999999999998 },
+        "p1m": { "watts": 498, "wkg": 8.9, "rating": 16.5625 }
+      },
+      "dataQuality": "sub_maximal",
+      "raceScore": 4,
+      "teamScore": 2,
+      "totalScore": 6,
+      "scoutingNotes": "Synthetic rider for local testing. Cyclocross in winter.",
+      "staffNotes": "Synthetic call note: keen to race abroad."
+    },
+    {
+      "id": "ddb8916c-2ce2-4f1f-8b99-f1c50fa224ad",
+      "name": "Elin Haugen",
+      "tier": "development",
+      "base": "Leipzig",
+      "weightKg": 54,
+      "efforts": {
+        "p20m": { "watts": 224, "wkg": 4.15, "rating": 9.230769230769232 },
+        "p5m": { "watts": 292, "wkg": 5.4, "rating": 13.000000000000002 },
+        "p1m": { "watts": 464, "wkg": 8.6, "rating": 15.624999999999998 }
+      },
+      "dataQuality": "garmin_estimate",
+      "raceScore": 1,
+      "teamScore": 1,
+      "totalScore": 2,
+      "scoutingNotes": "Synthetic rider for local testing. Cross-country skier, first road season.",
+      "staffNotes": "Synthetic call note: keen to race abroad."
+    },
+    {
+      "id": "f0e77cc7-04b9-4b73-b31f-a38c1760cfed",
+      "name": "Frida Moreau",
+      "tier": "core",
+      "base": "Chemnitz",
+      "weightKg": 51,
+      "efforts": {
+        "p20m": { "watts": 252, "wkg": 4.95, "rating": 14 },
+        "p5m": { "watts": 301, "wkg": 5.9, "rating": 15.500000000000004 },
+        "p1m": { "watts": 383, "wkg": 7.5, "rating": 12.1875 }
+      },
+      "dataQuality": "modelled",
+      "raceScore": 3,
+      "teamScore": 2,
+      "totalScore": 5,
+      "scoutingNotes": "Synthetic rider for local testing. Mountain runner, road since 2016.",
+      "staffNotes": "Synthetic call note: keen to race abroad."
+    },
+    {
+      "id": "5a11ba57-c8aa-4540-9ee3-2faedd9ebe9a",
+      "name": "Greta Vos",
+      "tier": "core",
+      "base": "Jena",
+      "weightKg": 52,
+      "efforts": {
+        "p20m": { "watts": 244, "wkg": 4.7, "rating": 12.437500000000002 },
+        "p5m": { "watts": 296, "wkg": 5.7, "rating": 14.500000000000002 },
+        "p1m": { "watts": 400, "wkg": 7.7, "rating": 12.8125 }
+      },
+      "dataQuality": "sub_maximal",
+      "raceScore": 5,
+      "teamScore": 5,
+      "totalScore": 10,
+      "scoutingNotes": "Synthetic rider for local testing. Climbing specialist from the U23 ranks.",
+      "staffNotes": "Synthetic call note: keen to race abroad."
+    },
+    {
+      "id": "76a7e0dc-ec68-4a66-a6ad-226c29ef8a22",
+      "name": "Hanna Brandt",
+      "tier": "development",
+      "base": "Leipzig",
+      "weightKg": 50,
+      "efforts": {
+        "p20m": { "watts": 225, "wkg": 4.5, "rating": 11.25 },
+        "p5m": { "watts": 275, "wkg": 5.5, "rating": 13.5 },
+        "p1m": { "watts": 365, "wkg": 7.3, "rating": 11.562499999999998 }
+      },
+      "dataQuality": "garmin_estimate",
+      "raceScore": 2,
+      "teamScore": 5,
+      "totalScore": 7,
+      "scoutingNotes": "Synthetic rider for local testing. Triathlete, switched to road in 2025.",
+      "staffNotes": "Synthetic call note: keen to race abroad."
+    },
+    {
+      "id": "bad62133-6cf8-4240-9e6a-8969a4f3c3e0",
+      "name": "Ines Kowalski",
+      "tier": "ambassador",
+      "base": "Leipzig",
+      "weightKg": 68,
+      "efforts": {
+        "p20m": { "watts": 309, "wkg": 4.55, "rating": 11.538461538461538 },
+        "p5m": { "watts": 347, "wkg": 5.1, "rating": 11.454545454545451 },
+        "p1m": { "watts": 524, "wkg": 7.7, "rating": 12.8125 }
+      },
+      "dataQuality": "modelled",
+      "raceScore": 4,
+      "teamScore": 2,
+      "totalScore": 6,
+      "scoutingNotes": "Synthetic rider for local testing. Time trial specialist, road captain.",
+      "staffNotes": "Synthetic call note: keen to race abroad."
+    },
+    {
+      "id": "3c76b49a-6509-468f-b570-9fcfc8d4bb8e",
+      "name": "Jule Ambrosi",
+      "tier": "core",
+      "base": "Magdeburg",
+      "weightKg": 66,
+      "efforts": {
+        "p20m": { "watts": 297, "wkg": 4.5, "rating": 11.25 },
+        "p5m": { "watts": 343, "wkg": 5.2, "rating": 12 },
+        "p1m": { "watts": 515, "wkg": 7.8, "rating": 13.124999999999998 }
+      },
+      "dataQuality": "sub_maximal",
+      "raceScore": 1,
+      "teamScore": 1,
+      "totalScore": 2,
+      "scoutingNotes": "Synthetic rider for local testing. Rower until 2021.",
+      "staffNotes": "Synthetic call note: keen to race abroad."
+    },
+    {
+      "id": "b37b0e4e-6972-4e03-99f4-787198e8449c",
+      "name": "Kaja Petersen",
+      "tier": "ambassador",
+      "base": "Leipzig",
+      "weightKg": 58,
+      "efforts": {
+        "p20m": { "watts": 255, "wkg": 4.4, "rating": 10.673076923076925 },
+        "p5m": { "watts": 319, "wkg": 5.5, "rating": 13.5 },
+        "p1m": { "watts": 487, "wkg": 8.4, "rating": 15 }
+      },
+      "dataQuality": "garmin_estimate",
+      "raceScore": 3,
+      "teamScore": 2,
+      "totalScore": 5,
+      "scoutingNotes": "Synthetic rider for local testing. All-round racer, strong in crosswinds.",
+      "staffNotes": "Synthetic call note: keen to race abroad."
+    },
+    {
+      "id": "26c27d22-c308-4b8d-bb0e-20aa8c42d9c3",
+      "name": "Lotte Engel",
+      "tier": "development",
+      "base": "Erfurt",
+      "weightKg": 57,
+      "efforts": {
+        "p20m": { "watts": 245, "wkg": 4.3, "rating": 10.096153846153845 },
+        "p5m": { "watts": 308, "wkg": 5.4, "rating": 13.000000000000002 },
+        "p1m": { "watts": 467, "wkg": 8.2, "rating": 14.374999999999996 }
+      },
+      "dataQuality": "modelled",
+      "raceScore": 5,
+      "teamScore": 5,
+      "totalScore": 10,
+      "scoutingNotes": "Synthetic rider for local testing. Club racer, first team contract.",
+      "staffNotes": "Synthetic call note: keen to race abroad."
+    }
+  ]
+}

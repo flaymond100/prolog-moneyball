@@ -1,7 +1,7 @@
 name: Pages
 
 # Builds apps/web and deploys it to GitHub Pages at https://app.prolog-cycling.com/
-# (TODO 10.1, 10.2). The custom domain is set in the repo's Pages settings; the
+# (TODO 10.1, 10.2), with the public demo at https://app.prolog-cycling.com/demo/. The custom domain is set in the repo's Pages settings; the
 # landing site keeps prolog-cycling.com in its own repo.
 #
 # The client only ever gets the project URL and the publishable key (CLAUDE.md),
@@ -58,6 +58,12 @@ jobs:
           VITE_BASE_PATH: /
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      # The public demo at /demo/: the fictional seed riders from
+      # apps/web/src/data/demo/ (pnpm demo:snapshot), no Supabase settings at all.
+      - run: pnpm --filter @prolog/web exec vite build --outDir dist/demo --emptyOutDir
+        env:
+          VITE_BASE_PATH: /demo/
+          VITE_DEMO: '1'
       - uses: actions/upload-pages-artifact@v3
         with:
           path: apps/web/dist

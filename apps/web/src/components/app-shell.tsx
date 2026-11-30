@@ -21,6 +21,7 @@ import { SyncBanner } from '@/components/sync-banner.tsx'
 import { SquadGate } from '@/components/view-state.tsx'
 import { Badge } from '@/components/ui/badge.tsx'
 import { Button } from '@/components/ui/button.tsx'
+import { DEMO, DEMO_AS_OF } from '@/data/demo.ts'
 import { MOCK_AS_OF } from '@/data/mock/riders.ts'
 import { supabase } from '@/lib/supabase.ts'
 import { useRatingMode } from '@/data/rating-mode-store.ts'
@@ -174,7 +175,10 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b bg-card/90 px-6 text-sm backdrop-blur">
           <span className="text-muted-foreground">
-            As of {formatDate(supabase ? new Date().toISOString().slice(0, 10) : MOCK_AS_OF)}
+            As of{' '}
+            {formatDate(
+              supabase ? new Date().toISOString().slice(0, 10) : DEMO ? DEMO_AS_OF : MOCK_AS_OF,
+            )}
           </span>
           <div className="flex items-center gap-3">
             {ratingMode === 'squad' && (
@@ -210,14 +214,22 @@ export function AppShell() {
                 </Button>
               </>
             )}
-            {!supabase && (
-              <Badge
-                variant="outline"
-                title="Synthetic riders; ratings and models are fixed values"
-              >
-                Mock Data
-              </Badge>
-            )}
+            {!supabase &&
+              (DEMO ? (
+                <Badge
+                  variant="outline"
+                  title="Fictional riders from the synthetic seed; entries last for this visit only"
+                >
+                  Demo: Fictional Riders
+                </Badge>
+              ) : (
+                <Badge
+                  variant="outline"
+                  title="Synthetic riders; ratings and models are fixed values"
+                >
+                  Mock Data
+                </Badge>
+              ))}
           </div>
         </header>
         <SyncBanner />

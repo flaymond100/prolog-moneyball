@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Panel } from '@/pages/rider/panels.tsx'
 import { formatDate, formatDateTime, formatNumber } from '@/lib/format.ts'
 import { formatDuration } from '@/lib/duration.ts'
+import { DEMO } from '@/data/demo.ts'
 import { supabase } from '@/lib/supabase.ts'
 
 // Live Data: what the nightly sync has stored, straight from the database.
@@ -65,12 +66,18 @@ export function LivePage() {
         </p>
       </header>
 
-      {!supabase && (
-        <p className="text-sm text-muted-foreground">
-          This build is not connected to Supabase. Set <code>VITE_SUPABASE_URL</code> and{' '}
-          <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> in <code>apps/web/.env.local</code>.
-        </p>
-      )}
+      {!supabase &&
+        (DEMO ? (
+          <p className="text-sm text-muted-foreground">
+            The demo has no raw intervals.icu data. In the live app this page lists what the nightly
+            sync stored for each rider.
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            This build is not connected to Supabase. Set <code>VITE_SUPABASE_URL</code> and{' '}
+            <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> in <code>apps/web/.env.local</code>.
+          </p>
+        ))}
       {supabase && isPending && (
         <p role="status" className="text-sm text-muted-foreground">
           Loading…

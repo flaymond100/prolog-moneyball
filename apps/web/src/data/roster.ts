@@ -1,6 +1,9 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ratingFromBenchmark, type Benchmark } from '@prolog/metrics'
 import type { Enums } from '@prolog/types'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from '@prolog/types'
+import { DEMO, loadDemo } from '@/data/demo.ts'
 import { supabase } from '@/lib/supabase.ts'
 
 // Roster: the signed riders of a season with the numbers they reported, read
@@ -79,16 +82,22 @@ function toBenchmark(row: BenchmarkPointRow): Benchmark | null {
 }
 
 async function fetchRoster(): Promise<RosterEntry[]> {
-  if (!supabase) throw new Error('This build is not connected to Supabase.')
+  if (supabase) return fetchRosterFrom(supabase)
+  if (DEMO) return (await loadDemo()).roster
+  throw new Error('This build is not connected to Supabase.')
+}
+
+/** The signed riders with rated efforts, read with any staff client. */
+export async function fetchRosterFrom(client: SupabaseClient<Database>): Promise<RosterEntry[]> {
   const [roster, points] = await Promise.all([
-    supabase
+    client
       .from('v_roster')
       .select(
         'id, rider_name, tier, base, weight_kg, p20m_w, p20m_wkg, p5m_w, p5m_wkg, p1m_w, p1m_wkg, data_quality, race_score, team_score, total_score, scouting_notes, staff_notes',
       )
       .eq('season', ROSTER_SEASON)
       .order('rider_name'),
-    supabase
+    client
       .from('benchmark_points')
       .select(
         'attribute, method, mean, sd, anchor_values, anchor_ratings, benchmark_sets!inner(is_active)',
@@ -145,5 +154,5 @@ export const rosterQuery = queryOptions({
 })
 
 export function useRoster() {
-  return useQuery({ ...rosterQuery, enabled: supabase !== null })
+  return useQuery({ ...rosterQuery, enabled: supabase !== null || DEMO })
 }
