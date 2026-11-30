@@ -1,5 +1,5 @@
-import { ageInYears, mostLikely, trainingAgeYears } from '@prolog/metrics'
-import { attributeMeta } from '@/data/labels.ts'
+import { ageInYears, mostLikely, squadRatings, trainingAgeYears } from '@prolog/metrics'
+import { ATTRIBUTES, attributeMeta } from '@/data/labels.ts'
 import type { PowerUnit } from '@/data/power-unit-store.ts'
 import type { AttributeId, Rider, RiderType } from '@/data/types.ts'
 
@@ -32,6 +32,33 @@ export function powerWatts(rider: Rider, id: AttributeId): number | null {
   const curve = rider.powerCurves.find((c) => c.window === '84d')
   const i = curve?.secs.indexOf(secs) ?? -1
   return i >= 0 ? (curve?.watts[i] ?? null) : null
+}
+
+/**
+ * The W view (agreed with Kosta, 30 November 2026): each power rating is the
+ * rider's squad-relative rating of absolute 84-day watts (KB §6), so riders
+ * without a body weight are rated too. Only `squad` cohort riders are ranked;
+ * other attributes keep their ratings. There is no 28-day change in this view.
+ */
+export function withWattRatings(riders: readonly Rider[]): Rider[] {
+  const power = ATTRIBUTES.filter((a) => a.secs !== undefined).map((a) => a.id)
+  const byAttribute = new Map(
+    power.map((id) => [
+      id,
+      squadRatings(riders.map((r) => (r.cohort === 'squad' ? powerWatts(r, id) : null))),
+    ]),
+  )
+  return riders.map((r, i) => {
+    const attributes = { ...r.attributes }
+    for (const id of power) {
+      attributes[id] = {
+        ...r.attributes[id],
+        rating: byAttribute.get(id)?.[i] ?? null,
+        change28d: null,
+      }
+    }
+    return { ...r, attributes }
+  })
 }
 
 /** A power attribute's value in the chosen unit; other attributes keep their own unit. */

@@ -21,6 +21,7 @@ import { FilterBuilder } from '@/components/filter-builder.tsx'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs.tsx'
 import { matchesAll, useFilterState } from '@/data/filter-store.ts'
 import { MOCK_AS_OF } from '@/data/mock/riders.ts'
+import { withWattRatings } from '@/lib/rider.ts'
 import { useSquad } from '@/data/queries.ts'
 import { downloadCsv, toCsv } from '@/lib/csv.ts'
 import { loadLayouts, storeLayouts, type SquadLayout } from '@/lib/saved-layouts.ts'
@@ -33,14 +34,16 @@ const inputClass =
   'h-8 rounded-md border bg-transparent px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50'
 
 export function SquadPage() {
-  const { data: riders = [] } = useSquad()
+  const { data: squad = [] } = useSquad()
 
   const [group, setGroup] = useState<ColumnGroupId>('general')
   const [hidden, setHidden] = useState<VisibilityState>({})
   const [sorting, setSorting] = useState<SortingState>([])
   const [minRides, setMinRides] = useState(0)
   // W/kg or absolute watts for the power columns: shown, sorted and exported.
+  // In W, power ratings rank absolute watts within the squad.
   const unit = usePowerUnit()
+  const riders = useMemo(() => (unit === 'w' ? withWattRatings(squad) : squad), [squad, unit])
   const squadColumns = squadColumnsFor(unit)
   const [layouts, setLayouts] = useState<SquadLayout[]>(loadLayouts)
   const [layoutName, setLayoutName] = useState('')
