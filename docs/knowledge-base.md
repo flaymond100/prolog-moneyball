@@ -170,7 +170,7 @@ Every attribute is rated 1–20, with the female-pro mean set at 15. Ratings com
 
 | Group | Attributes | Source | In CA? |
 | --- | --- | --- | --- |
-| Power profile | Sprint 5 s, Anaerobic 30 s, Punch 1 min, VO2 5 min, Threshold 20 min, Endurance 60 min (W/kg); absolute 20/60 min W for rouleurs | `power_curves` (84-day window; season shown alongside — season runs from the season start date, a coach setting, 1 October 2026 for the 2027 season) | Yes |
+| Power profile | Sprint 5 s, Anaerobic 30 s, Punch 1 min, VO2 5 min, Threshold 20 min, Endurance 60 min (W/kg); flat-equivalent 20/60 min W/kg for Rouleur/TT | `power_curves` (84-day window; season shown alongside — season runs from the season start date, a coach setting, 1 October 2026 for the 2027 season) | Yes |
 | Durability | Retained % of fresh 5 min and 20 min power after 20 and 30 kJ/kg | `durability_efforts` (84 days) | Yes, 25% |
 | Physiology | VO2max (rated); VLamax, FatMax, CarbMax, AT (shown, not rated) | `lab_tests` | VO2max only, 5% |
 | Training and consistency | 12-week compliance, CTL level, ramp-rate stability, intensity distribution, indoor/outdoor ratio | activities, `planned_events`, zone views | No |
@@ -200,7 +200,23 @@ So the pro mean rates 15, +2 SD rates 20, −2 SD rates 10.
 | Durability (retained %) | anchors | 85% → 9, 90% → 12, 95% → 15, 100% → 18 | \[prior\] |
 | VO2max (mL/kg/min) | anchors | 50 → 9, 57 → 12, 63 → 15, 70 → 18 | \[prior\] |
 
-Rouleur absolute 20/60 min W uses squad-relative percentiles until a watt-based benchmark is chosen.
+Rouleur/TT's 20 and 60 min shares in CA and PA use the flat-equivalent W/kg below, rated with the same benchmark points.
+
+**Untested durations** (\[prior\], metrics review, 30 November 2026). The ratings job fits an omni-domain power–duration curve (OmPD, Puchowicz et al. 2020; TCPmax 1,800 s, `curve.tcp_max_s` \[source\]) to each rider's 84-day bests at the `curve.grid_s` durations (1, 2, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300, 420, 600, 720, 900, 1200, 1800, 2400 and 3600 s \[prior\]), as an expectile fit (τ = `curve.expectile_tau`, 0.9 \[prior\]). A rated duration whose 84-day best is below `curve.untested_ratio` (92% \[prior\]) of the fitted curve is untested: it is rated on the curve value, at low confidence, with a "Modelled" badge.
+
+**Flat-ground index** (agreed with Kosta, 30 November 2026). Level-ground ability scales with power per kg^0.32 and climbing with W/kg (Padilla et al. 1999). In CA and PA, Rouleur/TT's 20 and 60-min shares use the flat-equivalent W/kg, W/kg × (m / m_ref)^(1 − e), with e = `flat.mass_exponent` (0.32 \[source: Padilla et al. 1999\]) and m_ref = `flat.reference_mass_kg` (60 kg \[prior\], to confirm), rated with the W/kg benchmark points. The squad-relative rating of absolute watts remains only in the app's W view.
+
+```latex
+\text{W/kg}_{\text{flat}} = \text{W/kg} \cdot \left(\frac{m}{m_{\text{ref}}}\right)^{1 - e}
+```
+
+**Capacity and current** (agreed with Kosta, 30 November 2026; numbers \[prior\]). Current = the 84-day best: the ratings shown, rider type and CA. Capacity = the best of the last 365 days (`capacity.window_days`), each ride's value discounted by 0.5% (`capacity.decay_pct_per_week`) per full week beyond 84 days (`capacity.grace_days`): PA and CA in 12 months. The norms are record values from 1–6 seasons of files (Mateo-March et al. 2022), so capacity is the closer match for long-term judgements. For durability and VO2max, capacity equals current.
+
+```latex
+\text{capacity}(d) = \max_{r \in 365\,\text{days}} v_r(d) \cdot \left(1 - \frac{k}{100}\right)^{\max\left(0,\ \lfloor (\text{asOf} - \text{date}_r - g) / 7 \rfloor\right)} \qquad k = 0.5,\ g = 84
+```
+
+**28-day change** (\[prior\], metrics review, 30 November 2026). The arrow shows only when the rounded rating changed by at least `ratings.change_arrow_min` (2) points; one point on the 20-min scale is about 4% of power, close to effort-to-effort variation. The exact change stays in the tooltip.
 
 **Durability value:** an effort counts for a work bucket when the work done before its first second is at least that many kJ per kg of body weight (the weight nearest the ride's date). Retained % = best power after the work in the 84-day window ÷ the fresh 84-day best for the same duration, never above 100. The rated value is the mean of the retained % values the rider has among 5 min and 20 min after 20 and 30 kJ/kg (agreed with Kosta, 12 November 2026).
 
@@ -218,7 +234,7 @@ Durability is always *low* confidence for now (agreed with Kosta, 23 November 20
 - Compare MMP with MMP. Never rate intervals.icu eFTP against the 60-min MMP benchmark.
 - W/kg uses the weight nearest the effort date from any source; on equally near days, lab test beats anthropometrics beats wellness (agreed with Kosta, 10 November 2026).
 - Colours: 1–5 red, 6–10 amber, 11–15 green, 16–20 teal; offer a colour-blind-safe palette.
-- Show a 28-day change arrow (↑/↓) for every attribute.
+- Show a 28-day change arrow (↑/↓) for every attribute when the rounded change reaches `ratings.change_arrow_min` (see above).
 
 ## 7. Rider type and Current Ability (CA)
 
@@ -233,13 +249,15 @@ Rider type is a probability over five types computed from the shape of the power
 | --- | --- | --- |
 | Sprinter | +3, +2, +1, −1, −2, −3 | VLamax ≥ 0.6 mmol/L/s adds +0.5 to its score |
 | Puncheur | 0, +1, +2, +1, −1, −2 | — |
-| Climber | −3, −2, −1, +1, +2.5, +2 | body mass ≤ 55 kg adds +0.5 |
-| Rouleur/TT | −1, −1, −1, 0, +1.5, +2 | absolute 20-min W ≥ squad 60th percentile adds +0.5 |
+| Climber | −3, −2, −1, +1, +2.5, +2 | — (body-mass bonus removed, 30 November 2026) |
+| Rouleur/TT | −1, −1, −1, 0, +1.5, +2 | flat-equivalent 20-min W/kg ≥ squad 60th percentile adds +0.5 |
 | All-rounder | 0, 0, 0, 0, 0, 0 | — |
 
 3. Score = −(Euclidean distance)², plus any extra rule bonus. Probabilities = softmax(score / τ) with τ = 4.
 4. `rider_profiles.primary_type_override` replaces the computed result when set: it becomes the primary type and CA uses that type's weights at 100%. `type_probs` keeps the computed probabilities (agreed with Kosta, 12 November 2026).
 5. Store `type_probs` as jsonb on `rider_ca_pa`.
+   - Climber bonus: **removed** (agreed with Kosta, 30 November 2026). A body-mass threshold works as a weight target (REDs risk, IOC consensus 2023), and W/kg shape already carries climbing ability. Rider type reads no body mass.
+   - Rouleur/TT bonus: +0.5 when the flat-equivalent 20-min W/kg (section 6) is at or above the squad's 60th percentile (`type.bonus.rouleur_tt_abs20_percentile_min`).
 6. The shape vector needs all six power ratings. Until a rider has them she gets no type and no CA (agreed with Kosta, 12 November 2026).
 
 **CA weights (per cent, rows sum to 100) \[prior, agreed with Kosta\]**
@@ -250,8 +268,8 @@ Rider type is a probability over five types computed from the shape of the power
 | 30 s | 15 | 10 | 5 | 5 | 8 |
 | 1 min | 15 | 20 | 5 | 5 | 12 |
 | 5 min | 5 | 20 | 20 | 10 | 15 |
-| 20 min | 5 | 5 | 25 | 25 (absolute W) | 15 |
-| 60 min | 5 | 5 | 15 | 20 (absolute W) | 12 |
+| 20 min | 5 | 5 | 25 | 25 (flat-equivalent) | 15 |
+| 60 min | 5 | 5 | 15 | 20 (flat-equivalent) | 12 |
 | Durability | 25 | 25 | 25 | 25 | 25 |
 | VO2max (lab) | 5 | 5 | 5 | 5 | 5 |
 
@@ -261,7 +279,7 @@ Rider type is a probability over five types computed from the shape of the power
 w_i = \sum_{t} p_t \cdot W_{t,i} \qquad CA = \frac{\sum_i w_i \, c_i \, r_i}{\sum_i w_i \, c_i}
 ```
 
-Here p is the type probability, W the weight matrix above, r the attribute rating and c the confidence factor (1.0 high, 0.5 low). A missing attribute (e.g. no lab test) drops out and the remaining weights renormalise. The Rouleur/TT share of the 20 and 60 min weights applies to the squad-relative rating of absolute watts; every other type's share applies to the W/kg rating.
+Here p is the type probability, W the weight matrix above, r the attribute rating and c the confidence factor (1.0 high, 0.5 low). A missing attribute (e.g. no lab test) drops out and the remaining weights renormalise. The Rouleur/TT share of the 20 and 60 min weights applies to the flat-equivalent rating (section 6; agreed with Kosta, 30 November 2026, replacing the squad-relative rating of absolute watts); every other type's share applies to the W/kg rating. CA uses current values (84-day bests).
 
 - Display CA as 1–20 with one decimal, and as an FM-style 0–200 number (CA × 10) with stars (CA ÷ 4, rounded to half stars).
 - Recompute nightly; keep history in `rider_ca_pa`.
@@ -270,7 +288,7 @@ Here p is the type probability, W the weight matrix above, r the attribute ratin
 
 PA is the CA a rider is projected to reach at her peak age, shown as a median with a P10–P90 band from 1,000 Monte Carlo draws. No published model gives women's annual gains by training age, so every number here is a \[prior\] seeded in `model_priors` and recalibrated on squad data after each season.
 
-**Inputs:** current attribute values (W/kg, retained %, VO2max), age from `date_of_birth`, training age (`training_age_years` at entry + years since entry), rider type probabilities.
+**Inputs:** capacity attribute values (section 6: W/kg, retained %, VO2max; agreed with Kosta, 30 November 2026), with the CA floor staying today's CA, age from `date_of_birth`, training age (`training_age_years` at entry + years since entry), rider type probabilities.
 
 **Priors (v1, agreed with Kosta)**
 
@@ -280,27 +298,28 @@ PA is the CA a rider is projected to reach at her peak age, shown as a median wi
 | Annual gain curve | g(t) = g0 · e^(−0.35·t), g0 median 0.10, lognormal σ = ln 1.5 (≈ ±50%) |
 | Duration multipliers | 5 s 0.3, 30 s 0.5, 1 min 0.7, 5 min 1.0, 20 min 1.0, 60 min 1.1, post-fatigue power 1.3, VO2max 0.8 |
 | Age taper | factor 1.0 up to peak − 3; linear to 0.3 at peak; linear to 0 at peak + 2; 0 until 31; −0.75% per year from 31 |
-| Caps on total gain | +20% for 5–60 min and post-fatigue power, +12% for 30 s and 1 min, +8% for 5 s, +10% VO2max; durability retained % never above 100% |
+| Caps on total gain | Medians: +20% for 5–60 min and post-fatigue power, +12% for 30 s and 1 min, +8% for 5 s, +10% VO2max; durability retained % never above 100% |
+| Drawn cap | per draw, cap × e^(s·z) with z standard normal, shared by every attribute in a draw; s = `cap.log_sd` 0.4 \[prior\] (agreed with Kosta, 30 November 2026). The fixed cap had collapsed the band for young riders |
 | Modifiers (rating, applied to each draw) | +0.5 if lab VO2max rating ≥ 5-min rating + 2; +0.5 if training age < 3 years and CA ≥ 13 |
 
 Resulting expected annual gain for 5–20 min power: training age 1 → 7%, 2 → 5%, 3 → 3.5%, 4 → 2.5%, 6 → 1.2%, 8+ → ≤0.6%.
 
 **Algorithm per rider and draw**
 
-1. Sample g0 and the peak age.
+1. Sample g0, the peak age and the cap draw z.
 2. For each year from now to peak age (at least one year), multiply each attribute value by 1 + g(training age that year) × duration multiplier × age factor.
 3. Durability: grow fresh power by the fresh multiplier and post-fatigue power by 1.3×; retained % = post ÷ fresh, capped at 100%.
-4. Apply caps, convert values to ratings with the active benchmark set, add modifiers, compute CA with the current type weights.
+4. Apply the drawn caps, convert values to ratings with the active benchmark set (Rouleur/TT 20/60 min on the flat-equivalent W/kg of the projected value, body mass held constant), add modifiers, compute CA with the current type weights.
 5. PA for the draw = max(that value, current CA).
 
-**Outputs to `rider_ca_pa`:** `pa_p10`, `pa_p50`, `pa_p90`, plus `ca_12m_p50` — the same simulation one year ahead **without** the max(…, CA) floor, so declines for riders over 31 stay visible. Store `model_version` and the seed.
+**Outputs to `rider_ca_pa`:** `pa_p10`, `pa_p50`, `pa_p90`, plus `ca_12m_p50` — the same simulation one year ahead **without** the max(…, CA) floor, so declines for riders over 31 stay visible. Store `model_version` (v3 from metrics v2) and the seed.
 
 **Rules**
 
 - Deterministic seed = hash(athlete\_id, as\_of) so results reproduce.
 - Property tests: PA ≥ CA always; the band widens as training age falls; a rider over peak + 2 gets PA ≈ CA.
 - Display as "PA 15.5 (13.8–17.2)" with a band bar, never a single number.
-- Computed by `compute-ca` right after CA, with the same type weights (TODO 7.4). The band widens as training age falls only while the caps do not bind; for the youngest riders the caps narrow it again (open question in TODO).
+- Computed by `compute-ca` right after CA, with the same type weights (TODO 7.4). With the drawn cap the band widens as training age falls for every rider, the youngest included.
 - After each season, compare observed vs predicted annual change per rider; update g0 by shrinkage (weight n ÷ (n + 20), n = rider-seasons) and log the change in `model_priors` history.
 
 ## 9. Form, readiness and forecasting
@@ -379,6 +398,19 @@ Lab data comes only from INSCYD and is entered manually; FTP and Critical Power 
 - W/kg uses the body mass on or before the test day (`v_power_tests`, which exposes no kg).
 - Show and track only: FTP and CP do not enter ratings, rider type, CA or PA, which keep using the power curves (section 6).
 - Change between tests of the same kind is meaningful only above the typical error the coach sets for FTP or CP (as for lab metrics).
+
+**60-day CP and FTP estimate from training data** (agreed with Kosta, 30 November 2026; thresholds \[prior\])
+
+- Window: 60 days ending on the as-of day (`cp60.window_days`). Points: the best power per fit duration (`cp60.durations_s`: 120, 180, 240, 300, 420, 600, 720, 900 and 1200 s \[prior\]) across rides, races and power tests in the window.
+- Fit: the envelope line, work = W′ + CP · t, that lies on or above every point with the smallest total gap Σ(W′ + CP · t − P · t) \[prior\]. Training efforts are lower bounds of capacity, so least squares runs low. The optimum passes through two points, so every pair is tried.
+- FTP = `ftp.factor_20min` × (CP + W′/1200) (agreed): the team's FTP for zones and load.
+- Gates \[prior\]: two touching points, one at ≤ 300 s (`cp60.short_max_s`) and one at ≥ 600 s (`cp60.long_min_s`), from at least 2 different activities (`cp60.min_activities`); CP 2.0–6.0 W/kg (`cp60.cp_wkg_min`, `cp60.cp_wkg_max`) and W′ 80–450 J/kg (`cp60.wprime_jkg_min`, `cp60.wprime_jkg_max`), skipped without body mass, which then caps confidence at medium.
+- Jump guard \[prior\]: a CP change above 8% (`cp60.jump_review_pct`) against an estimate at most 14 days old (`cp60.jump_review_days`) → status `needs_review`, values still shown.
+- Maximal-effort tag \[prior\]: a race, a power test in the window, or an intervals.icu effort with `icu_max_wbal_depletion` ≥ 0.9 (`cp60.maximal_wbal_fraction`) × `icu_rolling_w_prime`.
+- Confidence \[prior\]: high when the gates pass and a maximal-tagged activity is in the window; medium when the gates pass; low when they fail.
+- Fallback \[prior\]: the last valid CP × (1 − 0.005) per full week (`cp60.fallback_decay_pct_per_week` 0.5), W′ carried, FTP recomputed; stale after 6 weeks (`cp60.stale_after_weeks`), with a prompt to schedule a CP check.
+- Evidence: field CP from 3, 7 and 12-min bests is valid (Karsten et al. 2015); 60 days of training-only data underestimate MMP and CP, and races fix it (Pallarés et al. 2022); CP and FTP are not interchangeable (Karsten et al. 2021); W′ is the weak parameter (test–retest CV 8% after familiarisation, Triska et al. 2017), so it is shown, not rated; hyperbolic models overpredict long durations (Drake et al. 2024), so 60-min power is never read off the CP line.
+- Show and track only: the estimate does not enter ratings, rider type, CA or PA.
 
 **HRV standardisation (rider rule)**
 
@@ -474,3 +506,12 @@ The app copies the information architecture of the FM scouting tool — profile,
 - ICO, conditions for processing special-category data — [ico.org.uk](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/special-category-data/what-are-the-conditions-for-processing/)
 - intervals.icu API access and integration cookbook — [forum](https://forum.intervals.icu/t/api-access-to-intervals-icu/609), [cookbook](https://forum.intervals.icu/t/intervals-icu-api-integration-cookbook/80090), [data model](https://forum.intervals.icu/t/server-side-data-model-for-scripts/25781)
 - Supabase, scheduling Edge Functions with pg\_cron — [docs](https://supabase.com/docs/guides/functions/schedule-functions)
+- Drake JP, Finke A, Ferguson RA. Modelling human endurance: power laws vs critical power. Eur J Appl Physiol 2024;124(2):507–526.
+- Karsten B, et al. Validity and reliability of critical power field testing. Eur J Appl Physiol 2015;115(1):197–204.
+- Karsten B, et al. Relationship between the critical power test and a 20-min functional threshold power test in cycling. Front Physiol 2021;11:613151.
+- Micheli L, et al. Factors influencing the proximity and agreement between critical power and maximal lactate steady state. PeerJ 2025;13:e19060.
+- Mountjoy M, et al. 2023 IOC consensus statement on Relative Energy Deficiency in Sport (REDs). Br J Sports Med 2023;57(17):1073–1098.
+- Padilla S, Mujika I, Cuesta G, Goiriena JJ. Level ground and uphill cycling ability in professional road cycling. Med Sci Sports Exerc 1999;31(6):878–885.
+- Pallarés JG, et al. Field-derived maximal power output in cycling: an accurate indicator of maximal performance capacity? Int J Sports Physiol Perform 2022;17(11):1558–1564.
+- Puchowicz MJ, Baker J, Clarke DC. Development and field validation of an omni-domain power-duration model. J Sports Sci 2020;38(7):801–813.
+- Triska C, et al. Reliability of the parameters of the power-duration relationship using maximal effort time-trials under laboratory conditions. PLoS One 2017;12(12):e0189776.

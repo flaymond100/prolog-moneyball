@@ -151,6 +151,22 @@ Riders are employees; the legal basis rules are in KB §11. The agent drafts doc
 - [ ] **11.2 Scoring on plain arrays.** All scoring functions take `secs[]`, `watts[]`, mass and profile fields, not DB rows, so applicant uploads can reuse them. AC: scoring a hand-built array matches scoring the same data from the DB.
 - [ ] **11.3 Prospect isolation.** RLS and default filters keep `prospect` rows out of squad views and averages; consent scope `recruitment_assessment` exists. AC: squad mean unchanged after inserting a prospect.
 
+## Phase 12 – Metrics v2 (metrics review, 30 November 2026)
+
+Build guide: `docs/metrics-v2-agent-guide.md`. Stacked branches: each task branches from the previous one, and its PR targets that branch.
+
+- [x] **12.0 Knowledge base and TODO.** KB §6–8, §10 and §13 updated with the metrics v2 rules and priors; this phase added; open items updated. AC: docs only; every value in the guide's section 2 appears in the KB with its status. *Status (30 November 2026): done; the Rouleur benchmark and PA caps open items are answered and eight new open items added.*
+- [ ] **12.1 60-day CP/FTP estimate (metrics).** `envelopeLine`, `modelledPower`, `ftpFromModel` and `estimateCp60` in `packages/metrics` (KB §10). AC: guide Appendix B fixtures 1–5; 100% branch coverage.
+- [ ] **12.2 Estimates table and nightly step.** `rider_cp_estimates`, `v_cp_estimates` (W/kg, no kg), `ride_power_points`, activity columns for intervals.icu's rolling CP and W′bal depletion, `cp60.*` and `curve.*` priors; `refresh-derived` runs durability → cp60 → ratings → CA/PA. AC: pgTAP for RLS, grants and the view; every seeded rider gets a row after `pnpm db:seed`.
+- [ ] **12.3 Threshold card.** Rider profile and Tests page show CP, W′, FTP, confidence, status, the efforts used, eFTP and intervals.icu's rolling CP; registry metrics; Copy FTP; Metrics Guide. AC: component tests per status; Playwright smoke.
+- [ ] **12.4 Untested durations.** OmPD expectile fit and `untestedDurations`; an untested duration is rated on the curve value at low confidence with a "Modelled" badge (KB §6). AC: fixtures 6–7; type and CA still computed where they were.
+- [ ] **12.5 Flat-ground index.** Flat-equivalent W/kg for Rouleur/TT's 20/60-min CA and PA shares and the Rouleur/TT bonus; `ca_weights.flat_index`; squad watts stay in the W view only (KB §6–7). AC: fixtures 8 and 11.
+- [ ] **12.6 No body-mass bonus.** Climber mass bonus and its priors removed; rider type reads no body mass (KB §7). AC: tests; a grep finds no mass input in typing.
+- [ ] **12.7 Capacity and current lenses.** `capacity_*` in `power_profile` and `rider_ratings`; PA and CA in 12 months use capacity, CA uses current (KB §6, §8). AC: fixture 9 in SQL and TypeScript.
+- [ ] **12.8 Drawn PA cap.** Cap × e^(0.4·z) per draw; `model_version` v3 (KB §8). AC: "band widens as training age falls" holds; same seed, same output.
+- [ ] **12.9 28-day arrow threshold.** Arrow only for a rounded change of 2 points or more (KB §6). AC: fixture 10.
+- [ ] **12.10 Real-data check.** `cp60-check.ts` reads exported CSVs from outside the repo and prints estimates against intervals.icu's rolling CP and the lab AT; runbook section. AC: refuses repo paths; writes nothing.
+
 ## Open items for Kosta
 
 These do not block Phases 0–7; the agent should ask about each one when it reaches the task named.
@@ -164,7 +180,7 @@ These do not block Phases 0–7; the agent should ask about each one when it rea
 | HRV method | 2.4 | Which app and chest strap will the squad standardise on? **Partly answered:** HRV, resting HR and sleep are optional per rider; readiness uses the markers each rider tracks (23 November 2026). The method for those who measure HRV is still open; a phone-camera app (e.g. HRV4Training) needs no strap. |
 | Medical role | 2.3, 8.x | Who holds the `medical` role (team doctor, physio, nobody yet)? **Answered:** nobody yet; the role exists and KB rules apply, so medical-only data stays hidden until someone is assigned (19 October 2026). |
 | Retention | 8.4 | Is 12 months after contract end the right period? |
-| Rouleur benchmark | 7.1 | Watt-based benchmark for absolute 20/60-min power, or keep squad-relative? |
+| Rouleur benchmark | 7.1 | Watt-based benchmark for absolute 20/60-min power, or keep squad-relative? **Answered:** flat-equivalent W/kg, W/kg × (m / 60 kg)^0.68, rated with the W/kg benchmark points, for CA and PA; squad watts stay in the W view only (30 November 2026). |
 | Legal review | 8.6, before launch | German employment / data protection lawyer to review privacy docs and the DPIA |
 | Season start | 3.4, 5.3 | What is the "season" power-curve window? **Answered:** from 1 October 2026 for the 2027 season, kept as a coach setting (2 November 2026). |
 | Race events | 3.4, 6.6 | Sync `RACE_A/B/C` events as well as workouts, for the Form board's next race? **Answered:** yes (2 November 2026). |
@@ -173,7 +189,15 @@ These do not block Phases 0–7; the agent should ask about each one when it rea
 | Health data before legal review | 10.5, 8.6 | Collect HRV, resting HR and sleep from go-live, or wait for the lawyer? **Answered:** wait; collect workouts and training load only until sign-off (`wellness_scope`, 2 November 2026). |
 | Weight for W/kg | 5.3 | Fall back to intervals.icu's W/kg when a rider has no weight? **Answered:** not needed, riders will provide weight (2 November 2026). |
 | Durability rating | 7.1, 7.3 | KB §6 has four retained-% values (5 and 20 min after 20 and 30 kJ/kg) but CA has one durability attribute: how do they combine, and is "fresh" power the 84-day best? **Answered:** the mean of the values the rider has; fresh power is the 84-day best for the same duration (12 November 2026). |
-| PA caps and band width | 7.4 | KB §8 caps the total gain (+20% for 5–60 min, etc.). For a young rider with a low training age and years to the peak, most draws hit the caps, so the band narrows again (age 22, training age 0: P50 13.7 with P10–P90 only 0.5 wide, against 2.4 at training age 3). Keep that, or cap per draw differently (e.g. a softer cap or a cap per year) so the band reflects the real uncertainty? |
+| PA caps and band width | 7.4 | KB §8 caps the total gain (+20% for 5–60 min, etc.). For a young rider with a low training age and years to the peak, most draws hit the caps, so the band narrows again (age 22, training age 0: P50 13.7 with P10–P90 only 0.5 wide, against 2.4 at training age 3). Keep that, or cap per draw differently (e.g. a softer cap or a cap per year) so the band reflects the real uncertainty? **Answered:** the cap is drawn per simulation, cap × e^(0.4·z) (30 November 2026). |
 | Durability measure | 7.1, 7.3 | Retained % from training rides measures what a rider did late in a ride, not what she could do, so it understates durability when rides end easy. Until Kosta decides a better measure and display (e.g. a durability test protocol on the Tests page, counting only races or near-maximal late efforts), durability counts as low confidence, at 50% in CA (23 November 2026). Also open: process riders' older long rides for durability (the nightly job looks back 5 days only). |
 | Planned workouts | 5.5, 7.5 | Do planned workouts and races reach the intervals.icu calendar from TrainingPeaks? |
+| Benchmark set rebuild | Phase 12 | All six female-pro means, SDs and percentiles from Mateo-March et al. 2022 (full table), to replace the Coggan anchors for 5 and 20 min. |
+| Durability measure (v2) | Phase 12 | A decision on the slope measure, the maximal-effort rule and a quarterly durability test. |
+| Training-age rule | Phase 12 | How do years in other endurance sports count? |
+| FTP write-back | 12.3 | Push the 60-day FTP to intervals.icu automatically, after approval, or never? |
+| Race and test tagging | 12.2 | How do riders mark races and tests in intervals.icu? |
+| Reference mass | 12.5 | Confirm 60 kg for the flat-ground index, or use the benchmark population's mean body mass. |
+| Load projection with A-race bands | 7.5 | TODO 7.5 plus the target bands from the metrics review. |
+| Readiness amber rule | 9, 8.6 | HRV-primary rule; wellness stays training-load only until the privacy sign-off. |
 
