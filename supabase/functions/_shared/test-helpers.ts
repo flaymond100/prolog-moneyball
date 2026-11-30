@@ -193,3 +193,21 @@ export const PA_PRIOR_ROWS: { key: string; value: unknown }[] = Object.entries({
   'pa.draws': 1000,
   'recalibration.shrinkage_n': 20,
 }).map(([key, value]) => ({ key, value }))
+
+/** The cp60.* priors from the metrics review (KB §10), plus ftp.factor_20min. */
+export const CP60_PRIOR_ROWS: { key: string; value: unknown }[] = Object.entries({
+  'cp60.window_days': 60,
+  'cp60.durations_s': [120, 180, 240, 300, 420, 600, 720, 900, 1200],
+  'cp60.short_max_s': 300,
+  'cp60.long_min_s': 600,
+  'cp60.min_activities': 2,
+  'cp60.cp_wkg_min': 2.0,
+  'cp60.cp_wkg_max': 6.0,
+  'cp60.wprime_jkg_min': 80,
+  'cp60.wprime_jkg_max': 450,
+  'cp60.jump_review_pct': 8,
+  'cp60.jump_review_days': 14,
+  'cp60.fallback_decay_pct_per_week': 0.5,
+  'cp60.stale_after_weeks': 6,
+  'ftp.factor_20min': 0.95,
+}).map(([key, value]) => ({ key, value }))

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { CaRow, CaStore, RatedAttribute } from './ca.ts'
+import type { Cp60Row, Cp60Store, StoredEstimate } from './cp60.ts'
 import type { DurabilityCandidate, DurabilityEffortRow, DurabilityStore } from './durability.ts'
 import type { Benchmark } from '@prolog/metrics'
 import type { RatingAttribute, RatingRow, RatingsStore } from './ratings.ts'
 import { REFRESH_JOB, runRefreshDerived, type RunLog } from './refresh.ts'
 import type { RunResult } from './sync.ts'
-import { PA_PRIOR_ROWS, api } from './test-helpers.ts'
+import { CP60_PRIOR_ROWS, PA_PRIOR_ROWS, api } from './test-helpers.ts'
 
 const AS_OF = '2026-11-12'
 const NOW = new Date('2026-11-12T03:15:00.000Z')
@@ -14,11 +15,13 @@ const POWER: RatingAttribute[] = ['p5s', 'p30s', 'p1m', 'p5m', 'p20m', 'p60m']
 
 // One shared "database": a rider whose six power bests all rate 15, and what
 // the jobs wrote, in order.
-class FakeDb implements RunLog, DurabilityStore, RatingsStore, CaStore {
+class FakeDb implements RunLog, DurabilityStore, Cp60Store, RatingsStore, CaStore {
   events: string[] = []
   runs: { job: string; params: unknown; result?: RunResult }[] = []
   ratingRows: RatingRow[] = []
   caRows: CaRow[] = []
+  cpRows: Cp60Row[] = []
+  failCp60 = false
   failRatings = false
   failCa = false
   failDurability = false
@@ -63,6 +66,25 @@ class FakeDb implements RunLog, DurabilityStore, RatingsStore, CaStore {
     const run = this.runs[runId - 1]
     if (run) run.result = result
     return Promise.resolve()
+  }
+
+  cp60Priors() {
+    if (this.failCp60) return Promise.reject(new Error('read CP estimate priors: down'))
+    return Promise.resolve(CP60_PRIOR_ROWS)
+  }
+  previousEstimates() {
+    return Promise.resolve(new Map<string, StoredEstimate>())
+  }
+  ridePowerPoints() {
+    return Promise.resolve([])
+  }
+  powerTests() {
+    return Promise.resolve([])
+  }
+  replaceEstimates(_asOf: string, _computedAt: string, rows: Cp60Row[]) {
+    this.events.push('write CP')
+    this.cpRows = rows
+    return Promise.resolve(0)
   }
 
   activeBenchmarks() {
@@ -186,6 +208,7 @@ function refresh(db: FakeDb, routes: Record<string, unknown> = {}) {
     log: db,
     client,
     durabilityStore: db,
+    cp60Store: db,
     ratingsStore: db,
     caStore: db,
     asOf: AS_OF,
@@ -206,6 +229,7 @@ describe('runRefreshDerived', () => {
       'start run', // the durability job logs its own run
       'write durability',
       'finish run',
+      'write CP',
       'write ratings',
       'read ratings',
       'write CA',
@@ -235,7 +259,7 @@ describe('runRefreshDerived', () => {
       result: {
         status: 'succeeded',
         athlete_ids: [],
-        counts: { durability_efforts: 5, rider_ratings: 7, rider_ca_pa: 1 },
+        counts: { durability_efforts: 5, rider_cp_estimates: 1, rider_ratings: 7, rider_ca_pa: 1 },
         errors: [],
         api_calls: 0,
         rate_limit_remaining: null,
@@ -259,6 +283,20 @@ describe('runRefreshDerived', () => {
     ])
   })
 
+  it('still rates and works out CA when the CP estimate fails, and is partial', async () => {
+    const db = new FakeDb()
+    db.failCp60 = true
+    const result = await refresh(db)
+
+    expect(db.events).not.toContain('write CP')
+    expect(db.events).toContain('write ratings')
+    expect(db.events).toContain('write CA')
+    expect(result).toMatchObject({ status: 'partial', cp60: null })
+    expect(result.errors).toEqual([
+      { athlete_id: null, step: 'cp60', message: 'read CP estimate priors: down' },
+    ])
+  })
+
   it('fails and does not attempt CA when the ratings fail', async () => {
     const db = new FakeDb()
     db.failRatings = true
@@ -272,7 +310,7 @@ describe('runRefreshDerived', () => {
     ])
     expect(db.runs[0]?.result).toMatchObject({
       status: 'failed',
-      counts: { durability_efforts: 0, rider_ratings: 0, rider_ca_pa: 0 },
+      counts: { durability_efforts: 0, rider_cp_estimates: 1, rider_ratings: 0, rider_ca_pa: 0 },
       errors: result.errors,
     })
   })
@@ -296,7 +334,7 @@ describe('runRefreshDerived', () => {
     ])
     expect(db.runs[0]?.result).toMatchObject({
       status: 'partial',
-      counts: { durability_efforts: 0, rider_ratings: 6, rider_ca_pa: 0 },
+      counts: { durability_efforts: 0, rider_cp_estimates: 1, rider_ratings: 6, rider_ca_pa: 0 },
     })
   })
 })

@@ -19,6 +19,9 @@ export type Database = {
           icu_intensity: number | null
           icu_joules: number | null
           icu_joules_above_ftp: number | null
+          icu_max_wbal_depletion: number | null
+          icu_rolling_cp: number | null
+          icu_rolling_w_prime: number | null
           icu_rpe: number | null
           icu_training_load: number | null
           icu_variability_index: number | null
@@ -54,6 +57,9 @@ export type Database = {
           icu_intensity?: never
           icu_joules?: never
           icu_joules_above_ftp?: never
+          icu_max_wbal_depletion?: never
+          icu_rolling_cp?: never
+          icu_rolling_w_prime?: never
           icu_rpe?: never
           icu_training_load?: never
           icu_variability_index?: never
@@ -88,6 +94,9 @@ export type Database = {
           icu_intensity?: never
           icu_joules?: never
           icu_joules_above_ftp?: never
+          icu_max_wbal_depletion?: never
+          icu_rolling_cp?: never
+          icu_rolling_w_prime?: never
           icu_rpe?: never
           icu_training_load?: never
           icu_variability_index?: never
@@ -1122,6 +1131,70 @@ export type Database = {
           },
         ]
       }
+      rider_cp_estimates: {
+        Row: {
+          as_of: string
+          athlete_id: string
+          computed_at: string
+          confidence: Database['public']['Enums']['cp_estimate_confidence'] | null
+          cp_w: number | null
+          efforts: NonNullable<Json>
+          ftp_w: number | null
+          model_version: string
+          pmax_w: number | null
+          reasons: string[]
+          status: Database['public']['Enums']['cp_estimate_status']
+          w_prime_j: number | null
+          window_days: number
+        }
+        ComputedFields: never
+        Insert: {
+          as_of: string
+          athlete_id: string
+          computed_at?: string
+          confidence?: Database['public']['Enums']['cp_estimate_confidence'] | null
+          cp_w?: number | null
+          efforts?: NonNullable<Json>
+          ftp_w?: number | null
+          model_version: string
+          pmax_w?: number | null
+          reasons?: string[]
+          status: Database['public']['Enums']['cp_estimate_status']
+          w_prime_j?: number | null
+          window_days: number
+        }
+        Update: {
+          as_of?: string
+          athlete_id?: string
+          computed_at?: string
+          confidence?: Database['public']['Enums']['cp_estimate_confidence'] | null
+          cp_w?: number | null
+          efforts?: NonNullable<Json>
+          ftp_w?: number | null
+          model_version?: string
+          pmax_w?: number | null
+          reasons?: string[]
+          status?: Database['public']['Enums']['cp_estimate_status']
+          w_prime_j?: number | null
+          window_days?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'rider_cp_estimates_athlete_id_fkey'
+            columns: ['athlete_id']
+            isOneToOne: false
+            referencedRelation: 'athletes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'rider_cp_estimates_athlete_id_fkey'
+            columns: ['athlete_id']
+            isOneToOne: false
+            referencedRelation: 'v_sync_health'
+            referencedColumns: ['athlete_id']
+          },
+        ]
+      }
       rider_profiles: {
         Row: {
           athlete_id: string
@@ -1574,6 +1647,28 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      v_cp_estimates: {
+        Row: {
+          as_of: string | null
+          athlete_id: string | null
+          computed_at: string | null
+          confidence: Database['public']['Enums']['cp_estimate_confidence'] | null
+          cp_w: number | null
+          cp_wkg: number | null
+          efforts: Json | null
+          ftp_w: number | null
+          ftp_wkg: number | null
+          model_version: string | null
+          pmax_w: number | null
+          reasons: string[] | null
+          status: Database['public']['Enums']['cp_estimate_status'] | null
+          w_prime_j: number | null
+          w_prime_jkg: number | null
+          window_days: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       v_durability: {
         Row: {
           as_of: string | null
@@ -1807,7 +1902,41 @@ export type Database = {
           freshness_pct: number
         }[]
       }
+      ride_power_points: {
+        Args: { p_from: string; p_secs: number[]; p_to: string }
+        Returns: {
+          activity_id: string
+          athlete_id: string
+          duration_s: number
+          maximal_wbal: boolean
+          race: boolean
+          ride_date: string
+          trainer: boolean
+          watts: number
+        }[]
+      }
       seed_model_reference: { Args: Record<PropertyKey, never>; Returns: undefined }
+      staff_cp_estimates: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          as_of: string
+          athlete_id: string
+          computed_at: string
+          confidence: Database['public']['Enums']['cp_estimate_confidence']
+          cp_w: number
+          cp_wkg: number
+          efforts: Json
+          ftp_w: number
+          ftp_wkg: number
+          model_version: string
+          pmax_w: number
+          reasons: string[]
+          status: Database['public']['Enums']['cp_estimate_status']
+          w_prime_j: number
+          w_prime_jkg: number
+          window_days: number
+        }[]
+      }
       staff_durability_profile: {
         Args: { p_as_of: string }
         Returns: {
@@ -1870,6 +1999,8 @@ export type Database = {
     Enums: {
       benchmark_method: 'z_score' | 'anchors'
       consent_scope: 'cycle_data' | 'medical_markers' | 'recruitment_assessment'
+      cp_estimate_confidence: 'high' | 'medium' | 'low'
+      cp_estimate_status: 'ok' | 'needs_review' | 'fallback' | 'stale' | 'none'
       evidence_status: 'source' | 'prior'
       lab_test_method: 'inscyd_lab' | 'inscyd_ppd_field'
       power_curve_window: '42d' | '84d' | 'season'
@@ -1995,6 +2126,8 @@ export const Constants = {
     Enums: {
       benchmark_method: ['z_score', 'anchors'],
       consent_scope: ['cycle_data', 'medical_markers', 'recruitment_assessment'],
+      cp_estimate_confidence: ['high', 'medium', 'low'],
+      cp_estimate_status: ['ok', 'needs_review', 'fallback', 'stale', 'none'],
       evidence_status: ['source', 'prior'],
       lab_test_method: ['inscyd_lab', 'inscyd_ppd_field'],
       power_curve_window: ['42d', '84d', 'season'],

@@ -37,18 +37,20 @@ intervals.icu ──02:30 UTC──▶ sync-nightly ──▶ activities, wellne
                            compute-durability ──▶ durability_efforts (rides over 2 h)
                                    │
                     ──03:15 UTC──▶ refresh-derived
+                                   ├─▶ cp60 ────────────▶ rider_cp_estimates (60-day CP, W′, FTP)
                                    ├─▶ compute-ratings ──▶ rider_ratings (1–20 per attribute)
                                    └─▶ compute-ca ──────▶ rider_ca_pa (type, CA, PA)
 
 Coach entries (Tests, Settings) ──▶ lab_tests, anthropometrics, power_tests, rider_profiles
 ```
 
-| Step                          | What it reads                                                                                                                                             | What it writes                                       |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `sync-nightly` (02:30 UTC)    | intervals.icu: athletes, activities and wellness from the last 4 days, power curves (42 d, 84 d, season), planned workouts and races for the next 56 days | raw tables                                           |
-| `compute-durability`          | per-second power streams of new rides over 2 hours                                                                                                        | best 1, 5 and 20 min power after 10, 20 and 30 kJ/kg |
-| `compute-ratings` (03:15 UTC) | `power_profile(as_of)`, `durability_profile(as_of)`, latest lab VO2max, active benchmark set                                                              | `rider_ratings`                                      |
-| `compute-ca`                  | the day's `rider_ratings`, `ca_weights`, `model_priors`, rider profiles                                                                                   | `rider_ca_pa`                                        |
+| Step                       | What it reads                                                                                                                                             | What it writes                                       |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `sync-nightly` (02:30 UTC) | intervals.icu: athletes, activities and wellness from the last 4 days, power curves (42 d, 84 d, season), planned workouts and races for the next 56 days | raw tables                                           |
+| `compute-durability`       | per-second power streams of new rides over 2 hours                                                                                                        | best 1, 5 and 20 min power after 10, 20 and 30 kJ/kg |
+| `cp60` (03:15 UTC)         | `ride_power_points` over 60 days at the fit durations, power tests, body mass, the previous valid estimate, `cp60.*` priors                               | `rider_cp_estimates` (§14.1)                         |
+| `compute-ratings`          | `power_profile(as_of)`, `durability_profile(as_of)`, latest lab VO2max, active benchmark set                                                              | `rider_ratings`                                      |
+| `compute-ca`               | the day's `rider_ratings`, `ca_weights`, `model_priors`, rider profiles                                                                                   | `rider_ca_pa`                                        |
 
 **Data rules**
 
