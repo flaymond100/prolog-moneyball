@@ -10,6 +10,7 @@ import { AuthGate } from '@/auth/auth-gate.tsx'
 import { RouteError } from '@/components/view-state.tsx'
 import { ComparePage } from '@/pages/compare.tsx'
 import { FormPage } from '@/pages/form.tsx'
+import { GuidePage } from '@/pages/guide.tsx'
 import { LivePage } from '@/pages/live.tsx'
 import { PalettePage } from '@/pages/dev/palette.tsx'
 import { NotFoundPage } from '@/pages/not-found.tsx'
@@ -116,6 +117,13 @@ const rosterRoute = createRoute({
   component: RosterPage,
 })
 
+// What each metric means and how it is calculated (KB §6–10).
+const guideRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/guide',
+  component: GuidePage,
+})
+
 const riderRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/riders/$riderId',
@@ -140,6 +148,7 @@ const routeTree = rootRoute.addChildren([
     settingsRoute,
     rosterRoute,
     liveRoute,
+    guideRoute,
   ]),
   paletteRoute,
 ])
