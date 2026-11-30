@@ -1,6 +1,7 @@
 // Pure formulas live here (knowledge base §6–§9). No IO, no DB rows — plain values and arrays only.
 // Relative imports use the `.ts` extension so the same source runs under Deno in Edge Functions.
 export { ageInYears, exactAgeYears, trainingAgeYears } from './age.ts'
+export { capacityValue, type AgedEffort, type CapacityPriors } from './capacity.ts'
 export { caOnFmScale, caStars, currentAbility, type CaRating, type CaWeight } from './ca.ts'
 export {
   FTP_DURATION_S,

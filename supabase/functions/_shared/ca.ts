@@ -25,8 +25,11 @@ import type { Confidence, RatingAttribute } from './ratings.ts'
 
 export type { PriorRow } from './pa.ts'
 
-/** Stored with every row; raise it when the type, CA or PA model changes. v2 adds PA (7.4). */
-export const MODEL_VERSION = 'v2'
+/**
+ * Stored with every row; raise it when the type, CA or PA model changes. v2 adds
+ * PA (7.4); v3 is metrics v2: PA on capacity values (12.7) with drawn caps (12.8).
+ */
+export const MODEL_VERSION = 'v3'
 
 /** The shape vector's attributes, in its order (KB §7). */
 const POWER_ATTRIBUTES: readonly RatingAttribute[] = ['p5s', 'p30s', 'p1m', 'p5m', 'p20m', 'p60m']
@@ -57,6 +60,8 @@ export interface RatedAttribute {
   /** Flat-equivalent W/kg and its rating, 20 and 60 min (KB §6). */
   flat_wkg: number | null
   flat_rating: number | null
+  /** Capacity lens value (KB §6); PA grows it (KB §8). */
+  capacity_value: number | null
 }
 
 // Output --------------------------------------------------------------------

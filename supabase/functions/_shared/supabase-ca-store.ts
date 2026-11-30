@@ -83,7 +83,7 @@ export class SupabaseCaStore implements CaStore {
       await this.db
         .from('rider_ratings')
         .select(
-          'athlete_id, attribute, value, rating, confidence, modelled, curve_value, flat_wkg, flat_rating',
+          'athlete_id, attribute, value, rating, confidence, modelled, curve_value, flat_wkg, flat_rating, capacity_value',
         )
         .eq('as_of', asOf)
         .eq('set_id', setId)

@@ -418,6 +418,19 @@ anchors:  straight lines between the anchor points, extended beyond
           {`P(t) = W′/t × (1 − e^(−t × (Pmax − CP) / W′)) + CP
        − A × ln(t ÷ TCPmax)        only beyond TCPmax`}
         </Formula>
+        <p>
+          <strong>Current and capacity.</strong> The ratings shown, rider type and CA use the
+          current lens: the best of the last 84 days. PA and &ldquo;CA in 12 months&rdquo; use
+          capacity: the best of the last {p('capacity.window_days', 0)} days, each effort reduced by{' '}
+          {p('capacity.decay_pct_per_week', 1)}% per full week once it is more than{' '}
+          {p('capacity.grace_days', 0)} days old, and never below the current value. The pro norms
+          are record values from several seasons, so capacity is the closer match for long-term
+          judgements.
+        </p>
+        <Formula>
+          {`capacity = max over rides in the window of
+           value × (1 − ${p('capacity.decay_pct_per_week', 1)}%)^(full weeks beyond ${p('capacity.grace_days', 0)} days)`}
+        </Formula>
         <p className="text-muted-foreground">
           Never compare intervals.icu eFTP with the 60-minute benchmark: eFTP is an estimate, the
           benchmarks are measured best efforts.
@@ -553,6 +566,10 @@ PA for one draw = max(projected CA, current CA)`}
         </Formula>
         <Bullets
           items={[
+            <>
+              It grows capacity values (see Power Profile), not the 84-day bests; the floor is
+              today&rsquo;s CA.
+            </>,
             <>Total gains are capped per duration; durability never goes above 100% retained.</>,
             <>
               Two small bonuses: a lab VO2max well above the 5-minute rating, and a young high-CA

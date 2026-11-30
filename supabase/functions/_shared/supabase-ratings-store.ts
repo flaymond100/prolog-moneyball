@@ -25,6 +25,7 @@ const powerProfileSchema = z.array(
     best_84d_w: z.number().nullable(),
     best_84d_wkg: z.number().nullable(),
     confidence: z.enum(['high', 'low']).nullable(),
+    capacity_wkg: z.number().nullable(),
   }),
 )
 
@@ -146,7 +147,7 @@ export class SupabaseRatingsStore implements RatingsStore {
   async powerProfile(asOf: string): Promise<PowerProfileRow[]> {
     const result = await this.db
       .rpc('power_profile', { p_as_of: asOf })
-      .select('athlete_id, attribute, best_84d_w, best_84d_wkg, confidence')
+      .select('athlete_id, attribute, best_84d_w, best_84d_wkg, confidence, capacity_wkg')
     if (result.error) throw new Error(`read power profile: ${result.error.message}`)
     return powerProfileSchema.parse(result.data)
   }

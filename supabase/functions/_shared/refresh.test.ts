@@ -138,6 +138,7 @@ class FakeDb implements RunLog, DurabilityStore, Cp60Store, RatingsStore, CaStor
         best_84d_w: 600,
         best_84d_wkg: 10,
         confidence: 'high' as const,
+        capacity_wkg: 10,
       })),
     )
   }

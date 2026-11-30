@@ -100,6 +100,7 @@ describe('paAttributes', () => {
       curve_value: null,
       flat_wkg: null,
       flat_rating: null,
+      capacity_value: null,
       ...extra,
     }
   }
@@ -153,6 +154,16 @@ describe('paAttributes', () => {
       benchmarks,
     })
     expect(p20m?.flatFactor).toBeCloseTo(3.99 / 4.4, 10)
+  })
+
+  it('grows the capacity value when there is one (KB §8)', () => {
+    const [p5s, p20m] = paAttributes({
+      rated: [row('p5s', { capacity_value: 13 }), row('p20m')],
+      model: MODEL,
+      benchmarks,
+    })
+    expect(p5s?.value).toBe(13)
+    expect(p20m?.value).toBe(12)
   })
 
   it('has no flat factor without a flat rating', () => {

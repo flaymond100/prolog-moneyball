@@ -57,6 +57,7 @@ function power(
     best_84d_w: watts,
     best_84d_wkg: wkg,
     confidence,
+    capacity_wkg: wkg,
   }
 }
 
@@ -132,6 +133,8 @@ describe('rateRiders', () => {
         curve_value: null,
         flat_wkg: null,
         flat_rating: null,
+        capacity_value: 15.3,
+        capacity_rating: 15,
         computed_at: COMPUTED_AT,
       },
     ])
@@ -548,5 +551,27 @@ describe('rateRiders: flat-ground index (KB §6)', () => {
     expect(p20m.flat_wkg).toBeCloseTo(3.992, 3)
     expect(p20m.flat_rating).toBeLessThan(p20m.rating)
     expect(find(rows, 'a', 'p5m')).toMatchObject({ flat_wkg: null, flat_rating: null })
+  })
+})
+
+describe('rateRiders: capacity lens (KB §6)', () => {
+  it('rates the year’s discounted best, never below the current rated value', () => {
+    const { rows } = rate({
+      riders: squad('a'),
+      powerProfile: [
+        { ...power('a', 'p5s', 15.3), capacity_wkg: 16.2 },
+        { ...power('a', 'p1m', 8.4), capacity_wkg: 8.0 }, // stale data: never below current
+        { ...power('a', 'p30s', 10.3), capacity_wkg: null },
+      ],
+      durability: [retained('a', 20, 300, 95)],
+      vo2max: [{ athlete_id: 'a', vo2max_ml_kg_min: 63 }],
+    })
+    expect(find(rows, 'a', 'p5s')).toMatchObject({ value: 15.3, capacity_value: 16.2 })
+    expect(find(rows, 'a', 'p5s').capacity_rating).toBeCloseTo(16.25, 10)
+    expect(find(rows, 'a', 'p1m').capacity_value).toBe(8.4)
+    expect(find(rows, 'a', 'p30s').capacity_value).toBe(10.3)
+    // Durability and VO2max: capacity equals current.
+    expect(find(rows, 'a', 'durability')).toMatchObject({ capacity_value: 95, capacity_rating: 15 })
+    expect(find(rows, 'a', 'vo2max')).toMatchObject({ capacity_value: 63, capacity_rating: 15 })
   })
 })

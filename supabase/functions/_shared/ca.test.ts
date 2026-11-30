@@ -109,6 +109,7 @@ function rated(
     curve_value: null,
     flat_wkg: extra.flatWkg ?? null,
     flat_rating: extra.flatRating ?? null,
+    capacity_value: null,
   }
 }
 

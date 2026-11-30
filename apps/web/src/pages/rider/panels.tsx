@@ -31,17 +31,23 @@ export function Panel({
   )
 }
 
+export const CAPACITY_TOOLTIP = 'Best of the last year, discounted by age.'
+
 function AttributeRow({
   rider,
   id,
   decimals,
+  showCapacity = false,
 }: {
   rider: Rider
   id: AttributeId
   decimals: number
+  /** Show the capacity lens beside the current value (KB §6). */
+  showCapacity?: boolean
 }) {
   const meta = attributeMeta(id)
   const a = rider.attributes[id]
+  const capacity = showCapacity ? (a.capacityValue ?? null) : null
   return (
     <li className="flex items-center justify-between gap-3 py-1">
       <span className="text-sm">{meta.label}</span>
@@ -49,6 +55,12 @@ function AttributeRow({
         <span className="text-xs text-muted-foreground">
           {formatNumber(a.value, decimals)} {meta.unit}
         </span>
+        {capacity !== null && (
+          <span className="text-xs text-muted-foreground" title={CAPACITY_TOOLTIP}>
+            cap. {formatNumber(capacity, decimals)}
+            <span className="sr-only">: {CAPACITY_TOOLTIP}</span>
+          </span>
+        )}
         <ChangeArrow change={a.change28d} />
         <RatingChip
           rating={a.rating}
@@ -81,11 +93,13 @@ export function PowerPanel({ rider }: { rider: Rider }) {
             rider={rider}
             id={id}
             decimals={id === 'p5s' || id === 'p30s' || id === 'p1m' ? 1 : 2}
+            showCapacity
           />
         ))}
       </ul>
       <p className="text-xs text-muted-foreground">
-        84-day window. Hatched chips are low confidence.
+        84-day window (current). &ldquo;cap.&rdquo; is capacity: the best of the last year,
+        discounted by age, which PA grows. Hatched chips are low confidence.
       </p>
     </Panel>
   )
