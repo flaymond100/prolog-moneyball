@@ -2,6 +2,7 @@ import { Link, Outlet } from '@tanstack/react-router'
 import { useState } from 'react'
 import {
   Activity,
+  BookOpen,
   ChartScatter,
   ClipboardList,
   Database,
@@ -28,7 +29,16 @@ import { formatDate } from '@/lib/format.ts'
 import { cn } from '@/lib/utils.ts'
 
 interface NavItem {
-  to: '/squad' | '/form' | '/compare' | '/scatter' | '/tests' | '/settings' | '/roster' | '/live'
+  to:
+    | '/squad'
+    | '/form'
+    | '/compare'
+    | '/scatter'
+    | '/tests'
+    | '/settings'
+    | '/roster'
+    | '/live'
+    | '/guide'
   label: string
   icon: LucideIcon
 }
@@ -45,6 +55,8 @@ const NAV: readonly NavItem[] = [
   { to: '/roster', label: 'Roster 2027', icon: ClipboardList },
   // What the nightly sync stored per athlete, as a check on the sync.
   { to: '/live', label: 'Live Data', icon: Database },
+  // What each metric means and how it is calculated.
+  { to: '/guide', label: 'Metrics Guide', icon: BookOpen },
 ]
 
 // The menu's collapsed state is a per-browser convenience; storage may be unavailable.
