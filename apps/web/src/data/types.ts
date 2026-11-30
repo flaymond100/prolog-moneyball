@@ -87,6 +87,37 @@ export interface PowerTest {
   notes: string | null
 }
 
+/** Status of the 60-day CP and FTP estimate (KB §10). */
+export type ThresholdStatus = 'ok' | 'needs_review' | 'fallback' | 'stale' | 'none'
+export type ThresholdConfidence = 'high' | 'medium' | 'low'
+
+/** A point that set the 60-day CP line. */
+export interface ThresholdEffort {
+  activityId: string
+  date: string
+  durationS: number
+  watts: number
+}
+
+/** The latest 60-day CP, W′ and FTP estimate from training data (v_cp_estimates). */
+export interface ThresholdEstimate {
+  asOf: string
+  status: ThresholdStatus
+  /** Null only with status none. */
+  confidence: ThresholdConfidence | null
+  cpW: number | null
+  /** Null without a body mass on the day. */
+  cpWkg: number | null
+  wPrimeJ: number | null
+  ftpW: number | null
+  ftpWkg: number | null
+  efforts: ThresholdEffort[]
+  reasons: string[]
+  /** For comparison: intervals.icu's latest weekly eFTP and rolling CP, in W. */
+  icuEftpW: number | null
+  icuRollingCpW: number | null
+}
+
 export interface Anthropometric {
   athleteId: string
   date: string
@@ -174,6 +205,8 @@ export interface Rider {
   labTests: LabTest[]
   /** Oldest first. */
   powerTests: PowerTest[]
+  /** Null until the nightly job has estimated the rider (TODO 12.2). */
+  threshold: ThresholdEstimate | null
   training: TrainingSummary
   readiness: ReadinessSummary
   form: FormSeries

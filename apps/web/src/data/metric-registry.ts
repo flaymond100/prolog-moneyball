@@ -134,6 +134,43 @@ export const METRICS: readonly MetricDef[] = [
     group: 'Physiology',
     get: (r) => r.labTests.at(-1)?.atW ?? null,
   },
+  // The 60-day CP and FTP estimate from training data (KB §10): shown and tracked, never rated.
+  {
+    id: 'cp60_cp_wkg',
+    label: 'CP (60-Day Model)',
+    unit: 'W/kg',
+    decimals: 2,
+    higherIsBetter: true,
+    group: 'Power',
+    get: (r) => r.threshold?.cpWkg ?? null,
+  },
+  {
+    id: 'cp60_ftp_wkg',
+    label: 'FTP (60-Day Model)',
+    unit: 'W/kg',
+    decimals: 2,
+    higherIsBetter: true,
+    group: 'Power',
+    get: (r) => r.threshold?.ftpWkg ?? null,
+  },
+  {
+    id: 'cp60_ftp_w',
+    label: 'FTP (60-Day Model)',
+    unit: 'W',
+    decimals: 0,
+    higherIsBetter: true,
+    group: 'Power',
+    get: (r) => r.threshold?.ftpW ?? null,
+  },
+  {
+    id: 'cp60_w_prime_kj',
+    label: 'W′ (60-Day Model)',
+    unit: 'kJ',
+    decimals: 1,
+    higherIsBetter: true,
+    group: 'Power',
+    get: (r) => (r.threshold?.wPrimeJ == null ? null : r.threshold.wPrimeJ / 1000),
+  },
   {
     // intervals.icu's estimate (KB §9); never rated against the 60-min benchmark (KB §6).
     id: 'eftp',

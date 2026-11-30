@@ -4,6 +4,7 @@ import { useAnthropometrics, useSquad } from '@/data/queries.ts'
 import { formatDate, formatNumber } from '@/lib/format.ts'
 import { LabTimeline, PowerTestTimeline } from '@/pages/rider/history.tsx'
 import { Panel } from '@/pages/rider/panels.tsx'
+import { ThresholdCard } from '@/pages/rider/threshold.tsx'
 import { DeltaTable, SlopeChart, Vo2VlaQuadrant } from '@/pages/tests/analysis.tsx'
 import { AnthropometricsForm, LabTestForm, PowerTestForm } from '@/pages/tests/forms.tsx'
 
@@ -91,6 +92,7 @@ export function TestsPage() {
           </label>
           {rider && <LabTimeline rider={rider} />}
           {rider && <PowerTestTimeline rider={rider} />}
+          {rider && <ThresholdCard rider={rider} />}
         </div>
         <Vo2VlaQuadrant riders={riders} />
       </div>
