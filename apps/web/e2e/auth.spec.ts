@@ -87,6 +87,42 @@ test('staff: role-aware settings follow the real role', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'PA Priors' })).toBeVisible()
 })
 
+test('staff: a rider profile shows the 60-day threshold card', async ({ page }) => {
+  await signedIn(page)
+  await staffRow(page, 'coach')
+  await page.route('**/rest/v1/athletes?**', (route) =>
+    route.fulfill({ json: [{ id: 'seed-01', name: 'Seed Rider' }] }),
+  )
+  await page.route('**/rest/v1/v_cp_estimates?**', (route) =>
+    route.fulfill({
+      json: [
+        {
+          athlete_id: 'seed-01',
+          as_of: new Date().toISOString().slice(0, 10),
+          status: 'ok',
+          confidence: 'medium',
+          cp_w: 240,
+          cp_wkg: 4.0,
+          w_prime_j: 15000,
+          ftp_w: 247,
+          ftp_wkg: 4.12,
+          efforts: [
+            { activityId: 'r1', date: '2026-11-20', durationS: 180, watts: 323 },
+            { activityId: 'r2', date: '2026-11-22', durationS: 1200, watts: 252 },
+          ],
+          reasons: [],
+        },
+      ],
+    }),
+  )
+  await page.goto('#/riders/seed-01')
+
+  const card = page.getByRole('region', { name: 'Threshold (60-Day Model)' })
+  await expect(card).toBeVisible()
+  await expect(card.getByText('240 W · 4.00 W/kg')).toBeVisible()
+  await expect(card.getByRole('button', { name: 'Copy FTP' })).toBeEnabled()
+})
+
 test('not on the staff list: no access, and sign out', async ({ page }) => {
   await signedIn(page)
   await staffRow(page, null)

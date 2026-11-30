@@ -11,6 +11,8 @@ import type {
   PowerTest,
   PowerWindow,
   Rider,
+  ThresholdEffort,
+  ThresholdEstimate,
 } from '@/data/types.ts'
 
 // Builds the riders the views show from the live database (TODO 4.3).
@@ -59,6 +61,24 @@ function check<T>(result: { data: T | null; error: { message: string } | null },
   return result.data
 }
 
+// The latest 60-day CP estimate is at most this old (the nightly job writes one a day).
+const THRESHOLD_LOOKBACK_DAYS = 14
+
+/** The efforts jsonb of a CP estimate, keeping well-formed entries only. */
+function thresholdEfforts(value: unknown): ThresholdEffort[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((e: unknown): ThresholdEffort[] => {
+    if (e === null || typeof e !== 'object') return []
+    const { activityId, date, durationS, watts } = e as Record<string, unknown>
+    return typeof activityId === 'string' &&
+      typeof date === 'string' &&
+      typeof durationS === 'number' &&
+      typeof watts === 'number'
+      ? [{ activityId, date, durationS, watts }]
+      : []
+  })
+}
+
 /** The first row per key, from rows already ordered newest first. */
 function firstBy<T, K>(rows: readonly T[], key: (row: T) => K): Map<K, T> {
   const out = new Map<K, T>()
@@ -83,6 +103,7 @@ export async function fetchRealSquad(
     powerTests,
     durability,
     eftp,
+    estimates,
     model,
   ] = await Promise.all([
     client.from('athletes').select('id, name').eq('active', true).order('name'),
@@ -105,8 +126,9 @@ export async function fetchRealSquad(
       .order('as_of', { ascending: false }),
     client
       .from('activities')
-      .select('athlete_id, type, trainer')
-      .gte('start_date_local', ridesFrom),
+      .select('athlete_id, type, trainer, start_date_local, icu_rolling_cp')
+      .gte('start_date_local', ridesFrom)
+      .order('start_date_local', { ascending: false }),
     client
       .from('planned_events')
       .select('athlete_id, name, start_date_local, category')
@@ -130,9 +152,18 @@ export async function fetchRealSquad(
     // Weekly eFTP with W/kg; the view exposes no kg (KB §9, §11).
     client
       .from('v_eftp_weekly')
-      .select('athlete_id, week_start, eftp_wkg')
+      .select('athlete_id, week_start, eftp_w, eftp_wkg')
       .gte('week_start', daysBefore(asOf, EFTP_WEEKS * 7))
       .order('week_start'),
+    // 60-day CP, W′ and FTP from training data, with W/kg; no kg (KB §10–11).
+    client
+      .from('v_cp_estimates')
+      .select(
+        'athlete_id, as_of, status, confidence, cp_w, cp_wkg, w_prime_j, ftp_w, ftp_wkg, efforts, reasons',
+      )
+      .gte('as_of', daysBefore(asOf, THRESHOLD_LOOKBACK_DAYS))
+      .lte('as_of', asOf)
+      .order('as_of', { ascending: false }),
     fetchModelOutputs(client, asOf, ratingMode),
   ])
 
@@ -145,6 +176,12 @@ export async function fetchRealSquad(
   const powerTestRows = check(powerTests, 'power tests')
   const durabilityRows = check(durability, 'durability')
   const eftpRows = check(eftp, 'eFTP')
+  const estimateBy = firstBy(check(estimates, 'CP estimates'), (e) => e.athlete_id)
+  // Activities are newest first, so the first with a value is intervals.icu's latest rolling CP.
+  const rollingCpBy = firstBy(
+    activityRows.filter((a) => a.icu_rolling_cp !== null),
+    (a) => a.athlete_id,
+  )
 
   return check(athletes, 'athletes').map((athlete): Rider => {
     const profile = profileBy.get(athlete.id)
@@ -226,6 +263,26 @@ export async function fetchRealSquad(
         notes: t.notes,
       }))
 
+    const estimate = estimateBy.get(athlete.id)
+    const lastEftp = eftpRows.findLast((e) => e.athlete_id === athlete.id && e.eftp_w !== null)
+    const threshold: ThresholdEstimate | null =
+      estimate?.as_of && estimate.status
+        ? {
+            asOf: estimate.as_of,
+            status: estimate.status,
+            confidence: estimate.confidence,
+            cpW: estimate.cp_w,
+            cpWkg: estimate.cp_wkg,
+            wPrimeJ: estimate.w_prime_j,
+            ftpW: estimate.ftp_w,
+            ftpWkg: estimate.ftp_wkg,
+            efforts: thresholdEfforts(estimate.efforts),
+            reasons: estimate.reasons ?? [],
+            icuEftpW: lastEftp?.eftp_w ?? null,
+            icuRollingCpW: rollingCpBy.get(athlete.id)?.icu_rolling_cp ?? null,
+          }
+        : null
+
     // The rating with the value it was calculated from; otherwise the
     // measured value alone.
     const rated = model.ratings.get(athlete.id)
@@ -262,6 +319,7 @@ export async function fetchRealSquad(
       durability: riderDurability,
       labTests,
       powerTests: riderPowerTests,
+      threshold,
       training: {
         ctl: load?.ctl ?? null,
         atl: load?.atl ?? null,

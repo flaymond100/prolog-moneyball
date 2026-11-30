@@ -11,6 +11,7 @@ import {
   TerrainMap,
   TrainingStrip,
 } from '@/pages/rider/panels.tsx'
+import { ThresholdCard } from '@/pages/rider/threshold.tsx'
 
 const route = getRouteApi('/app/riders/$riderId')
 
@@ -42,9 +43,10 @@ export function RiderPage() {
         <PhysiologyPanel rider={rider} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-3">
         <TrainingStrip rider={rider} />
         <ReadinessStrip rider={rider} />
+        <ThresholdCard rider={rider} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">

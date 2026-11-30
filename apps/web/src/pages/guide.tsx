@@ -22,6 +22,7 @@ const SECTIONS = [
   { id: 'pa', title: 'Potential Ability (PA)' },
   { id: 'form', title: 'Form and Readiness' },
   { id: 'tests', title: 'FTP and Critical Power Tests' },
+  { id: 'threshold', title: '60-Day Threshold Estimate' },
   { id: 'later', title: 'Not Built Yet' },
 ] as const
 
@@ -366,8 +367,8 @@ squad rating = 1 + 19 × percentile          weakest 1, strongest 20`}
               Riders should connect Garmin, Wahoo, Hammerhead or Zwift to intervals.icu directly.
             </>,
             <>
-              <strong>Models, every night at 03:15 UTC:</strong> ratings, rider type, CA and PA are
-              recalculated from the synced data.
+              <strong>Models, every night at 03:15 UTC:</strong> the 60-day threshold estimate,
+              ratings, rider type, CA and PA are recalculated from the synced data.
             </>,
             <>
               <strong>Entered by staff:</strong> lab tests, measurements and power tests (Tests),
@@ -617,6 +618,54 @@ Critical Power (2–4 maximal efforts of 2–20 minutes):
             <>
               Shown and tracked only: FTP and CP do not change ratings, type, CA or PA, which use
               the power curves.
+            </>,
+          ]}
+        />
+      </Section>
+
+      <Section id="threshold">
+        <p>
+          CP, W′ and FTP worked out every night from training data, so zones and load have a
+          threshold between tests. The points are the best power at each duration from 2 to 20
+          minutes over the last {p('cp60.window_days', 0)} days of rides, races and power tests.
+        </p>
+        <Formula>
+          {`envelope line:  work = W′ + CP × duration
+  on or above every point, with the smallest total gap
+  (training efforts are lower bounds, so least squares would run low)
+
+FTP = ${p('ftp.factor_20min', 2)} × (CP + W′ ÷ 1200)`}
+        </Formula>
+        <Bullets
+          items={[
+            <>
+              <strong>Checks:</strong> one effort at {p('cp60.short_max_s', 0)} s or shorter and one
+              at {p('cp60.long_min_s', 0)} s or longer set the line, from at least{' '}
+              {p('cp60.min_activities', 0)} different rides; CP between {p('cp60.cp_wkg_min', 1)}{' '}
+              and {p('cp60.cp_wkg_max', 1)} W/kg and W′ between {p('cp60.wprime_jkg_min', 0)} and{' '}
+              {p('cp60.wprime_jkg_max', 0)} J/kg. Without a body weight the per-kg check is skipped
+              and confidence is at most medium.
+            </>,
+            <>
+              <strong>Confidence:</strong> high when the checks pass and a race, a power test or a
+              ride where intervals.icu saw W′ nearly emptied is in the window; medium when the
+              checks pass; low when they fail.
+            </>,
+            <>
+              <strong>Needs Review:</strong> CP moved more than {p('cp60.jump_review_pct', 0)}% from
+              an estimate at most {p('cp60.jump_review_days', 0)} days old.
+            </>,
+            <>
+              <strong>Carried Forward, then Stale:</strong> without a valid fit the last valid CP is
+              reduced by {p('cp60.fallback_decay_pct_per_week', 1)}% per full week and W′ kept;
+              after {p('cp60.stale_after_weeks', 0)} weeks the card asks for a CP check (3 + 12 min
+              all-out, or the INSCYD PPD efforts).
+            </>,
+            <>
+              Shown and tracked only: the estimate does not change ratings, type, CA or PA. W′ is
+              the least reliable part, so it is shown but never rated, and 60-minute power is never
+              read off the CP line. The card shows intervals.icu&rsquo;s eFTP and rolling CP for
+              comparison.
             </>,
           ]}
         />
