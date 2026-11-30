@@ -112,7 +112,7 @@ select throws_ok(
   $$insert into public.staff (user_id, role) values ('00000000-0000-0000-0000-000000000005', 'coach')$$,
   '42501', null, 'viewer: cannot add staff');
 select is((select count(*)::int from public.activity_intervals), 1, 'viewer: reads activity intervals');
-select is((select count(*)::int from public.model_priors_history), 82, 'viewer: reads priors history');
+select is((select count(*)::int from public.model_priors_history), 83, 'viewer: reads priors history');
 reset role;
 
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000000001", "role": "authenticated"}', true);
@@ -147,7 +147,7 @@ select throws_ok(
   '42501', null, 'coach: cannot insert benchmark points');
 select lives_ok($$update public.benchmark_points set mean = 1$$, 'coach: benchmark point update runs');
 reset role;
-select is((select count(*)::int from public.model_priors_history), 82, 'coach: priors history delete removes nothing');
+select is((select count(*)::int from public.model_priors_history), 83, 'coach: priors history delete removes nothing');
 select is((select mean from public.benchmark_points where attribute = 'p5s'), 15.3,
   'coach: benchmark point update changes nothing');
 

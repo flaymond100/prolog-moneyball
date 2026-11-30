@@ -95,11 +95,13 @@ export async function fetchModelOutputs(
     own[row.attribute] = {
       rating,
       confidence: row.confidence,
-      // Ratings show as whole numbers, so the arrow compares whole numbers.
+      // Ratings show as whole numbers, so the arrow compares whole numbers;
+      // the exact change goes in the tooltip (KB §6).
       change28d:
         rating === null || then === undefined || then === null
           ? null
           : Math.round(rating) - Math.round(then),
+      change28dExact: rating === null || then === undefined || then === null ? null : rating - then,
       value: row.value,
       modelled: row.modelled,
       capacityValue: row.capacity_value,

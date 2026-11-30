@@ -22,6 +22,7 @@ describe('@prolog/metrics', () => {
       'caOnFmScale',
       'caStars',
       'capacityValue',
+      'changeArrow',
       'criticalPower',
       'currentAbility',
       'envelopeLine',

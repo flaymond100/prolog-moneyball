@@ -61,7 +61,7 @@ function AttributeRow({
             <span className="sr-only">: {CAPACITY_TOOLTIP}</span>
           </span>
         )}
-        <ChangeArrow change={a.change28d} />
+        <ChangeArrow change={a.change28d} exact={a.change28dExact} />
         <RatingChip
           rating={a.rating}
           lowConfidence={a.confidence === 'low'}

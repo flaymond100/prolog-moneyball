@@ -300,6 +300,10 @@ A low-confidence chip is drawn hatched and counts at **50 % weight in CA** (sect
 
 Whole numbers are compared because that is what the chips show. There is no arrow without a rating 28 days ago.
 
+Since metrics v2 the arrow shows only when |Δ₂₈| ≥ 2 _(prior: `ratings.change_arrow_min`)_: one point on the 20-min scale is about 4 % of power, close to effort-to-effort variation. The exact change (unrounded) stays in the tooltip. _Source: `changeArrow` in `packages/metrics/src/rating.ts`; `ChangeArrow` in `apps/web/src/components/change-arrow.tsx`._
+
+> **Example.** Rounded change +1 → no arrow; +2 → ↑; −3 → ↓.
+
 ---
 
 ## 7. Durability

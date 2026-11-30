@@ -76,7 +76,7 @@ function ratingColumn(id: AttributeId, group: ColumnGroupId, unit: PowerUnit) {
             lowConfidence={a.confidence === 'low'}
             modelled={a.modelled === true}
           />
-          <ChangeArrow change={a.change28d} />
+          <ChangeArrow change={a.change28d} exact={a.change28dExact} />
           <span
             className={cn(
               'text-xs',

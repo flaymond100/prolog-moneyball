@@ -51,6 +51,7 @@ export { ATL_DAYS, CTL_DAYS, projectLoad, type LoadDay, type LoadState } from '.
 export {
   RATING_MAX,
   RATING_MIN,
+  changeArrow,
   ratingFromAnchors,
   ratingFromBenchmark,
   ratingFromZ,

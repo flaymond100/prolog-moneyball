@@ -4,7 +4,7 @@ import { MOCK_RIDERS } from '@/data/mock/riders.ts'
 import { MOCK_SYNC_HEALTH } from '@/data/mock/sync-health.ts'
 import { fetchRealSquad } from '@/data/real-riders.ts'
 import { useRatingMode, type RatingMode } from '@/data/rating-mode-store.ts'
-import { MOCK_FTP_FACTOR_20MIN } from '@/data/mock/priors.ts'
+import { MOCK_CHANGE_ARROW_MIN, MOCK_FTP_FACTOR_20MIN } from '@/data/mock/priors.ts'
 import type {
   Anthropometric,
   AttributeId,
@@ -214,6 +214,32 @@ export const ftpFactorQuery = queryOptions({
 
 export function useFtpFactor() {
   return useQuery(ftpFactorQuery).data
+}
+
+/** The rounded 28-day change an arrow needs, from model_priors (KB §6). */
+async function fetchChangeArrowMin(): Promise<number> {
+  if (!supabase) return MOCK_CHANGE_ARROW_MIN
+  const { data, error } = await supabase
+    .from('model_priors')
+    .select('value')
+    .eq('key', 'ratings.change_arrow_min')
+    .maybeSingle()
+  if (error) throw new Error(error.message)
+  if (typeof data?.value !== 'number') {
+    throw new Error('model_priors ratings.change_arrow_min is missing')
+  }
+  return data.value
+}
+
+export const changeArrowMinQuery = queryOptions({
+  queryKey: ['change-arrow-min'],
+  queryFn: fetchChangeArrowMin,
+  staleTime: Infinity,
+})
+
+/** Undefined until loaded: no arrows until the threshold is known. */
+export function useChangeArrowMin() {
+  return useQuery(changeArrowMinQuery).data
 }
 
 export function useAddPowerTest() {

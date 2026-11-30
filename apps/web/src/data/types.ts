@@ -17,8 +17,10 @@ export interface AttributeRating {
   /** 1–20 rating from the active benchmark set; null when the rider has none for the attribute. */
   rating: number | null
   confidence: Confidence
-  /** Rating change over the last 28 days; null without a rating 28 days ago. */
+  /** Change in the rounded rating over the last 28 days; null without a rating 28 days ago. */
   change28d: number | null
+  /** The exact change behind it, for the tooltip. */
+  change28dExact?: number | null
   /** Underlying value in the attribute's unit (W/kg, retained %, mL/kg/min); null when not measured. */
   value: number | null
   /** Rated on the fitted power–duration curve: no maximal effort at this duration in 84 days (KB §6). */

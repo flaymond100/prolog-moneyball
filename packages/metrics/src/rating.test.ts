@@ -5,6 +5,7 @@ import {
   ratingFromZ,
   squadPercentiles,
   squadRatings,
+  changeArrow,
 } from './rating.ts'
 
 describe('ratingFromZ', () => {
@@ -128,5 +129,16 @@ describe('squadPercentiles', () => {
   it('skips missing values, and needs two riders', () => {
     expect(squadPercentiles([null, 280, 250])).toEqual([null, 100, 0])
     expect(squadPercentiles([280, null])).toEqual([null, null])
+  })
+})
+
+describe('changeArrow', () => {
+  it('fixture 10: an arrow only from 2 rounded points', () => {
+    expect(changeArrow(1, 2)).toBeNull()
+    expect(changeArrow(2, 2)).toBe('up')
+    expect(changeArrow(-3, 2)).toBe('down')
+    expect(changeArrow(-1, 2)).toBeNull()
+    expect(changeArrow(0, 2)).toBeNull()
+    expect(changeArrow(null, 2)).toBeNull()
   })
 })
