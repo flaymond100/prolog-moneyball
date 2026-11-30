@@ -341,7 +341,10 @@ export function GuidePage() {
               that duration. Otherwise it is low confidence and counts at half weight in CA.
             </>,
             <>
-              <strong>Arrow:</strong> the change in the rating over the last 28 days.
+              <strong>Arrow:</strong> the change in the rating over the last 28 days, shown only
+              when the whole-number rating moved by at least {p('ratings.change_arrow_min', 0)}{' '}
+              points, since one point is close to the normal effort-to-effort variation. Hover for
+              the exact change.
             </>,
             <>
               <strong>W/kg | W switch</strong> (Squad, Compare): in W/kg, power ratings compare the

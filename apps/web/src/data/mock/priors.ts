@@ -10,3 +10,7 @@ export const MOCK_READINESS_PRIORS = {
 // The power-test prior from KB §10, for the mock build; the live build reads
 // model_priors (ftp.factor_20min).
 export const MOCK_FTP_FACTOR_20MIN = 0.95
+
+// The 28-day arrow threshold from KB §6 (metrics v2), for the mock build; the
+// live build reads model_priors (ratings.change_arrow_min).
+export const MOCK_CHANGE_ARROW_MIN = 2

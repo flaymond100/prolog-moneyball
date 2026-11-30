@@ -103,3 +103,13 @@ export function squadRatings(values: readonly (number | null)[]): (number | null
     p === null ? null : RATING_MIN + (RATING_MAX - RATING_MIN) * p,
   )
 }
+
+/**
+ * The 28-day arrow (KB §6, metrics v2): up or down only when the change in the
+ * rounded rating is at least `minPoints`; one point on the 20-min scale is about
+ * 4% of power, close to effort-to-effort variation. Null for no arrow.
+ */
+export function changeArrow(roundedChange: number | null, minPoints: number): 'up' | 'down' | null {
+  if (roundedChange === null || Math.abs(roundedChange) < minPoints) return null
+  return roundedChange > 0 ? 'up' : 'down'
+}
