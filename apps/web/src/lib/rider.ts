@@ -55,6 +55,8 @@ export function withWattRatings(riders: readonly Rider[]): Rider[] {
         ...r.attributes[id],
         rating: byAttribute.get(id)?.[i] ?? null,
         change28d: null,
+        // Watts are ranked as measured; the curve is a W/kg rating.
+        modelled: false,
       }
     }
     return { ...r, attributes }

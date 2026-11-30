@@ -21,6 +21,8 @@ export interface AttributeRating {
   change28d: number | null
   /** Underlying value in the attribute's unit (W/kg, retained %, mL/kg/min); null when not measured. */
   value: number | null
+  /** Rated on the fitted power–duration curve: no maximal effort at this duration in 84 days (KB §6). */
+  modelled?: boolean
 }
 
 export interface CaPa {

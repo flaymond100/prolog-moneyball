@@ -1,7 +1,11 @@
-import type { Benchmark } from '@prolog/metrics'
+import { ompdPower, type Benchmark } from '@prolog/metrics'
 import { describe, expect, it } from 'vitest'
+import type { RidePowerPoint } from './cp60.ts'
+import { CURVE_PRIOR_ROWS } from './test-helpers.ts'
 import {
+  fitRiderCurves,
   parseAsOf,
+  parseCurvePriors,
   rateRiders,
   runComputeRatings,
   type BenchmarkSet,
@@ -123,6 +127,8 @@ describe('rateRiders', () => {
         confidence: 'high',
         watts: null,
         watts_squad_rating: null,
+        modelled: false,
+        curve_value: null,
         computed_at: COMPUTED_AT,
       },
     ])
@@ -296,6 +302,8 @@ class FakeRatingsStore implements RatingsStore {
   vo2max: Vo2maxRow[] = []
   ratings = new Map<string, RatingRow>()
   asked: string[] = []
+  points: RidePowerPoint[] = []
+  pmax = new Map<string, number>()
 
   activeBenchmarks() {
     return Promise.resolve(this.benchmarks)
@@ -314,6 +322,17 @@ class FakeRatingsStore implements RatingsStore {
   latestVo2max(asOf: string) {
     this.asked.push(`vo2max ${asOf}`)
     return Promise.resolve(this.vo2max)
+  }
+  curvePriors() {
+    return Promise.resolve(CURVE_PRIOR_ROWS)
+  }
+  ridePowerPoints(from: string, to: string) {
+    this.asked.push(`points ${from}–${to}`)
+    return Promise.resolve(this.points)
+  }
+  updateCpPmax(_asOf: string, pmax: ReadonlyMap<string, number>) {
+    this.pmax = new Map(pmax)
+    return Promise.resolve()
   }
   replaceRatings(asOf: string, setId: string, computedAt: string, rows: RatingRow[]) {
     for (const row of rows) {
@@ -356,8 +375,14 @@ describe('runComputeRatings', () => {
       deleted: 0,
       without_weight: 1,
       without_benchmark: [],
+      modelled: 0,
     })
-    expect(store.asked).toEqual(['power 2026-11-10', 'durability 2026-11-10', 'vo2max 2026-11-10'])
+    expect(store.asked).toEqual([
+      'power 2026-11-10',
+      'durability 2026-11-10',
+      'vo2max 2026-11-10',
+      'points 2026-08-19–2026-11-10',
+    ])
     expect(store.ratings.size).toBe(4)
     const p60m = store.ratings.get('a|2026-11-10|female_pro_coggan_v1|p60m')
     expect(p60m?.rating).toBeCloseTo(14.375, 10)
@@ -395,5 +420,110 @@ describe('runComputeRatings', () => {
       'No benchmark set is active',
     )
     expect(store.ratings.size).toBe(0)
+  })
+})
+
+// Untested durations (KB §6, metrics v2) ---------------------------------------
+
+// Fixture 6 of the build guide: CP 240 W, W′ 15,000 J, Pmax 900 W, A 15 W.
+const CURVE = { cp: 240, wPrime: 15000, pmax: 900, a: 15 }
+const GRID = parseCurvePriors(CURVE_PRIOR_ROWS).gridS
+
+function curvePoints(athleteId: string, scale: (t: number) => number = () => 1): RidePowerPoint[] {
+  return GRID.map((t) => ({
+    athlete_id: athleteId,
+    activity_id: `${athleteId}-${String(t)}`,
+    ride_date: '2026-11-01',
+    race: false,
+    trainer: false,
+    duration_s: t,
+    watts: ompdPower(t, CURVE, 1800) * scale(t),
+    maximal_wbal: false,
+  }))
+}
+
+describe('parseCurvePriors', () => {
+  it('reads the curve priors and refuses a malformed grid', () => {
+    expect(parseCurvePriors(CURVE_PRIOR_ROWS)).toMatchObject({ tcpMaxS: 1800, tau: 0.9 })
+    const bad = CURVE_PRIOR_ROWS.map((row) =>
+      row.key === 'curve.grid_s' ? { key: row.key, value: [5, 0.5] } : row,
+    )
+    expect(() => parseCurvePriors(bad)).toThrow('curve.grid_s')
+    expect(() =>
+      parseCurvePriors(CURVE_PRIOR_ROWS.filter((row) => row.key !== 'curve.grid_s')),
+    ).toThrow('curve.grid_s')
+  })
+})
+
+describe('fitRiderCurves', () => {
+  it('flags a submaximal sprint as untested and gives the curve watts', () => {
+    const points = [
+      ...curvePoints('a', (t) => (t === 5 ? 0.85 : 1)),
+      // A second, weaker ride at 5 s and a duration off the grid change nothing.
+      { ...curvePoints('a')[2], watts: 500, activity_id: 'extra' } as RidePowerPoint,
+      { ...curvePoints('a')[2], duration_s: 7, activity_id: 'off-grid' } as RidePowerPoint,
+      ...curvePoints('b'),
+      // Too few points for a fit.
+      ...curvePoints('c').slice(0, 3),
+    ]
+    const curves = fitRiderCurves(points, parseCurvePriors(CURVE_PRIOR_ROWS))
+    expect([...curves.keys()]).toEqual(['a', 'b'])
+    expect([...(curves.get('a')?.untested ?? [])]).toEqual(['p5s'])
+    expect([...(curves.get('b')?.untested ?? [])]).toEqual([])
+    expect(curves.get('b')?.curveWatts.get('p20m')).toBeCloseTo(252.5, 0)
+  })
+
+  it('gives no 60-min curve value when no point is beyond TCPmax', () => {
+    const points = curvePoints('a').filter((p) => p.duration_s <= 1800)
+    const curves = fitRiderCurves(points, parseCurvePriors(CURVE_PRIOR_ROWS))
+    expect(curves.get('a')?.curveWatts.has('p60m')).toBe(false)
+    expect(curves.get('a')?.curveWatts.has('p20m')).toBe(true)
+  })
+})
+
+describe('rateRiders with fitted curves', () => {
+  it('rates an untested duration on the curve at low confidence and keeps the best as value', () => {
+    const curves = fitRiderCurves(
+      curvePoints('a', (t) => (t === 5 ? 0.85 : 1)),
+      parseCurvePriors(CURVE_PRIOR_ROWS),
+    )
+    // 60 kg: the 84-day bests in W/kg.
+    const best5 = (ompdPower(5, CURVE, 1800) * 0.85) / 60
+    const { rows } = rateRiders({
+      asOf: AS_OF,
+      computedAt: COMPUTED_AT,
+      benchmarks: KB_SET,
+      riders: squad('a'),
+      powerProfile: [
+        power('a', 'p5s', best5, best5 * 60, 'high'),
+        power('a', 'p20m', 252.5 / 60, 252.5, 'high'),
+      ],
+      durability: [],
+      vo2max: [],
+      curves,
+    })
+    const sprint = find(rows, 'a', 'p5s')
+    expect(sprint.modelled).toBe(true)
+    expect(sprint.confidence).toBe('low')
+    expect(sprint.value).toBeCloseTo(best5, 10)
+    expect(sprint.curve_value).toBeCloseTo(ompdPower(5, CURVE, 1800) / 60, 0)
+    expect(sprint.rating).toBeGreaterThan(
+      rate({ riders: squad('a'), powerProfile: [power('a', 'p5s', best5)] }).rows[0]?.rating ?? 99,
+    )
+    const threshold = find(rows, 'a', 'p20m')
+    expect(threshold.modelled).toBe(false)
+    expect(threshold.confidence).toBe('high')
+    expect(threshold.curve_value).toBeCloseTo(252.5 / 60, 1)
+  })
+
+  it('writes the fitted Pmax for the CP estimate and counts modelled ratings', async () => {
+    const store = new FakeRatingsStore()
+    store.riderRows = squad('a')
+    const best5 = (ompdPower(5, CURVE, 1800) * 0.85) / 60
+    store.profile = [power('a', 'p5s', best5)]
+    store.points = curvePoints('a', (t) => (t === 5 ? 0.85 : 1))
+    const result = await runComputeRatings({ store, asOf: AS_OF, now: new Date(COMPUTED_AT) })
+    expect(result.modelled).toBe(1)
+    expect(Math.abs((store.pmax.get('a') ?? 0) - 900) / 900).toBeLessThan(0.05)
   })
 })

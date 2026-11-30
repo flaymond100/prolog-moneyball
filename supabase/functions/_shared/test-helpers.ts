@@ -211,3 +211,14 @@ export const CP60_PRIOR_ROWS: { key: string; value: unknown }[] = Object.entries
   'cp60.stale_after_weeks': 6,
   'ftp.factor_20min': 0.95,
 }).map(([key, value]) => ({ key, value }))
+
+/** The curve.* priors from the metrics review (KB §6). */
+export const CURVE_PRIOR_ROWS: { key: string; value: unknown }[] = Object.entries({
+  'curve.tcp_max_s': 1800,
+  'curve.expectile_tau': 0.9,
+  'curve.grid_s': [
+    1, 2, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300, 420, 600, 720, 900, 1200, 1800, 2400,
+    3600,
+  ],
+  'curve.untested_ratio': 0.92,
+}).map(([key, value]) => ({ key, value }))

@@ -9,6 +9,7 @@ describe('@prolog/metrics', () => {
       'FTP_DURATION_S',
       'HRV_BASELINE_DAYS',
       'HRV_WINDOW_DAYS',
+      'MIN_CURVE_POINTS',
       'RATING_MAX',
       'RATING_MIN',
       'RIDER_TYPES',
@@ -25,6 +26,7 @@ describe('@prolog/metrics', () => {
       'envelopeLine',
       'estimateCp60',
       'exactAgeYears',
+      'fitOmpd',
       'ftpFrom20Min',
       'ftpFromModel',
       'isMeaningfulChange',
@@ -34,6 +36,7 @@ describe('@prolog/metrics', () => {
       'mostLikely',
       'normaliseWellness',
       'normaliseWellnessValue',
+      'ompdPower',
       'paSeed',
       'potentialAbility',
       'primaryRiderType',
@@ -47,6 +50,7 @@ describe('@prolog/metrics', () => {
       'squadPercentiles',
       'squadRatings',
       'trainingAgeYears',
+      'untestedDurations',
     ])
   })
 })

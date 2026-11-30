@@ -4,11 +4,35 @@
 // The formulas live in @prolog/metrics; this file only gathers their inputs.
 // Storage sits behind RatingsStore, so there is no IO here.
 
-import { mean, ratingFromBenchmark, squadRatings, type Benchmark } from '@prolog/metrics'
+import {
+  fitOmpd,
+  mean,
+  ompdPower,
+  ratingFromBenchmark,
+  squadRatings,
+  untestedDurations,
+  type Benchmark,
+  type OmpdFit,
+} from '@prolog/metrics'
+import type { RidePowerPoint } from './cp60.ts'
+import { priorNumbers, type PriorRow } from './pa.ts'
+import { addDays } from './sync.ts'
 
 export type RatingAttribute =
   'p5s' | 'p30s' | 'p1m' | 'p5m' | 'p20m' | 'p60m' | 'durability' | 'vo2max'
 export type Confidence = 'high' | 'low'
+
+/** Effort duration of each power attribute (KB §6). */
+const POWER_SECS: ReadonlyMap<RatingAttribute, number> = new Map([
+  ['p5s', 5],
+  ['p30s', 30],
+  ['p1m', 60],
+  ['p5m', 300],
+  ['p20m', 1200],
+  ['p60m', 3600],
+])
+/** The power–duration curve is fitted to the bests of the last 84 days, like the ratings. */
+const CURVE_WINDOW_DAYS = 84
 
 /** Rouleur/TT attributes, also rated on absolute watts within the squad (KB §6–7). */
 const ABSOLUTE_WATTS: ReadonlySet<RatingAttribute> = new Set(['p20m', 'p60m'])
@@ -67,6 +91,10 @@ export interface RatingRow {
   confidence: Confidence
   watts: number | null
   watts_squad_rating: number | null
+  /** Rated on the fitted curve: no maximal effort at this duration in 84 days (KB §6). */
+  modelled: boolean
+  /** The fitted curve's value in the attribute's unit; null without a fit. */
+  curve_value: number | null
   computed_at: string
 }
 
@@ -77,6 +105,11 @@ export interface RatingsStore {
   powerProfile(asOf: string): Promise<PowerProfileRow[]>
   durabilityProfile(asOf: string): Promise<DurabilityProfileRow[]>
   latestVo2max(asOf: string): Promise<Vo2maxRow[]>
+  /** The `curve` priors (KB §6). */
+  curvePriors(): Promise<PriorRow[]>
+  ridePowerPoints(from: string, to: string, secs: readonly number[]): Promise<RidePowerPoint[]>
+  /** Writes the fitted Pmax into the day's rider_cp_estimates rows that exist. */
+  updateCpPmax(asOf: string, pmax: ReadonlyMap<string, number>): Promise<void>
   /**
    * Upserts the rows, then deletes the day's other rows for the set (those
    * computed before `computedAt`); returns how many it deleted.
@@ -99,6 +132,85 @@ export interface RatingsResult {
   without_weight: number
   /** Attributes with values but no benchmark in the active set. */
   without_benchmark: RatingAttribute[]
+  /** Ratings taken from the fitted curve (untested durations). */
+  modelled: number
+}
+
+// Power–duration curve (KB §6, metrics v2) ------------------------------------
+
+export interface CurvePriors {
+  tcpMaxS: number
+  tau: number
+  gridS: number[]
+  untestedRatio: number
+}
+
+/** The curve priors from model_priors; throws when one is missing or malformed. */
+export function parseCurvePriors(rows: readonly PriorRow[]): CurvePriors {
+  const number = priorNumbers(rows)
+  const grid = rows.find((row) => row.key === 'curve.grid_s')?.value
+  if (
+    !Array.isArray(grid) ||
+    !grid.every((d): d is number => typeof d === 'number' && Number.isInteger(d) && d > 0)
+  ) {
+    throw new Error('model_priors curve.grid_s must be whole seconds')
+  }
+  return {
+    tcpMaxS: number('curve.tcp_max_s'),
+    tau: number('curve.expectile_tau'),
+    gridS: grid,
+    untestedRatio: number('curve.untested_ratio'),
+  }
+}
+
+/** One rider's fitted curve: its watts at the rated durations and the untested ones. */
+export interface RiderCurve {
+  fit: OmpdFit
+  curveWatts: ReadonlyMap<RatingAttribute, number>
+  untested: ReadonlySet<RatingAttribute>
+}
+
+/**
+ * Fits each rider's curve to her best power per grid duration over the points
+ * given (the 84-day window) and flags the rated durations whose best is below
+ * the untested ratio of the curve. Beyond TCPmax the curve counts only when A
+ * was fitted.
+ */
+export function fitRiderCurves(
+  points: readonly RidePowerPoint[],
+  priors: CurvePriors,
+): Map<string, RiderCurve> {
+  const grid = new Set(priors.gridS)
+  const bests = new Map<string, Map<number, number>>()
+  for (const p of points) {
+    if (!grid.has(p.duration_s)) continue
+    const own = bests.get(p.athlete_id) ?? new Map<number, number>()
+    own.set(p.duration_s, Math.max(own.get(p.duration_s) ?? 0, p.watts))
+    bests.set(p.athlete_id, own)
+  }
+  const curves = new Map<string, RiderCurve>()
+  for (const [athleteId, best] of bests) {
+    const fit = fitOmpd(
+      [...best].map(([durationS, watts]) => ({ durationS, watts })),
+      { tau: priors.tau, tcpMaxS: priors.tcpMaxS },
+    )
+    if (!fit) continue
+    const curveWatts = new Map<RatingAttribute, number>()
+    const rated: { durationS: number; watts: number }[] = []
+    for (const [attribute, secs] of POWER_SECS) {
+      if (fit.aFitted || secs <= fit.tcpMaxS) {
+        curveWatts.set(attribute, ompdPower(secs, fit, fit.tcpMaxS))
+      }
+      const watts = best.get(secs)
+      if (watts !== undefined) rated.push({ durationS: secs, watts })
+    }
+    const untestedSecs = new Set(untestedDurations(rated, fit, priors.untestedRatio))
+    const untested = new Set(
+      [...POWER_SECS].flatMap(([attribute, secs]) => (untestedSecs.has(secs) ? [attribute] : [])),
+    )
+    curves.set(athleteId, { fit, curveWatts, untested })
+  }
+  return curves
 }
 
 // Rating --------------------------------------------------------------------
@@ -106,7 +218,12 @@ export interface RatingsResult {
 interface Rated {
   athlete_id: string
   attribute: RatingAttribute
+  /** The measured value (84-day best, retained %, VO2max). */
   value: number
+  /** The value the rating is taken from: the curve value for an untested duration. */
+  ratedValue: number
+  curveValue: number | null
+  modelled: boolean
   confidence: Confidence
   watts: number | null
 }
@@ -134,6 +251,8 @@ export function rateRiders(input: {
   powerProfile: readonly PowerProfileRow[]
   durability: readonly DurabilityProfileRow[]
   vo2max: readonly Vo2maxRow[]
+  /** Fitted curves per rider; a rider without one is rated on her bests alone. */
+  curves?: ReadonlyMap<string, RiderCurve>
 }): { rows: RatingRow[]; withoutWeight: number; withoutBenchmark: RatingAttribute[] } {
   const { asOf, computedAt, benchmarks } = input
   const active = new Set(input.riders.map((rider) => rider.athlete_id))
@@ -154,11 +273,21 @@ export function rateRiders(input: {
       if (active.has(row.athlete_id)) withoutWeight++
       continue
     }
+    // The curve in W/kg with the body mass of the best effort; an untested
+    // duration is rated on it at low confidence (KB §6).
+    const curve = input.curves?.get(row.athlete_id)
+    const curveWatts = curve?.curveWatts.get(row.attribute)
+    const curveValue =
+      curveWatts === undefined ? null : (curveWatts * row.best_84d_wkg) / row.best_84d_w
+    const modelled = curveValue !== null && curve?.untested.has(row.attribute) === true
     add({
       athlete_id: row.athlete_id,
       attribute: row.attribute,
       value: row.best_84d_wkg,
-      confidence: row.confidence,
+      ratedValue: modelled ? curveValue : row.best_84d_wkg,
+      curveValue,
+      modelled,
+      confidence: modelled ? 'low' : row.confidence,
       watts: ABSOLUTE_WATTS.has(row.attribute) ? row.best_84d_w : null,
     })
   }
@@ -181,13 +310,25 @@ export function rateRiders(input: {
     // Always low for now (agreed with Kosta, 23 November 2026): training rides
     // rarely end in a maximal effort, so retained % tends to understate durability.
     // Low counts at 50% in CA and renders hatched (KB §6).
-    add({ athlete_id: athleteId, attribute: 'durability', value, confidence: 'low', watts: null })
+    add({
+      athlete_id: athleteId,
+      attribute: 'durability',
+      value,
+      ratedValue: value,
+      curveValue: null,
+      modelled: false,
+      confidence: 'low',
+      watts: null,
+    })
   }
   for (const row of input.vo2max) {
     add({
       athlete_id: row.athlete_id,
       attribute: 'vo2max',
       value: row.vo2max_ml_kg_min,
+      ratedValue: row.vo2max_ml_kg_min,
+      curveValue: null,
+      modelled: false,
       // As for durability: no confidence rule in KB §6.
       confidence: 'high',
       watts: null,
@@ -202,7 +343,7 @@ export function rateRiders(input: {
       withoutBenchmark.push(attribute)
       continue
     }
-    const squadRating = withinSquad(rated, squad, (row) => row.value)
+    const squadRating = withinSquad(rated, squad, (row) => row.ratedValue)
     const wattsSquadRating = withinSquad(rated, squad, (row) => row.watts)
     for (const [i, row] of rated.entries()) {
       rows.push({
@@ -211,11 +352,13 @@ export function rateRiders(input: {
         set_id: benchmarks.set_id,
         attribute,
         value: row.value,
-        rating: ratingFromBenchmark(row.value, benchmark),
+        rating: ratingFromBenchmark(row.ratedValue, benchmark),
         squad_rating: squadRating[i] ?? null,
         confidence: row.confidence,
         watts: row.watts,
         watts_squad_rating: wattsSquadRating[i] ?? null,
+        modelled: row.modelled,
+        curve_value: row.curveValue,
         computed_at: computedAt,
       })
     }
@@ -258,12 +401,15 @@ export async function runComputeRatings(options: {
   const benchmarks = await store.activeBenchmarks()
   if (!benchmarks) throw new Error('No benchmark set is active')
 
-  const [riders, powerProfile, durability, vo2max] = await Promise.all([
+  const curvePriors = parseCurvePriors(await store.curvePriors())
+  const [riders, powerProfile, durability, vo2max, points] = await Promise.all([
     store.riders(),
     store.powerProfile(asOf),
     store.durabilityProfile(asOf),
     store.latestVo2max(asOf),
+    store.ridePowerPoints(addDays(asOf, -(CURVE_WINDOW_DAYS - 1)), asOf, curvePriors.gridS),
   ])
+  const curves = fitRiderCurves(points, curvePriors)
   const computedAt = options.now.toISOString()
   const { rows, withoutWeight, withoutBenchmark } = rateRiders({
     asOf,
@@ -273,8 +419,13 @@ export async function runComputeRatings(options: {
     powerProfile,
     durability,
     vo2max,
+    curves,
   })
   const deleted = await store.replaceRatings(asOf, benchmarks.set_id, computedAt, rows)
+  await store.updateCpPmax(
+    asOf,
+    new Map([...curves].map(([athleteId, curve]) => [athleteId, curve.fit.pmax])),
+  )
   return {
     as_of: asOf,
     set_id: benchmarks.set_id,
@@ -283,5 +434,6 @@ export async function runComputeRatings(options: {
     deleted,
     without_weight: withoutWeight,
     without_benchmark: withoutBenchmark,
+    modelled: rows.filter((row) => row.modelled).length,
   }
 }

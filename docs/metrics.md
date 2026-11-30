@@ -155,6 +155,44 @@ Here (v_lo, r_lo) and (v_hi, r_hi) are the anchors either side of x, or the firs
 
 **Colour bands** (`RatingChip`, `--rating-band-*` tokens): 1–5 red, 6–10 amber, 11–15 green, 16–20 teal. A colour-blind-safe palette can be switched on. Chips show whole numbers; the stored rating keeps its decimals.
 
+### 4.4 Untested Durations
+
+_Source: `ompdPower`, `fitOmpd`, `untestedDurations` in `packages/metrics/src/curve-model.ts`; `fitRiderCurves` in `supabase/functions/_shared/ratings.ts`; priors `curve.*` (KB §6, metrics v2)._
+
+The ratings job fits an omni-domain power–duration curve (OmPD, Puchowicz, Baker & Clarke 2020) to each rider's 84-day best power at the grid durations (1 s to 60 min, `curve.grid_s`), with TCPmax = 1,800 s:
+
+```math
+P(t) = \frac{W'}{t}\left(1 - e^{-t\,(P_{\max} - \text{CP})/W'}\right) + \text{CP}
+\;-\; \begin{cases} 0 & t \le \text{TCP}_{\max} \\ A \ln(t / \text{TCP}_{\max}) & t > \text{TCP}_{\max} \end{cases}
+```
+
+**Expectile fit** _(prior: τ = 0.9)_. The curve should follow the rider's best efforts, not her average ones:
+
+```math
+\text{loss} = \sum_i w_i \left(\frac{P_i - \hat P(t_i)}{P_i}\right)^2
+\qquad
+w_i = \begin{cases} \tau & P_i > \hat P(t_i) \\ 1 - \tau & \text{otherwise} \end{cases}
+```
+
+- Weights start at 0.5 and are recomputed six times, each followed by a refit.
+- Parameters are searched on (ln CP, ln W′, ln(Pmax − CP), ln(1 + A)) with Nelder–Mead (initial step 0.1, at most 2,000 iterations, stop when the relative spread of the simplex losses is below 10⁻¹⁰). There is no randomness.
+- Start values:
+  - CP and W′ come from the envelope line over the 2–20 min points (§14.1). Without one, CP is 0.9 × the longest best up to 20 min and W′ is 15,000 J.
+  - Pmax is 1.1 × the shortest best.
+  - A is 0.
+- A is fitted only when there is a point beyond TCPmax; otherwise A = 0 and longer durations are never flagged or given a curve value.
+- Fewer than 5 points: no fit.
+
+**Untested** _(prior: ratio 0.92)_. A rated duration d is untested when
+
+```math
+\text{best}_{84\text{d}}(d) < 0.92 \times \hat P(d)
+```
+
+It is then rated on the curve value instead of the best, in W/kg with the same body mass as the best effort, at **low confidence**, with a "Modelled" badge. `rider_ratings.value` keeps the 84-day best; `curve_value` holds the curve in W/kg for every power attribute with a fit; `modelled` marks the swap. The fitted Pmax is written to that day's `rider_cp_estimates.pmax_w`.
+
+> **Example.** With CP 240 W, W′ 15,000 J, Pmax 900 W and A 15 W, the curve gives 832.4 W at 5 s. A 5-s best of 707.6 W is 85% of that, below 92%, so the sprint is rated on 832.4 W ÷ body mass, at low confidence.
+
 ---
 
 ## 5. Squad-Relative Ratings and the W View

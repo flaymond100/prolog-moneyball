@@ -4,7 +4,7 @@ truncate public.athletes, public.sync_runs, public.edit_history cascade;
 delete from auth.users where email in ('coach@example.com', 'viewer@example.com');
 create extension if not exists pgtap with schema extensions;
 
-select plan(42);
+select plan(46);
 
 -- Fixtures (as postgres) ------------------------------------------------------
 
@@ -73,6 +73,12 @@ select throws_ok(
   $$insert into public.rider_ratings (athlete_id, as_of, set_id, attribute, value, rating, confidence, watts)
     values ('i1', '2026-10-19', 'female-pro-coggan-v1', 'p5m', 5, 12, 'high', 300)$$,
   '23514', null, 'rider_ratings: absolute watts only for 20 and 60 min');
+select has_column('public', 'rider_ratings', 'modelled', 'rider_ratings: modelled flag (TODO 12.4)');
+select col_default_is('public', 'rider_ratings', 'modelled', 'false', 'rider_ratings: not modelled by default');
+select throws_ok(
+  $$insert into public.rider_ratings (athlete_id, as_of, set_id, attribute, value, rating, confidence, modelled)
+    values ('i1', '2026-10-20', 'female-pro-coggan-v1', 'p5s', 14, 13, 'low', true)$$,
+  '23514', null, 'rider_ratings: a modelled rating has a curve value');
 
 select throws_ok(
   $$insert into public.rider_ca_pa (athlete_id, as_of, set_id, ca, primary_type, type_probs, pa_p10, pa_p50, pa_p90, model_version, seed)
@@ -111,6 +117,8 @@ select throws_ok(
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000000001", "role": "authenticated"}', true);
 set local role authenticated;
 select is((select count(*)::int from public.rider_ratings), 2, 'coach: reads ratings');
+select is((select count(*)::int from public.rider_ratings where not modelled and curve_value is null), 2,
+  'coach: reads the modelled flag and curve value');
 select is((select count(*)::int from public.rider_ca_pa), 2, 'coach: reads CA and PA');
 select is((select count(*)::int from public.forecasts), 3, 'coach: reads forecasts');
 select throws_ok(

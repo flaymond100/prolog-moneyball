@@ -50,7 +50,11 @@ function AttributeRow({
           {formatNumber(a.value, decimals)} {meta.unit}
         </span>
         <ChangeArrow change={a.change28d} />
-        <RatingChip rating={a.rating} lowConfidence={a.confidence === 'low'} />
+        <RatingChip
+          rating={a.rating}
+          lowConfidence={a.confidence === 'low'}
+          modelled={a.modelled === true}
+        />
       </span>
     </li>
   )

@@ -71,7 +71,11 @@ function ratingColumn(id: AttributeId, group: ColumnGroupId, unit: PowerUnit) {
       const a = row.original.attributes[id]
       return (
         <span className="inline-flex items-center gap-1.5">
-          <RatingChip rating={a.rating} lowConfidence={a.confidence === 'low'} />
+          <RatingChip
+            rating={a.rating}
+            lowConfidence={a.confidence === 'low'}
+            modelled={a.modelled === true}
+          />
           <ChangeArrow change={a.change28d} />
           <span
             className={cn(

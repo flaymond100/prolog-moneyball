@@ -268,6 +268,11 @@ export function GuidePage() {
   const { data: model, isError, error } = useGuideModel()
   const role = useRole()
   const p = (key: string, decimals = 2) => num(priorValue(model, key), decimals)
+  // A prior shown in another unit (0.92 as 92%, 1800 s as 30 min); a dash until loaded.
+  const scaled = (key: string, factor: number, decimals = 0) => {
+    const value = priorValue(model, key)
+    return num(typeof value === 'number' ? value * factor : null, decimals)
+  }
 
   return (
     <section aria-labelledby="page-title" className="space-y-4">
@@ -323,6 +328,9 @@ export function GuidePage() {
           </span>
           <span className="inline-flex items-center gap-1.5">
             <RatingChip rating={13} lowConfidence /> low confidence
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <RatingChip rating={13} lowConfidence modelled /> rated on the fitted curve
           </span>
         </div>
         <Bullets
@@ -396,6 +404,19 @@ squad rating = 1 + 19 × percentile          weakest 1, strongest 20`}
 z-score:  rating = 15 + 2.5 × (W/kg − μ) ÷ σ        clamped to 1–20
 anchors:  straight lines between the anchor points, extended beyond
           them with the nearest slope, clamped to 1–20`}
+        </Formula>
+        <p>
+          <strong>Untested durations.</strong> A power–duration curve (OmPD, Puchowicz et al. 2020)
+          is fitted to the rider&rsquo;s 84-day bests from 1 s to 60 min, leaning towards her best
+          efforts (expectile τ = {p('curve.expectile_tau', 1)}). When a best is below{' '}
+          {scaled('curve.untested_ratio', 100)}% of the curve, she has not gone all out at that
+          duration lately: the rating uses the curve value instead, at low confidence, with a
+          &ldquo;Modelled&rdquo; badge. Beyond {scaled('curve.tcp_max_s', 1 / 60)} minutes the curve
+          counts only when there is a longer effort to fit it to.
+        </p>
+        <Formula>
+          {`P(t) = W′/t × (1 − e^(−t × (Pmax − CP) / W′)) + CP
+       − A × ln(t ÷ TCPmax)        only beyond TCPmax`}
         </Formula>
         <p className="text-muted-foreground">
           Never compare intervals.icu eFTP with the 60-minute benchmark: eFTP is an estimate, the
