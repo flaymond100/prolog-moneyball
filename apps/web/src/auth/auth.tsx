@@ -35,7 +35,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>(() =>
     supabase
       ? { status: 'loading' }
-      : import.meta.env.DEV
+      : // Dev builds and the public demo run on local data without sign-in.
+        import.meta.env.DEV || import.meta.env.VITE_DEMO === '1'
         ? MOCK_STAFF
         : { status: 'unconfigured' },
   )

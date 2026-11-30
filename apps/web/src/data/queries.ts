@@ -1,5 +1,6 @@
 import { squadRatings } from '@prolog/metrics'
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { DEMO, demoSyncHealth, loadDemo } from '@/data/demo.ts'
 import { MOCK_RIDERS } from '@/data/mock/riders.ts'
 import { MOCK_SYNC_HEALTH } from '@/data/mock/sync-health.ts'
 import { fetchRealSquad } from '@/data/real-riders.ts'
@@ -22,6 +23,16 @@ import { supabase } from '@/lib/supabase.ts'
 
 let mockRiders: Rider[] = structuredClone(MOCK_RIDERS)
 let mockAnthropometrics: Anthropometric[] = []
+// The demo build swaps the mock riders for the snapshot's on first use.
+let demoLoaded = !DEMO
+
+async function sessionRiders(): Promise<Rider[]> {
+  if (!demoLoaded) {
+    mockRiders = structuredClone((await loadDemo()).riders)
+    demoLoaded = true
+  }
+  return mockRiders
+}
 
 function today(): string {
   return new Date().toISOString().slice(0, 10)
@@ -67,7 +78,8 @@ function withSquadRatings(riders: Rider[]): Rider[] {
 
 async function fetchSquad(mode: RatingMode): Promise<Rider[]> {
   if (supabase) return fetchRealSquad(supabase, today(), mode)
-  return mode === 'squad' ? withSquadRatings(mockRiders) : mockRiders
+  const riders = await sessionRiders()
+  return mode === 'squad' ? withSquadRatings(riders) : riders
 }
 
 async function fetchRider(id: string, mode: RatingMode): Promise<Rider | null> {
@@ -119,7 +131,7 @@ export function useAnthropometrics() {
 
 /** v_sync_last_run and v_sync_health (TODO 3.7). */
 async function fetchSyncHealth(): Promise<SyncHealth> {
-  if (!supabase) return MOCK_SYNC_HEALTH
+  if (!supabase) return DEMO ? demoSyncHealth(await sessionRiders()) : MOCK_SYNC_HEALTH
   const [last, riders] = await Promise.all([
     supabase
       .from('v_sync_last_run')

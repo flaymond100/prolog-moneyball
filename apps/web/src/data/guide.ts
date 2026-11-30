@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@prolog/types'
+import { DEMO, loadDemo } from '@/data/demo.ts'
 import { supabase } from '@/lib/supabase.ts'
 
 // The Metrics Guide reads the numbers it explains from the seed tables
@@ -44,17 +46,23 @@ export interface GuideModel {
 }
 
 async function fetchGuideModel(): Promise<GuideModel | null> {
+  if (supabase) return fetchGuideModelFrom(supabase)
+  if (DEMO) return (await loadDemo()).guide
   // A dev build on mock data has no seed tables; the guide shows the method only.
-  if (!supabase) return null
+  return null
+}
+
+/** The seed-table values the guide shows, read with any staff client. */
+export async function fetchGuideModelFrom(client: SupabaseClient<Database>): Promise<GuideModel> {
   const [sets, points, weights, priors] = await Promise.all([
-    supabase.from('benchmark_sets').select('id, name').eq('is_active', true),
-    supabase
+    client.from('benchmark_sets').select('id, name').eq('is_active', true),
+    client
       .from('benchmark_points')
       .select(
         'set_id, attribute, method, unit, mean, sd, anchor_values, anchor_ratings, status, citation',
       ),
-    supabase.from('ca_weights').select('rider_type, attribute, weight, flat_index'),
-    supabase.from('model_priors').select('key, model, value, unit, label, status').order('key'),
+    client.from('ca_weights').select('rider_type, attribute, weight, flat_index'),
+    client.from('model_priors').select('key, model, value, unit, label, status').order('key'),
   ])
   for (const result of [sets, points, weights, priors]) {
     if (result.error) throw new Error(result.error.message)

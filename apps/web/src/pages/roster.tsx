@@ -14,6 +14,7 @@ import {
   type RosterEntry,
   type RosterTier,
 } from '@/data/roster.ts'
+import { DEMO } from '@/data/demo.ts'
 import { useRole } from '@/data/role-store.ts'
 import { formatNumber } from '@/lib/format.ts'
 import { supabase } from '@/lib/supabase.ts'
@@ -221,14 +222,14 @@ export function RosterPage() {
         </p>
       </header>
 
-      {!supabase && (
+      {!supabase && !DEMO && (
         <p className="text-sm text-muted-foreground">
           This build is not connected to Supabase, and the roster has no mock data. Set{' '}
           <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> in{' '}
           <code>apps/web/.env.local</code>.
         </p>
       )}
-      {supabase && isPending && (
+      {(supabase !== null || DEMO) && isPending && (
         <p role="status" className="text-sm text-muted-foreground">
           Loading…
         </p>

@@ -20,6 +20,7 @@ import {
 import { FilterBuilder } from '@/components/filter-builder.tsx'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs.tsx'
 import { matchesAll, useFilterState } from '@/data/filter-store.ts'
+import { DEMO, DEMO_AS_OF } from '@/data/demo.ts'
 import { MOCK_AS_OF } from '@/data/mock/riders.ts'
 import { withWattRatings } from '@/lib/rider.ts'
 import { useSquad } from '@/data/queries.ts'
@@ -85,7 +86,7 @@ export function SquadPage() {
     const body = table
       .getRowModel()
       .rows.map((row) => columns.map((c) => c.columnDef.meta?.csv(row.original) ?? null))
-    downloadCsv(`squad-${group}-${MOCK_AS_OF}.csv`, toCsv(header, body))
+    downloadCsv(`squad-${group}-${DEMO ? DEMO_AS_OF : MOCK_AS_OF}.csv`, toCsv(header, body))
   }
 
   function saveLayout() {
