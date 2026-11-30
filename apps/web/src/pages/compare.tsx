@@ -2,7 +2,7 @@ import { best, mean, retainedPct } from '@prolog/metrics'
 import { getRouteApi } from '@tanstack/react-router'
 import type { EChartsOption } from 'echarts'
 import { Plus, X } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Chart } from '@/components/chart.tsx'
 import { RatingChip } from '@/components/rating-chip.tsx'
 import { Button } from '@/components/ui/button.tsx'
@@ -22,7 +22,7 @@ import { formatNumber } from '@/lib/format.ts'
 import { cn } from '@/lib/utils.ts'
 import { PowerUnitToggle } from '@/components/power-unit-toggle.tsx'
 import { usePowerUnit, type PowerUnit } from '@/data/power-unit-store.ts'
-import { attributeUnit, attributeValue } from '@/lib/rider.ts'
+import { attributeUnit, attributeValue, withWattRatings } from '@/lib/rider.ts'
 import { Panel } from '@/pages/rider/panels.tsx'
 
 const route = getRouteApi('/app/compare')
@@ -246,7 +246,7 @@ const TABLE_ROWS: TableRow[] = [
  * One column per rider. Two riders get a Difference column (A − B); with three
  * or four, each row marks its best rider instead. Rows compare ratings when
  * everyone is rated, otherwise measured values; in the W view, power rows
- * compare watts (ratings stay on W/kg, KB §6).
+ * compare watts and show squad-relative ratings of watts (KB §6).
  */
 function HeadToHead({ picks, unit }: { picks: readonly Pick[]; unit: PowerUnit }) {
   const attrOf = (id: string) => ATTRIBUTES.find((x) => x.id === id)
@@ -479,11 +479,13 @@ function Toggle({
 }
 
 export function ComparePage() {
-  const { data: riders = [] } = useSquad()
+  const { data: squad = [] } = useSquad()
   const search = route.useSearch()
   const navigate = route.useNavigate()
   const t = useChartTokens()
   const unit = usePowerUnit()
+  // In W, power ratings rank absolute watts within the squad.
+  const riders = useMemo(() => (unit === 'w' ? withWattRatings(squad) : squad), [squad, unit])
   const [show, setShow] = useState<References>({ mean: false, best: false, pro: false })
 
   // A and B always (defaulting to the first riders); C and D when added. No rider twice.
@@ -573,13 +575,16 @@ export function ComparePage() {
                 setShow((s) => ({ ...s, best: b }))
               }}
             />
-            <Toggle
-              label="Show Pro Mean"
-              checked={show.pro}
-              onChange={(pro) => {
-                setShow((s) => ({ ...s, pro }))
-              }}
-            />
+            {/* The pro benchmarks are W/kg; W ratings are squad ranks. */}
+            {unit === 'wkg' && (
+              <Toggle
+                label="Show Pro Mean"
+                checked={show.pro}
+                onChange={(pro) => {
+                  setShow((s) => ({ ...s, pro }))
+                }}
+              />
+            )}
             <PowerUnitToggle />
           </div>
 
@@ -588,7 +593,10 @@ export function ComparePage() {
             <Panel title="Attributes">
               {picks.some((p) => hasRatings(p.rider)) ? (
                 <Chart
-                  option={radarOption(t, picks, riders, show)}
+                  option={radarOption(t, picks, riders, {
+                    ...show,
+                    pro: show.pro && unit === 'wkg',
+                  })}
                   height={360}
                   label={`Radar of ${names} on the 1–20 scale for the six power durations`}
                 />

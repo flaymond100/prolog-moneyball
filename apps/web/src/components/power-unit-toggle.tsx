@@ -6,14 +6,17 @@ const OPTIONS: { unit: PowerUnit; label: string }[] = [
   { unit: 'w', label: 'W' },
 ]
 
-/** Switches power values between W/kg and absolute watts; ratings stay on W/kg (KB §6). */
+/**
+ * Switches power between W/kg and absolute watts. In W, power ratings rank
+ * absolute watts within the squad (KB §6).
+ */
 export function PowerUnitToggle() {
   const current = usePowerUnit()
   return (
     <div
       role="group"
       aria-label="Power Unit"
-      title="Ratings always use W/kg"
+      title="W/kg: ratings against the pro benchmarks. W: ratings rank absolute watts within the squad (1 lowest, 20 highest)."
       className="inline-flex rounded-lg bg-muted p-0.5 text-sm"
     >
       {OPTIONS.map(({ unit, label }) => (
