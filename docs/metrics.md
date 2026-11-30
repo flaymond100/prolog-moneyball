@@ -1,0 +1,644 @@
+# Metrics: Formulas and Concepts
+
+How the PROLOG Team Dashboard turns training data into ratings, rider types, Current Ability (CA), Potential Ability (PA), form and readiness. Every formula here is the one the code runs. The source file is named under each heading.
+
+- **Source of truth for rules:** [`knowledge-base.md`](knowledge-base.md). If this file and the knowledge base disagree, the knowledge base wins.
+- **Numbers marked _prior_** live in the seed tables (`benchmark_points`, `ca_weights`, `model_priors`), not in code. The values below are the v1 seed as of 30 November 2026. The coach can change them, and the in-app **Metrics Guide** always shows the current ones.
+- **Formulas** live in `packages/metrics` (pure functions, 100% branch coverage). The nightly Edge Functions in `supabase/functions` only gather inputs and store results.
+
+## Contents
+
+1. [Pipeline and Schedule](#1-pipeline-and-schedule)
+2. [Body Weight and W/kg](#2-body-weight-and-wkg)
+3. [Power Profile](#3-power-profile)
+4. [The 1–20 Rating Scale](#4-the-120-rating-scale)
+5. [Squad-Relative Ratings and the W View](#5-squad-relative-ratings-and-the-w-view)
+6. [Confidence and the 28-Day Change](#6-confidence-and-the-28-day-change)
+7. [Durability](#7-durability)
+8. [Physiology (Lab Tests)](#8-physiology-lab-tests)
+9. [Rider Type](#9-rider-type)
+10. [Current Ability (CA)](#10-current-ability-ca)
+11. [Potential Ability (PA)](#11-potential-ability-pa)
+12. [Training Load and Form](#12-training-load-and-form)
+13. [Readiness](#13-readiness)
+14. [FTP and Critical Power Tests](#14-ftp-and-critical-power-tests)
+15. [Status: Built, Partial and Planned](#15-status-built-partial-and-planned)
+16. [Open Questions](#16-open-questions)
+17. [Glossary](#17-glossary)
+
+---
+
+## 1. Pipeline and Schedule
+
+```
+intervals.icu ──02:30 UTC──▶ sync-nightly ──▶ activities, wellness, power curves, planned events
+                                   │
+                                   ▼
+                           compute-durability ──▶ durability_efforts (rides over 2 h)
+                                   │
+                    ──03:15 UTC──▶ refresh-derived
+                                   ├─▶ compute-ratings ──▶ rider_ratings (1–20 per attribute)
+                                   └─▶ compute-ca ──────▶ rider_ca_pa (type, CA, PA)
+
+Coach entries (Tests, Settings) ──▶ lab_tests, anthropometrics, power_tests, rider_profiles
+```
+
+| Step                          | What it reads                                                                                                                                             | What it writes                                       |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `sync-nightly` (02:30 UTC)    | intervals.icu: athletes, activities and wellness from the last 4 days, power curves (42 d, 84 d, season), planned workouts and races for the next 56 days | raw tables                                           |
+| `compute-durability`          | per-second power streams of new rides over 2 hours                                                                                                        | best 1, 5 and 20 min power after 10, 20 and 30 kJ/kg |
+| `compute-ratings` (03:15 UTC) | `power_profile(as_of)`, `durability_profile(as_of)`, latest lab VO2max, active benchmark set                                                              | `rider_ratings`                                      |
+| `compute-ca`                  | the day's `rider_ratings`, `ca_weights`, `model_priors`, rider profiles                                                                                   | `rider_ca_pa`                                        |
+
+**Data rules**
+
+- Activities that reach intervals.icu only through **Strava** are skipped: they come back mostly empty and their files cannot be downloaded.
+- Riders listed in `app_settings.sync_excluded_athletes` (staff and test accounts) are never stored.
+- History older than the nightly 4-day window needs a backfill (`backfill` function, 30-day chunks).
+- Wellness keeps training-load fields only (`app_settings.wellness_scope = 'training_load'`) until the privacy documents are signed off.
+
+---
+
+## 2. Body Weight and W/kg
+
+_Source: `power_profile(as_of)` SQL (migration `20261111174852`), `body_mass_as_of()`._
+
+```math
+\text{W/kg} = \frac{\text{watts}}{\text{body mass (kg)}}
+```
+
+The body mass is the weight **nearest the effort date**, from any of three sources. On equally near days the more reliable source wins:
+
+| Rank | Source                      | Entered by                                    |
+| ---- | --------------------------- | --------------------------------------------- |
+| 1    | `lab_tests.weight_kg`       | coach (INSCYD test)                           |
+| 2    | `anthropometrics.weight_kg` | coach (Tests → Measurements)                  |
+| 3    | `wellness.weight`           | rider, in intervals.icu or from a smart scale |
+
+- Without any weight there is no W/kg. That means no W/kg rating, so no rider type and no CA. Absolute watts are still shown, and the W view rates them (section 5).
+- Power tests and weekly eFTP use the body mass **on or before** that day.
+- Kilograms and body fat are visible to coach and medical staff only. Client roles have column grants that exclude them. W/kg is visible to all staff.
+
+---
+
+## 3. Power Profile
+
+_Source: `power_profile(as_of)` SQL._
+
+Six durations, each the **best mean power** in a window ending on the as-of date, taken from the per-activity power curves:
+
+| Attribute | Duration | Label            |
+| --------- | -------- | ---------------- |
+| `p5s`     | 5 s      | Sprint 5 s       |
+| `p30s`    | 30 s     | Anaerobic 30 s   |
+| `p1m`     | 60 s     | Punch 1 min      |
+| `p5m`     | 300 s    | VO2 5 min        |
+| `p20m`    | 1,200 s  | Threshold 20 min |
+| `p60m`    | 3,600 s  | Endurance 60 min |
+
+For each duration the profile keeps the best over 14 days, 42 days, 84 days and the season (from `app_settings.season_start`, 1 October 2026 for the 2027 season), in W and W/kg.
+
+```math
+\text{best}_{84d}(d) = \max_{\text{rides in the last 84 days}} \text{mean power over } d
+```
+
+- **Ratings use the 84-day best.** The season curve is shown alongside on the rider profile.
+- **Capacity freshness** = 14-day best ÷ 84-day best × 100 %. It is computed in the profile but not shown yet (section 15).
+- Never rate intervals.icu eFTP against the 60-min benchmark. eFTP is an estimate; the benchmarks are measured maximal mean powers.
+
+---
+
+## 4. The 1–20 Rating Scale
+
+_Source: `packages/metrics/src/rating.ts`._
+
+Every attribute is rated 1–20. **The female-pro mean rates 15**, and one standard deviation is worth 2.5 points. A benchmark (`benchmark_points`) uses one of two methods.
+
+### 4.1 Z-score (sets with a mean and SD)
+
+```math
+\text{rating} = \operatorname{clamp}\!\left(15 + 2.5\cdot\frac{x-\mu}{\sigma},\ 1,\ 20\right)
+```
+
+So the pro mean rates 15, +2 SD rates 20 and −2 SD rates 10.
+
+> **Example.** A 5 s best of 16.2 W/kg with μ = 15.3 and σ = 1.8:
+> 15 + 2.5 × (16.2 − 15.3) ÷ 1.8 = **16.25**.
+
+### 4.2 Anchors (sets without an SD)
+
+The rating is interpolated linearly between anchor points (value → rating). Below the first anchor and above the last, the nearest segment's slope is extended. The result is clamped to 1–20.
+
+```math
+\text{rating} = \operatorname{clamp}\!\left(r_{lo} + (x - v_{lo})\cdot\frac{r_{hi}-r_{lo}}{v_{hi}-v_{lo}},\ 1,\ 20\right)
+```
+
+Here (v_lo, r_lo) and (v_hi, r_hi) are the anchors either side of x, or the first or last pair when x lies outside them.
+
+> **Example.** A 20 min best of 4.40 W/kg with anchors 4.11 → 9 and 4.63 → 12:
+> 9 + (4.40 − 4.11) × (12 − 9) ÷ (4.63 − 4.11) = **10.67**.
+
+### 4.3 Benchmark Set "Female Pro + Coggan Provisional" (v1)
+
+| Attribute  | Method  | Values                                                            | Basis                           |
+| ---------- | ------- | ----------------------------------------------------------------- | ------------------------------- |
+| 5 s        | z-score | μ 15.3, σ 1.8 W/kg                                                | source: Mateo-March et al. 2022 |
+| 30 s       | z-score | μ 10.3, σ 1.1 W/kg (log-interpolated between 5 s and 60 s)        | _prior_                         |
+| 1 min      | z-score | μ 8.4, σ 0.8 W/kg                                                 | source: Mateo-March et al. 2022 |
+| 5 min      | anchors | 4.65 → 9, 5.20 → 12, 5.80 → 15 W/kg (Coggan band mids)            | _prior_                         |
+| 20 min     | anchors | 4.11 → 9, 4.63 → 12, 5.11 → 15 W/kg (Coggan FTP band mids ÷ 0.95) | _prior_                         |
+| 60 min     | z-score | μ 4.2, σ 0.4 W/kg                                                 | source: Mateo-March et al. 2022 |
+| Durability | anchors | 85 → 9, 90 → 12, 95 → 15, 100 → 18 % retained                     | _prior_                         |
+| VO2max     | anchors | 50 → 9, 57 → 12, 63 → 15, 70 → 18 mL/kg/min                       | _prior_                         |
+
+**Colour bands** (`RatingChip`, `--rating-band-*` tokens): 1–5 red, 6–10 amber, 11–15 green, 16–20 teal. A colour-blind-safe palette can be switched on. Chips show whole numbers; the stored rating keeps its decimals.
+
+---
+
+## 5. Squad-Relative Ratings and the W View
+
+_Source: `squadRatings`, `squadPercentiles` in `rating.ts`; `withWattRatings` in `apps/web/src/lib/rider.ts`._
+
+A rider's place in the squad as a fraction, with ties sharing their average rank:
+
+```math
+\text{rank} = (\#\text{riders below}) + \frac{\#\text{riders tied (incl. self)} + 1}{2}
+\qquad
+p = \frac{\text{rank}-1}{n-1}
+```
+
+```math
+\text{squad percentile} = 100\,p \qquad \text{squad rating} = 1 + 19\,p
+```
+
+- The weakest rider rates 1 and the strongest 20.
+- With fewer than two riders there is no squad rating.
+- Only riders in the **Squad** cohort are ranked. Prospects and alumni get no squad rating and never move anyone else's. A rider without a profile counts as Squad.
+
+> **Example.** Five squad riders with 20-min powers of 200, 210, 210, 230 and 250 W:
+> ranks 1, 2.5, 2.5, 4, 5 → p = 0, 0.375, 0.375, 0.75, 1 → squad ratings **1, 8.1, 8.1, 15.3, 20**.
+
+**Where it is used**
+
+| Use                                                   | Ranked value                                                                                                              |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Squad-relative mode (Settings toggle, per viewer)     | each attribute's value (W/kg, retained %, VO2max), from the stored `squad_rating`                                         |
+| **W view** (W/kg \| W switch on W, Squad and Compare) | each power attribute's absolute 84-day watts, ranked in the browser. No body weight needed, no 28-day change, no pro mean |
+| Rouleur/TT 20 and 60 min in CA                        | absolute watts (`watts_squad_rating`), section 10                                                                         |
+| Rouleur/TT type bonus                                 | squad percentile of absolute 20-min watts, section 9                                                                      |
+
+CA, PA and the stored W/kg ratings are the same in every view.
+
+---
+
+## 6. Confidence and the 28-Day Change
+
+_Source: `power_profile(as_of)` SQL; `compute-ratings`; `apps/web/src/data/real-ratings.ts`._
+
+**Power confidence**
+
+```math
+\text{confidence} =
+\begin{cases}
+\text{high} & \text{if } \#\{\text{days in 84 d with an effort} \ge 0.95 \times \text{best}_{84d}\} \ge 3 \\
+\text{low} & \text{otherwise}
+\end{cases}
+```
+
+The comparison uses W/kg when the effort has a body weight, otherwise watts.
+
+| Attribute           | Confidence                                                   |
+| ------------------- | ------------------------------------------------------------ |
+| Power (6 durations) | rule above                                                   |
+| Durability          | always **low** for now (agreed with Kosta, 23 November 2026) |
+| VO2max (lab)        | high                                                         |
+
+A low-confidence chip is drawn hatched and counts at **50 % weight in CA** (section 10).
+
+**28-day change arrow**
+
+```math
+\Delta_{28} = \operatorname{round}(\text{rating}_{\text{today}}) - \operatorname{round}(\text{rating}_{\text{28 days ago}})
+```
+
+Whole numbers are compared because that is what the chips show. There is no arrow without a rating 28 days ago.
+
+---
+
+## 7. Durability
+
+_Source: `bestPowerAfterWork`, `retainedPct` in `packages/metrics/src/durability.ts`; `compute-durability`; `durability_profile(as_of)` SQL; `compute-ratings`._
+
+Durability is how much fresh power a rider still has after accumulated work.
+
+**Step 1: efforts after work** (rides over 2 hours with a per-second power stream)
+
+```math
+J(s) = \sum_{i < s} P_i \qquad
+\text{start}(k) = \min\{\, s : J(s) \ge k \cdot m \cdot 1000 \,\}
+```
+
+Here P_i is the power in second i (a gap counts as 0 W), m is the body mass nearest the ride date and k is a work bucket in kJ/kg. An effort counts for bucket k when it starts at or after start(k). For each k ∈ {10, 20, 30} kJ/kg and duration d ∈ {1, 5, 20} min, the job stores the best mean power over d starting at or after start(k).
+
+> **Example.** For a 60 kg rider, 20 kJ/kg = 1,200 kJ. Only efforts that start after the first 1,200 kJ of the ride count for that bucket.
+
+**Step 2: retained % over 84 days**
+
+```math
+\text{retained}(k, d) = \min\!\left(100,\ 100 \cdot \frac{\max_{84d} \text{power after } k \text{ over } d}{\text{best}_{84d}(d)}\right)
+```
+
+**Step 3: the rated value**
+
+```math
+\text{durability} = \operatorname{mean}\{\text{retained}(k,d) : k \in \{20, 30\},\ d \in \{5\text{ min}, 20\text{ min}\},\ \text{present}\}
+```
+
+It is rated with the durability anchors (section 4.3) and stored as low confidence.
+
+> **Example.** Fresh 5 min best 300 W; best 5 min after 20 kJ/kg 270 W → retained **90 %**.
+
+**Caveat.** Training rides rarely end in a maximal effort, so retained % tends to understate durability. That is why it counts at half weight for now. How durability is measured and shown is under review (section 16).
+
+---
+
+## 8. Physiology (Lab Tests)
+
+_Source: `lab_tests`; `isMeaningfulChange` in `packages/metrics/src/lab.ts`._
+
+| Metric              | Unit      | Rated                      | Use                                   |
+| ------------------- | --------- | -------------------------- | ------------------------------------- |
+| VO2max              | mL/kg/min | yes, anchors (section 4.3) | 5 % of CA                             |
+| VLamax              | mmol/L/s  | no                         | Sprinter bonus when ≥ 0.6 (section 9) |
+| FatMax, CarbMax, AT | W, g/h    | no                         | shown and tracked                     |
+
+- Data comes from INSCYD only: lab tests (`inscyd_lab`) and field tests (`inscyd_ppd_field`, marked "modelled"). Entered manually on the Tests page.
+- The rating uses the **latest** VO2max on or before the as-of date.
+
+**Meaningful change** between two tests:
+
+```math
+\text{meaningful} = |\Delta| > \text{typical error (Settings)}
+```
+
+There is no verdict while no typical error is set.
+
+---
+
+## 9. Rider Type
+
+_Source: `riderTypeProbs`, `shapeVector`, `primaryRiderType` in `packages/metrics/src/rider-type.ts`; `compute-ca`._
+
+The type comes from the **shape** of the power profile, not its level. It needs all six power ratings (5 s … 60 min); until a rider has them she has no type and no CA.
+
+**Step 1: shape vector**
+
+```math
+s_j = r_j - \bar{r}, \qquad \bar{r} = \tfrac{1}{6}\textstyle\sum_{j=1}^{6} r_j
+```
+
+**Step 2: score against each prototype** _(prior)_
+
+```math
+\text{score}_t = -\sum_{j=1}^{6} (s_j - \pi_{t,j})^2 + b_t
+```
+
+| Type        | Prototype π (5 s, 30 s, 1 min, 5 min, 20 min, 60 min) | Bonus b                                           |
+| ----------- | ----------------------------------------------------- | ------------------------------------------------- |
+| Sprinter    | +3, +2, +1, −1, −2, −3                                | +0.5 if lab VLamax ≥ 0.6 mmol/L/s                 |
+| Puncheur    | 0, +1, +2, +1, −1, −2                                 | —                                                 |
+| Climber     | −3, −2, −1, +1, +2.5, +2                              | +0.5 if body mass ≤ 55 kg                         |
+| Rouleur/TT  | −1, −1, −1, 0, +1.5, +2                               | +0.5 if absolute 20-min W ≥ squad 60th percentile |
+| All-Rounder | 0, 0, 0, 0, 0, 0                                      | —                                                 |
+
+A bonus whose input is missing (no lab test, no weight) is 0.
+
+**Step 3: probabilities**
+
+```math
+P(t) = \frac{e^{\text{score}_t/\tau}}{\sum_{u} e^{\text{score}_u/\tau}}, \qquad \tau = 4 \ \textit{(prior)}
+```
+
+**Primary type** = the most likely type (ties go to the earlier type in the table), or the **override** from Settings. An override sets the primary type, and CA then uses that type's weights at 100 %. The stored `type_probs` stay as computed.
+
+---
+
+## 10. Current Ability (CA)
+
+_Source: `currentAbility`, `caOnFmScale`, `caStars` in `packages/metrics/src/ca.ts`; `compute-ca`._
+
+CA is a confidence-weighted mean of the ratings, with attribute weights blended by the type probabilities:
+
+```math
+w_i = \sum_{t} P(t)\, W_{t,i}
+\qquad
+\text{CA} = \frac{\sum_i w_i\, c_i\, r_i}{\sum_i w_i\, c_i}
+\qquad
+c_i = \begin{cases} 1.0 & \text{high} \\ 0.5 & \text{low} \end{cases}
+```
+
+- With an override, P = 1 for the chosen type and 0 for the others.
+- An attribute without a rating (e.g. no lab test) drops out and the remaining weights renormalise.
+- For **Rouleur/TT**, the 20 and 60-min shares use the squad rating of **absolute watts** (section 5); every other type's share uses the W/kg rating.
+
+**Weights W (per cent, each type sums to 100)** _(prior, agreed with Kosta)_
+
+| Attribute    | Sprinter | Puncheur | Climber | Rouleur/TT      | All-Rounder |
+| ------------ | -------- | -------- | ------- | --------------- | ----------- |
+| 5 s          | 25       | 10       | 0       | 5               | 8           |
+| 30 s         | 15       | 10       | 5       | 5               | 8           |
+| 1 min        | 15       | 20       | 5       | 5               | 12          |
+| 5 min        | 5        | 20       | 20      | 10              | 15          |
+| 20 min       | 5        | 5        | 25      | 25 (absolute W) | 15          |
+| 60 min       | 5        | 5        | 15      | 20 (absolute W) | 12          |
+| Durability   | 25       | 25       | 25      | 25              | 25          |
+| VO2max (lab) | 5        | 5        | 5       | 5               | 5           |
+
+Durability is fixed at 25 % by a database check.
+
+> **Example.** A rider overridden to Climber, ratings 5 s 8, 30 s 9, 1 min 10, 5 min 13, 20 min 14, 60 min 13, durability 11 (low), no lab test:
+>
+> |           | 5 s | 30 s | 1 min | 5 min | 20 min | 60 min | Dur.            |
+> | --------- | --- | ---- | ----- | ----- | ------ | ------ | --------------- |
+> | w · c     | 0   | 5    | 5     | 20    | 25     | 15     | 25 × 0.5 = 12.5 |
+> | w · c · r | 0   | 45   | 50    | 260   | 350    | 195    | 137.5           |
+>
+> CA = 1,037.5 ÷ 82.5 = **12.6**. VO2max drops out.
+
+**Display**
+
+```math
+\text{FM scale} = \operatorname{round}(10 \cdot \text{CA}) \qquad
+\text{stars} = \frac{\operatorname{round}(2 \cdot \text{CA}/4)}{2}
+```
+
+The example shows as 12.6, as 126 on the FM scale and as 3 stars. CA is recalculated nightly, with its history kept in `rider_ca_pa`.
+
+---
+
+## 11. Potential Ability (PA)
+
+_Source: `potentialAbility`, `annualChange`, `paSeed` in `packages/metrics/src/pa.ts`; `supabase/functions/_shared/pa.ts`; `compute-ca`._
+
+PA is the CA a rider is projected to reach at her **peak age**: the median (P50) and a P10–P90 band from **1,000 seeded Monte Carlo draws**. It is never shown as a single number. It needs a date of birth and a training age.
+
+**Inputs**
+
+- Exact age: days since birth ÷ 365.25.
+- Training age: the years entered at entry plus the years since entry.
+- The current attribute values, ratings and confidence.
+- The CA type weights.
+
+### 11.1 Per Draw
+
+```math
+g_0 = \tilde{g}_0 \cdot e^{\sigma z_1}, \quad \sigma = \ln(1.5)
+\qquad
+\text{peak} = \sum_t P(t)\,\text{peak}_t + 1.5\, z_2
+```
+
+Here z₁ and z₂ are standard normal (Box–Muller from a mulberry32 stream), g̃₀ = 0.10 is the median and the peak-age noise SD is 1.5 years.
+
+**Annual change** of an attribute in the year starting at age a, with training age t:
+
+```math
+\Delta(a, t) = g_0 \cdot e^{-0.35\, t} \cdot m \cdot f(a)
+```
+
+Here m is the duration multiplier and f the age factor:
+
+```math
+f(a) =
+\begin{cases}
+1 & a \le \text{peak} - 3 \\
+1 - 0.7 \cdot \dfrac{a - (\text{peak}-3)}{3} & \text{peak} - 3 < a \le \text{peak} \\
+0.3 \cdot \left(1 - \dfrac{a - \text{peak}}{2}\right) & \text{peak} < a < \text{peak} + 2 \\
+0 & \text{otherwise}
+\end{cases}
+```
+
+From age 31, once f = 0 (at or after peak + 2), every attribute **declines** by 0.75 % a year instead: Δ = −0.0075.
+
+> **Example.** Training age 1, g₀ = 0.10, m = 1 (5 or 20 min), well before peak:
+> 0.10 × e^(−0.35) ≈ **7 %** a year. Training age 4 gives ≈ 2.5 %, and 8 or more gives ≤ 0.6 %.
+
+**Growth to the peak.** Over Y = max(1, peak − age) years (a final part-year counts pro rata), capped:
+
+```math
+G = \min\!\left(\prod_{y=0}^{\lceil Y \rceil - 1} \bigl(1 + \Delta(a+y,\, t+y)\cdot \min(1, Y-y)\bigr),\ 1 + \text{cap}\right)
+```
+
+**Durations, multipliers and caps** _(prior)_
+
+| Attribute          | Multiplier m | Cap on total gain |
+| ------------------ | ------------ | ----------------- |
+| 5 s                | 0.3          | +8 %              |
+| 30 s               | 0.5          | +12 %             |
+| 1 min              | 0.7          | +12 %             |
+| 5 min              | 1.0          | +20 %             |
+| 20 min             | 1.0          | +20 %             |
+| 60 min             | 1.1          | +20 %             |
+| Post-fatigue power | 1.3          | +20 %             |
+| VO2max             | 0.8          | +10 %             |
+
+**Durability** grows as a ratio of two growth factors. Fresh power grows with the mean of the 5 and 20-min multipliers, post-fatigue power with 1.3:
+
+```math
+\text{retained}' = \min\!\left(\text{retained}\cdot\frac{G_{\text{post}}}{G_{\text{fresh}}},\ \max(100, \text{retained})\right)
+```
+
+**Projected CA of the draw.**
+
+1. Every projected value is rated with the active benchmark set.
+2. A Rouleur/TT's absolute 20 and 60-min watts are re-rated within the squad against the other squad riders' current watts.
+3. CA is computed with the current type weights (section 10).
+4. Modifiers are added:
+   - +0.5 if the lab VO2max rating ≥ 5-min rating + 2.
+   - +0.5 if training age < 3 years **and** current CA ≥ 13.
+
+```math
+\text{PA}_{\text{draw}} = \max\bigl(\text{CA}_{\text{now}},\ \min(20,\ \text{CA}_{\text{proj}} + \text{modifiers})\bigr)
+```
+
+### 11.2 Outputs
+
+```math
+\text{PA}_{P10},\ \text{PA}_{P50},\ \text{PA}_{P90} = \text{quantiles of } \{\text{PA}_{\text{draw}}\}
+```
+
+Quantiles are interpolated linearly between order statistics. The same draws are also run **one year ahead** with neither the CA floor nor the modifiers. Their median is `ca_12m_p50` ("CA in 12 months"), so declines after 31 stay visible.
+
+**Reproducibility.** The seed is FNV-1a of `athlete_id|as_of`, so the same rider on the same day always gets the same band. `model_version` and `seed` are stored with each row.
+
+**Peak ages** _(prior; the Sprinter and All-Rounder values have a published source)_: Sprinter 28.7, All-Rounder 27.0, Climber 27.0, Puncheur 27.5, Rouleur/TT 28.5.
+
+**Recalibration** (planned, TODO 7.8): after each season, g̃₀ is updated by shrinkage with weight n ÷ (n + 20), where n is the number of rider-seasons.
+
+---
+
+## 12. Training Load and Form
+
+_Source: `projectLoad` in `packages/metrics/src/load.ts`; intervals.icu wellness; `v_eftp_weekly`._
+
+**CTL, ATL and TSB** come from intervals.icu wellness (`ctl`, `atl`). They are exponentially weighted averages of daily training load. The dashboard's own projection uses the same update, which matches intervals.icu to within 10⁻⁵:
+
+```math
+\text{CTL}_d = \text{CTL}_{d-1} + (L_d - \text{CTL}_{d-1})\,(1 - e^{-1/42})
+\qquad
+\text{ATL}_d = \text{ATL}_{d-1} + (L_d - \text{ATL}_{d-1})\,(1 - e^{-1/7})
+```
+
+```math
+\text{TSB} = \text{CTL} - \text{ATL}
+```
+
+| Metric          | Definition                                                                                                                                                              |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CTL ("fitness") | 42-day weighted load                                                                                                                                                    |
+| ATL ("fatigue") | 7-day weighted load                                                                                                                                                     |
+| TSB ("form")    | CTL − ATL. Negative means tired, positive means fresh                                                                                                                   |
+| Ramp rate       | intervals.icu `rampRate`: CTL change per week                                                                                                                           |
+| eFTP            | intervals.icu estimated FTP (Ride): the latest value of each week (Monday start) over 26 weeks, in W and in W/kg with the body mass that day. A trend only, never rated |
+| Indoor share    | rides marked as trainer ÷ all rides in the last 84 days                                                                                                                 |
+
+---
+
+## 13. Readiness
+
+_Source: `lnRmssdStats` in `hrv.ts`, `normaliseWellness` in `wellness.ts`; readiness priors in `model_priors`._
+
+> **Live status.** The rules below are defined, and the HRV statistics and wellness normalisation are implemented. But the live dashboard shows every readiness light **grey** while wellness beyond training load is not collected (until the privacy sign-off).
+
+**HRV** (ln rMSSD, morning readings from one source per rider)
+
+```math
+x_i = \ln(\text{rMSSD}_i)
+\qquad
+\bar{x}_{7} = \operatorname{mean}_{7d}(x)
+\qquad
+\mu_{60},\ \sigma_{60} = \operatorname{mean},\ \operatorname{SD}_{60d}(x)
+```
+
+```math
+z_7 = \frac{\bar{x}_7 - \mu_{60}}{\sigma_{60}}
+\qquad
+\text{CV}_7 = 100 \cdot \frac{\operatorname{SD}_{7d}(x)}{\bar{x}_7}
+```
+
+- Both windows end on the as-of date, and the 60-day baseline includes the last 7 days.
+- SDs are sample SDs and need two readings.
+- Raw rMSSD is never compared between riders; cross-rider views use z₇.
+
+**Wellness composite.** Each subjective field is mapped to 0–1 (1 = best), then the fields are averaged:
+
+```math
+\text{normalised} = \frac{\text{worst} - \text{value}}{\text{worst} - \text{best}}
+```
+
+| Field                           | Best | Worst |
+| ------------------------------- | ---- | ----- |
+| Sleep quality, mood, motivation | 1    | 4     |
+| Soreness, fatigue, stress       | 0    | 4     |
+| Injury                          | 1    | 4     |
+
+**Traffic light** _(prior)_
+
+| Marker             | In band when                            |
+| ------------------ | --------------------------------------- |
+| HRV                | 7-day ln rMSSD within baseline ± 0.5 SD |
+| Resting HR         | ≤ baseline + 5 bpm                      |
+| Wellness composite | ≥ its 60-day mean − 1 SD                |
+| Sleep              | ≥ 6.5 h                                 |
+
+- Every marker is optional. A marker counts only with at least **3 readings in the last 7 days**; one that does not count is left out, never guessed.
+- **Green:** all counted markers in band.
+- **Amber:** one counted marker out.
+- **Red:** 2 or more counted markers out for 2 or more consecutive days.
+- **Grey:** no marker counts ("No readiness data").
+- ACWR is information only, never an alert.
+
+---
+
+## 14. FTP and Critical Power Tests
+
+_Source: `ftpFrom20Min`, `criticalPower` in `packages/metrics/src/power-test.ts`; `power_tests`, `v_power_tests`._
+
+**Classic FTP test**
+
+```math
+\text{FTP} = 0.95 \times \bar{P}_{20\,\text{min}} \qquad \textit{(prior, Allen \& Coggan)}
+```
+
+**Critical Power**: the 2-parameter linear work–time model, fitted by least squares over 2–4 maximal efforts of 2–20 minutes, each a different length:
+
+```math
+W_k = \bar{P}_k\, t_k = W' + \text{CP}\cdot t_k
+```
+
+```math
+\text{CP} = \frac{\sum (t_k-\bar{t})(W_k-\bar{W})}{\sum (t_k-\bar{t})^2}
+\qquad
+W' = \bar{W} - \text{CP}\cdot\bar{t}
+\qquad
+R^2 = \frac{S_{tW}^2}{S_{tt}\,S_{WW}}\ (\text{3 or more efforts})
+```
+
+- No valid result when CP ≤ 0 or W′ ≤ 0, e.g. a longer effort at higher power.
+- With two efforts the line fits exactly, so there is no R².
+
+> **Example.** 3 min at 300 W and 12 min at 240 W: work 54,000 J and 172,800 J.
+> CP = (172,800 − 54,000) ÷ (720 − 180) = **220 W**; W′ = 54,000 − 220 × 180 = **14.4 kJ**.
+
+Results are **shown and tracked only**. They do not enter ratings, rider type, CA or PA, which use the power curves. A change between tests of the same kind is meaningful only above the typical error set for FTP or CP.
+
+---
+
+## 15. Status: Built, Partial and Planned
+
+| Area                                                     | Status                                                                   |
+| -------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Power profile, ratings, confidence, 28-day change        | built                                                                    |
+| Squad-relative mode, W view                              | built                                                                    |
+| Durability (efforts, retained %, rating)                 | built; nightly job looks back 4 days, older rides need a backfill        |
+| Rider type, CA                                           | built                                                                    |
+| PA Monte Carlo, CA in 12 months                          | built                                                                    |
+| FTP and CP tests                                         | built                                                                    |
+| CTL/ATL/TSB, ramp rate, weekly eFTP                      | built (from intervals.icu)                                               |
+| HRV statistics, wellness normalisation                   | built in `packages/metrics`; not fed on live until wellness is collected |
+| Readiness light                                          | rules defined; live shows grey                                           |
+| Capacity freshness (14 d ÷ 84 d)                         | computed in `power_profile`, not shown                                   |
+| Efficiency (EF on Z2 rides, decoupling)                  | planned (TODO 5.4)                                                       |
+| Consistency (compliance, intensity distribution)         | planned (TODO 5.5)                                                       |
+| Load projection (TSB fan to race day, × 0.8 / 1.0 / 1.2) | planned (TODO 7.5); `projectLoad` exists                                 |
+| Capacity forecast (8-week trend, 80 % interval)          | planned (TODO 7.6)                                                       |
+| Model audit, season recalibration                        | planned (TODO 7.7, 7.8)                                                  |
+
+---
+
+## 16. Open Questions
+
+From [`TODO.md`](TODO.md); each needs a decision from Kosta before the model changes.
+
+- **Durability measure.** Retained % from training rides understates durability. How should it be measured and shown?
+- **PA band for the youngest riders.** The gain caps bind first for them, which narrows the band again instead of widening it.
+- **Rouleur/TT absolute-watts rule.** Rating 20 and 60 min on absolute watts pulls CA down for light riders.
+- **Readiness minimum.** Whether ≥ 3 readings in 7 days fits every marker, not just HRV.
+- **HRV method.** One morning chest-strap method for the squad; overnight watch HRV is not comparable.
+
+---
+
+## 17. Glossary
+
+| Term            | Meaning                                                                      |
+| --------------- | ---------------------------------------------------------------------------- |
+| MMP             | Maximal mean power: the best average power over a duration                   |
+| W/kg            | Power per kilogram of body mass                                              |
+| W′              | Work capacity above Critical Power, in kJ                                    |
+| CP              | Critical Power: the highest power sustainable without drawing down W′        |
+| FTP             | Functional threshold power; here 95 % of a 20-min all-out effort             |
+| eFTP            | intervals.icu's estimated FTP from recent rides                              |
+| CTL / ATL / TSB | Chronic and acute training load, and their difference (form)                 |
+| rMSSD           | Root mean square of successive heartbeat differences, an HRV measure         |
+| CA / PA         | Current Ability / Potential Ability, after Football Manager                  |
+| Prior           | A provisional assumption kept in a seed table and recalibrated on squad data |
+| Squad cohort    | Riders ranked in squad-relative views; prospects and alumni are not          |
