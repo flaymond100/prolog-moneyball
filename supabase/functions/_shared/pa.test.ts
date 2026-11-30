@@ -29,6 +29,7 @@ describe('parsePaModel', () => {
       g0Median: 0.1,
       g0SigmaFactor: 1.5,
       gainDecay: 0.35,
+      capLogSd: 0.4,
       taper: {
         fullYearsBeforePeak: 3,
         factorAtPeak: 0.3,

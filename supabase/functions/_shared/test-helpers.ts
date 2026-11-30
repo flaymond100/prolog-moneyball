@@ -167,6 +167,7 @@ export const PA_PRIOR_ROWS: { key: string; value: unknown }[] = Object.entries({
   'gain.g0_median': 0.1,
   'gain.g0_sigma_factor': 1.5,
   'gain.decay': 0.35,
+  'cap.log_sd': 0.4,
   'multiplier.p5s': 0.3,
   'multiplier.p30s': 0.5,
   'multiplier.p1m': 0.7,

@@ -18,6 +18,11 @@ export interface PaPriors {
   g0SigmaFactor: number
   /** Decay per training year: g(t) = g0 · e^(−decay · t). */
   gainDecay: number
+  /**
+   * Log-SD of the drawn cap: each draw multiplies every attribute's cap by
+   * e^(capLogSd · z), with one standard normal z per draw (KB §8, metrics v2).
+   */
+  capLogSd: number
   taper: {
     /** Full gain (factor 1) up to peak minus this many years. */
     fullYearsBeforePeak: number
@@ -157,9 +162,16 @@ export function annualChange(
   return at.g0 * Math.exp(-priors.gainDecay * at.trainingAge) * at.multiplier * factor
 }
 
-/** Growth factor over `years` (a last part-year counts pro rata), capped at 1 + cap. */
+/** One Monte Carlo draw: g0, the peak age and the factor on every cap. */
+interface Draw {
+  g0: number
+  peakAge: number
+  capFactor: number
+}
+
+/** Growth factor over `years` (a last part-year counts pro rata), capped at 1 + cap × the draw's factor. */
 function growth(
-  draw: { g0: number; peakAge: number },
+  draw: Draw,
   input: PaInput,
   priors: PaPriors,
   years: number,
@@ -180,16 +192,11 @@ function growth(
     )
     factor *= 1 + change * Math.min(1, years - year)
   }
-  return Math.min(factor, 1 + cap)
+  return Math.min(factor, 1 + cap * draw.capFactor)
 }
 
 /** CA of one draw after `years`, from projected values rated with the active set. */
-function projectedCa(
-  draw: { g0: number; peakAge: number },
-  input: PaInput,
-  priors: PaPriors,
-  years: number,
-): number {
+function projectedCa(draw: Draw, input: PaInput, priors: PaPriors, years: number): number {
   const ratings = input.attributes.map((a): CaRating => {
     const fresh = growth(draw, input, priors, years, a.multiplier, a.cap)
     if (a.retained) {
@@ -218,9 +225,10 @@ function projectedCa(
 // PA ------------------------------------------------------------------------
 
 /**
- * PA band (KB §8). Each draw samples g0 (lognormal) and the peak age (the
- * type-weighted peak plus normal noise), grows every attribute year by year
- * from now to the peak (at least one year), caps the total gain, rates the
+ * PA band (KB §8). Each draw samples g0 (lognormal), the peak age (the
+ * type-weighted peak plus normal noise) and the cap factor (lognormal, shared
+ * by every attribute in the draw), grows every attribute year by year from now
+ * to the peak (at least one year), caps the total gain, rates the
  * projected values, computes CA with the current type weights and adds the
  * modifiers; PA for the draw is at least the current CA. `ca12mP50` runs the
  * same draws one year ahead with neither floor nor modifiers, so declines show.
@@ -251,9 +259,10 @@ export function potentialAbility(input: PaInput, priors: PaPriors): PaResult {
   const pa: number[] = []
   const ahead: number[] = []
   for (let i = 0; i < priors.draws; i++) {
-    const draw = {
+    const draw: Draw = {
       g0: priors.g0Median * Math.exp(sigma * z()),
       peakAge: typicalPeak + priors.peakAgeNoiseSd * z(),
+      capFactor: Math.exp(priors.capLogSd * z()),
     }
     const years = Math.max(1, draw.peakAge - input.age)
     const atPeak = Math.min(RATING_MAX, projectedCa(draw, input, priors, years) + bonus)

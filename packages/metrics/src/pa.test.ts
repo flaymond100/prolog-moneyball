@@ -18,6 +18,7 @@ const PRIORS: PaPriors = {
   g0Median: 0.1,
   g0SigmaFactor: 1.5,
   gainDecay: 0.35,
+  capLogSd: 0.4,
   taper: {
     fullYearsBeforePeak: 3,
     factorAtPeak: 0.3,
@@ -35,7 +36,7 @@ const PRIORS: PaPriors = {
   draws: 1000,
 }
 /** No spread: every draw is the median g0 at the typical peak age. */
-const FIXED: PaPriors = { ...PRIORS, peakAgeNoiseSd: 0, g0SigmaFactor: 1 }
+const FIXED: PaPriors = { ...PRIORS, peakAgeNoiseSd: 0, g0SigmaFactor: 1, capLogSd: 0 }
 
 // KB §7 CA weights, columns in RIDER_TYPES order.
 const MATRIX: Record<string, readonly number[]> = {
@@ -225,7 +226,7 @@ describe('potentialAbility', () => {
   })
 
   it('widens the band as training age falls', () => {
-    // Age 26, a year before the peak, so the caps on total gain do not bind.
+    // Age 26, a year before the peak.
     const width = (trainingAge: number) => {
       const { p10, p90 } = potentialAbility(input({ age: 26, trainingAge }), PRIORS)
       return p90 - p10
@@ -236,13 +237,35 @@ describe('potentialAbility', () => {
     expect(width(6)).toBeGreaterThan(width(10))
   })
 
-  it('narrows the band again once most draws reach the caps', () => {
-    // KB §8 as written: at age 22 with training age 0, nearly every draw hits the caps.
-    const width = (trainingAge: number) => {
-      const { p10, p90 } = potentialAbility(input({ trainingAge }), PRIORS)
+  it('keeps widening for the youngest riders now that the cap is drawn per simulation', () => {
+    // Age 22: with a fixed cap most draws at training age 0 ended on it and the band
+    // narrowed again (KB §8 before metrics v2). The drawn cap spreads them.
+    const width = (trainingAge: number, priors: PaPriors = PRIORS) => {
+      const { p10, p90 } = potentialAbility(input({ trainingAge }), priors)
       return p90 - p10
     }
-    expect(width(0)).toBeLessThan(width(3))
+    expect(width(0)).toBeGreaterThan(width(3))
+    expect(width(0)).toBeGreaterThan(width(0, { ...PRIORS, capLogSd: 0 }))
+  })
+
+  it('gives the same band for the same seed, and a different one for another seed', () => {
+    const run = (seed: number) => potentialAbility(input({ trainingAge: 0, seed }), PRIORS)
+    expect(run(7)).toEqual(run(7))
+    expect(run(7)).not.toEqual(run(8))
+  })
+
+  it('draws one cap factor per simulation for every attribute', () => {
+    // A huge g0 puts every draw on its cap, so the band is the spread of the cap factor:
+    // P90/P10 of e^(0.4·z) over 1,000 draws is about e^(0.4 × 2.56) ≈ 2.8.
+    const huge = { ...PRIORS, g0Median: 5, g0SigmaFactor: 1, peakAgeNoiseSd: 0 }
+    const result = potentialAbility(
+      input({ age: 18, trainingAge: 0, weights: P5M_ONLY, attributes: [attribute('p5m', 10)] }),
+      huge,
+    )
+    const gain = (rating: number) => (rating - 10) / 25 // +10% adds 2.5 points
+    expect(gain(result.p50)).toBeCloseTo(0.2, 1)
+    expect(gain(result.p90) / gain(result.p10)).toBeGreaterThan(2.3)
+    expect(gain(result.p90) / gain(result.p10)).toBeLessThan(3.3)
   })
 
   it('gives a rider older than peak + 2 PA equal to CA, and a 12-month decline', () => {
