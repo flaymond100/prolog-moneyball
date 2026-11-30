@@ -10,21 +10,6 @@ import type { Rider } from './ratings.ts'
 import { SupabaseRatingsStore } from './supabase-ratings-store.ts'
 
 // rpc results and jsonb are untyped, so their rows are checked here.
-/** Rows per request; the API's own cap is 1,000. */
-const POINTS_PAGE = 1000
-
-const pointsSchema = z.array(
-  z.object({
-    athlete_id: z.string(),
-    activity_id: z.string(),
-    ride_date: z.string(),
-    race: z.boolean(),
-    trainer: z.boolean(),
-    duration_s: z.number(),
-    watts: z.number(),
-    maximal_wbal: z.boolean(),
-  }),
-)
 const bodyMassSchema = z.array(z.object({ athlete_id: z.string(), weight_kg: z.number() }))
 const effortsSchema = z.array(
   z.object({
@@ -105,28 +90,8 @@ export class SupabaseCp60Store implements Cp60Store {
     return latest
   }
 
-  /**
-   * One row per ride and duration. The API returns at most 1,000 rows per
-   * request, so the rows are read page by page in a fixed order.
-   */
-  async ridePowerPoints(
-    from: string,
-    to: string,
-    secs: readonly number[],
-  ): Promise<RidePowerPoint[]> {
-    const points: RidePowerPoint[] = []
-    for (let offset = 0; ; offset += POINTS_PAGE) {
-      const result = await this.db
-        .rpc('ride_power_points', { p_from: from, p_to: to, p_secs: [...secs] })
-        .order('athlete_id')
-        .order('activity_id')
-        .order('duration_s')
-        .range(offset, offset + POINTS_PAGE - 1)
-      if (result.error) throw new Error(`read ride power points: ${result.error.message}`)
-      const page = pointsSchema.parse(result.data)
-      points.push(...page)
-      if (page.length < POINTS_PAGE) return points
-    }
+  ridePowerPoints(from: string, to: string, secs: readonly number[]): Promise<RidePowerPoint[]> {
+    return this.ratings.ridePowerPoints(from, to, secs)
   }
 
   async powerTests(from: string, to: string): Promise<PowerTestRow[]> {

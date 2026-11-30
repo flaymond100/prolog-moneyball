@@ -1263,6 +1263,8 @@ export type Database = {
           attribute: Database['public']['Enums']['rating_attribute']
           computed_at: string
           confidence: Database['public']['Enums']['rating_confidence']
+          curve_value: number | null
+          modelled: boolean
           rating: number
           set_id: string
           squad_rating: number | null
@@ -1277,6 +1279,8 @@ export type Database = {
           attribute: Database['public']['Enums']['rating_attribute']
           computed_at?: string
           confidence: Database['public']['Enums']['rating_confidence']
+          curve_value?: number | null
+          modelled?: boolean
           rating: number
           set_id: string
           squad_rating?: number | null
@@ -1290,6 +1294,8 @@ export type Database = {
           attribute?: Database['public']['Enums']['rating_attribute']
           computed_at?: string
           confidence?: Database['public']['Enums']['rating_confidence']
+          curve_value?: number | null
+          modelled?: boolean
           rating?: number
           set_id?: string
           squad_rating?: number | null

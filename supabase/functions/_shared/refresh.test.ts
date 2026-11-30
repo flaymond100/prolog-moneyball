@@ -6,7 +6,7 @@ import type { Benchmark } from '@prolog/metrics'
 import type { RatingAttribute, RatingRow, RatingsStore } from './ratings.ts'
 import { REFRESH_JOB, runRefreshDerived, type RunLog } from './refresh.ts'
 import type { RunResult } from './sync.ts'
-import { CP60_PRIOR_ROWS, PA_PRIOR_ROWS, api } from './test-helpers.ts'
+import { CP60_PRIOR_ROWS, CURVE_PRIOR_ROWS, PA_PRIOR_ROWS, api } from './test-helpers.ts'
 
 const AS_OF = '2026-11-12'
 const NOW = new Date('2026-11-12T03:15:00.000Z')
@@ -80,6 +80,12 @@ class FakeDb implements RunLog, DurabilityStore, Cp60Store, RatingsStore, CaStor
   }
   powerTests() {
     return Promise.resolve([])
+  }
+  curvePriors() {
+    return Promise.resolve(CURVE_PRIOR_ROWS)
+  }
+  updateCpPmax() {
+    return Promise.resolve()
   }
   replaceEstimates(_asOf: string, _computedAt: string, rows: Cp60Row[]) {
     this.events.push('write CP')

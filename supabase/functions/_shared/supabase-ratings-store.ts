@@ -4,6 +4,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Benchmark } from '@prolog/metrics'
 import { z } from 'zod'
+import type { RidePowerPoint } from './cp60.ts'
+import type { PriorRow } from './pa.ts'
 import type {
   BenchmarkSet,
   DurabilityProfileRow,
@@ -23,6 +25,22 @@ const powerProfileSchema = z.array(
     best_84d_w: z.number().nullable(),
     best_84d_wkg: z.number().nullable(),
     confidence: z.enum(['high', 'low']).nullable(),
+  }),
+)
+
+/** Rows per request; the API's own cap is 1,000. */
+const POINTS_PAGE = 1000
+
+const ridePowerPointsSchema = z.array(
+  z.object({
+    athlete_id: z.string(),
+    activity_id: z.string(),
+    ride_date: z.string(),
+    race: z.boolean(),
+    trainer: z.boolean(),
+    duration_s: z.number(),
+    watts: z.number(),
+    maximal_wbal: z.boolean(),
   }),
 )
 
@@ -159,6 +177,52 @@ export class SupabaseRatingsStore implements RatingsStore {
       if (!latest.has(test.athlete_id)) latest.set(test.athlete_id, test)
     }
     return [...latest.values()]
+  }
+
+  async curvePriors(): Promise<PriorRow[]> {
+    return rows(
+      await this.db
+        .from('model_priors')
+        .select('key, value')
+        .eq('model', 'curve')
+        .overrideTypes<PriorRow[], { merge: false }>(),
+      'read curve priors',
+    )
+  }
+
+  /**
+   * One row per ride and duration. The API returns at most 1,000 rows per
+   * request, so the rows are read page by page in a fixed order.
+   */
+  async ridePowerPoints(
+    from: string,
+    to: string,
+    secs: readonly number[],
+  ): Promise<RidePowerPoint[]> {
+    const points: RidePowerPoint[] = []
+    for (let offset = 0; ; offset += POINTS_PAGE) {
+      const result = await this.db
+        .rpc('ride_power_points', { p_from: from, p_to: to, p_secs: [...secs] })
+        .order('athlete_id')
+        .order('activity_id')
+        .order('duration_s')
+        .range(offset, offset + POINTS_PAGE - 1)
+      if (result.error) throw new Error(`read ride power points: ${result.error.message}`)
+      const page = ridePowerPointsSchema.parse(result.data)
+      points.push(...page)
+      if (page.length < POINTS_PAGE) return points
+    }
+  }
+
+  async updateCpPmax(asOf: string, pmax: ReadonlyMap<string, number>): Promise<void> {
+    for (const [athleteId, watts] of pmax) {
+      const updated = await this.db
+        .from('rider_cp_estimates')
+        .update({ pmax_w: watts })
+        .eq('athlete_id', athleteId)
+        .eq('as_of', asOf)
+      if (updated.error) throw new Error(`update CP estimate Pmax: ${updated.error.message}`)
+    }
   }
 
   async replaceRatings(

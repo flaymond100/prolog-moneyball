@@ -17,6 +17,15 @@ export {
   type EnvelopeFit,
   type WorkPoint,
 } from './cp-model.ts'
+export {
+  MIN_CURVE_POINTS,
+  fitOmpd,
+  ompdPower,
+  untestedDurations,
+  type CurvePoint,
+  type OmpdFit,
+  type OmpdParams,
+} from './curve-model.ts'
 export { bestPowerAfterWork, retainedPct, type PostWorkBest } from './durability.ts'
 export {
   HRV_BASELINE_DAYS,
