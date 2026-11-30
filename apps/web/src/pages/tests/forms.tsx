@@ -236,7 +236,11 @@ export function LabTestForm({ riders }: { riders: Rider[] }) {
       {
         onSuccess: () => {
           const name = riders.find((r) => r.id === d.athleteId)?.name ?? 'the rider'
-          setSaved(`Lab test saved for ${name} (mock data, this session only).`)
+          setSaved(
+            supabase
+              ? `Lab test saved for ${name}.`
+              : `Lab test saved for ${name} (mock data, this session only).`,
+          )
           setValues({ athleteId: values.athleteId ?? '', date: today(), method: 'inscyd_lab' })
         },
       },
@@ -352,7 +356,9 @@ export function AnthropometricsForm({ riders }: { riders: Rider[] }) {
       },
       {
         onSuccess: () => {
-          setSaved('Measurements saved (mock data, this session only).')
+          setSaved(
+            supabase ? 'Measurements saved.' : 'Measurements saved (mock data, this session only).',
+          )
           setValues({ athleteId: values.athleteId ?? '', date: today() })
         },
       },
