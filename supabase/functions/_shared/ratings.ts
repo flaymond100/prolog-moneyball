@@ -67,6 +67,8 @@ export interface PowerProfileRow {
   best_84d_w: number | null
   best_84d_wkg: number | null
   confidence: Confidence | null
+  /** Best of the last 365 days in W/kg, discounted by age (KB §6 capacity lens). */
+  capacity_wkg: number | null
 }
 /** A durability_profile(as_of) row: retained % of fresh power after work, over 84 days. */
 export interface DurabilityProfileRow {
@@ -102,6 +104,9 @@ export interface RatingRow {
   flat_rating: number | null
   /** The fitted curve's value in the attribute's unit; null without a fit. */
   curve_value: number | null
+  /** Capacity lens (KB §6): never below the rated value; equals it for durability and VO2max. */
+  capacity_value: number
+  capacity_rating: number
   computed_at: string
 }
 
@@ -249,6 +254,8 @@ interface Rated {
   watts: number | null
   /** Flat-equivalent W/kg of the rated value (20 and 60 min). */
   flatWkg: number | null
+  /** The capacity lens value (KB §6). */
+  capacityValue: number
 }
 
 /** The squad-relative rating of each squad rider's value; null for everyone else. */
@@ -327,6 +334,9 @@ export function rateRiders(input: {
       confidence: modelled ? 'low' : row.confidence,
       watts: ROULEUR_ATTRIBUTES.has(row.attribute) ? row.best_84d_w : null,
       flatWkg,
+      // The year's discounted best, never below the current rated value, so an
+      // untested duration's curve value carries into capacity too.
+      capacityValue: Math.max(row.capacity_wkg ?? ratedValue, ratedValue),
     })
   }
   const retained = new Map<string, number[]>()
@@ -358,6 +368,7 @@ export function rateRiders(input: {
       confidence: 'low',
       watts: null,
       flatWkg: null,
+      capacityValue: value,
     })
   }
   for (const row of input.vo2max) {
@@ -372,6 +383,7 @@ export function rateRiders(input: {
       confidence: 'high',
       watts: null,
       flatWkg: null,
+      capacityValue: row.vo2max_ml_kg_min,
     })
   }
 
@@ -401,6 +413,8 @@ export function rateRiders(input: {
         curve_value: row.curveValue,
         flat_wkg: row.flatWkg,
         flat_rating: row.flatWkg === null ? null : ratingFromBenchmark(row.flatWkg, benchmark),
+        capacity_value: row.capacityValue,
+        capacity_rating: ratingFromBenchmark(row.capacityValue, benchmark),
         computed_at: computedAt,
       })
     }

@@ -113,10 +113,13 @@ export interface PaRated {
   curve_value: number | null
   flat_wkg: number | null
   flat_rating: number | null
+  /** Capacity lens value (KB §6); null on rows written before it existed. */
+  capacity_value: number | null
 }
 
 /**
- * The attributes PA grows for one rider. Values are rated with the active
+ * The attributes PA grows for one rider: capacity values (KB §6, §8), or the
+ * current value on rows without one. Values are rated with the active
  * benchmark set. Where the rider has a flat rating (20 and 60 min), the
  * projected W/kg is also rated on the flat-ground index with her body mass held
  * constant: the factor is today's flat-equivalent W/kg over the W/kg it came
@@ -131,7 +134,12 @@ export function paAttributes(input: {
     const benchmark = input.benchmarks.get(r.attribute)
     if (!benchmark) throw new Error(`No benchmark for ${r.attribute} in the active set`)
     const rate = (value: number) => ratingFromBenchmark(value, benchmark)
-    const base = { attribute: r.attribute, value: r.value, confidence: r.confidence, rate }
+    const base = {
+      attribute: r.attribute,
+      value: r.capacity_value ?? r.value,
+      confidence: r.confidence,
+      rate,
+    }
     if (r.attribute === 'durability') {
       const { post, maxPct, ...fresh } = input.model.durability
       return { ...base, ...fresh, retained: { ...post, maxPct }, flatFactor: null }

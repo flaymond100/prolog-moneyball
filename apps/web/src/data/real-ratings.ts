@@ -35,7 +35,7 @@ function ratingsOn(client: Client, day: string) {
   return client
     .from('rider_ratings')
     .select(
-      'athlete_id, attribute, value, rating, squad_rating, confidence, modelled, benchmark_sets!inner(is_active)',
+      'athlete_id, attribute, value, rating, squad_rating, confidence, modelled, capacity_value, benchmark_sets!inner(is_active)',
     )
     .eq('benchmark_sets.is_active', true)
     .eq('as_of', day)
@@ -102,6 +102,7 @@ export async function fetchModelOutputs(
           : Math.round(rating) - Math.round(then),
       value: row.value,
       modelled: row.modelled,
+      capacityValue: row.capacity_value,
     }
     ratings.set(row.athlete_id, own)
   }

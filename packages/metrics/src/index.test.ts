@@ -21,6 +21,7 @@ describe('@prolog/metrics', () => {
       'bestPowerAfterWork',
       'caOnFmScale',
       'caStars',
+      'capacityValue',
       'criticalPower',
       'currentAbility',
       'envelopeLine',

@@ -23,6 +23,8 @@ export interface AttributeRating {
   value: number | null
   /** Rated on the fitted power–duration curve: no maximal effort at this duration in 84 days (KB §6). */
   modelled?: boolean
+  /** Capacity lens (KB §6): best of the last year, discounted by age; PA grows it. */
+  capacityValue?: number | null
 }
 
 export interface CaPa {

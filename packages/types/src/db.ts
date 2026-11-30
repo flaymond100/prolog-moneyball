@@ -1261,6 +1261,8 @@ export type Database = {
           as_of: string
           athlete_id: string
           attribute: Database['public']['Enums']['rating_attribute']
+          capacity_rating: number | null
+          capacity_value: number | null
           computed_at: string
           confidence: Database['public']['Enums']['rating_confidence']
           curve_value: number | null
@@ -1279,6 +1281,8 @@ export type Database = {
           as_of: string
           athlete_id: string
           attribute: Database['public']['Enums']['rating_attribute']
+          capacity_rating?: number | null
+          capacity_value?: number | null
           computed_at?: string
           confidence: Database['public']['Enums']['rating_confidence']
           curve_value?: number | null
@@ -1296,6 +1300,8 @@ export type Database = {
           as_of?: string
           athlete_id?: string
           attribute?: Database['public']['Enums']['rating_attribute']
+          capacity_rating?: number | null
+          capacity_value?: number | null
           computed_at?: string
           confidence?: Database['public']['Enums']['rating_confidence']
           curve_value?: number | null
@@ -1718,6 +1724,8 @@ export type Database = {
           best_84d_wkg: number | null
           best_season_w: number | null
           best_season_wkg: number | null
+          capacity_w: number | null
+          capacity_wkg: number | null
           confidence: Database['public']['Enums']['rating_confidence'] | null
           days_near_best_84d: number | null
           duration_s: number | null
@@ -1908,6 +1916,8 @@ export type Database = {
           best_84d_wkg: number
           best_season_w: number
           best_season_wkg: number
+          capacity_w: number
+          capacity_wkg: number
           confidence: Database['public']['Enums']['rating_confidence']
           days_near_best_84d: number
           duration_s: number
@@ -1985,6 +1995,8 @@ export type Database = {
           best_84d_wkg: number
           best_season_w: number
           best_season_wkg: number
+          capacity_w: number
+          capacity_wkg: number
           confidence: Database['public']['Enums']['rating_confidence']
           days_near_best_84d: number
           duration_s: number

@@ -104,9 +104,30 @@ For each duration the profile keeps the best over 14 days, 42 days, 84 days and 
 \text{best}_{84d}(d) = \max_{\text{rides in the last 84 days}} \text{mean power over } d
 ```
 
-- **Ratings use the 84-day best.** The season curve is shown alongside on the rider profile.
+- **Ratings use the 84-day best** (the current lens). The season curve is shown alongside on the rider profile.
 - **Capacity freshness** = 14-day best ÷ 84-day best × 100 %. It is computed in the profile but not shown yet (section 15).
 - Never rate intervals.icu eFTP against the 60-min benchmark. eFTP is an estimate; the benchmarks are measured maximal mean powers.
+
+### 3.1 Capacity and Current Lenses
+
+_Source: `capacityValue` in `packages/metrics/src/capacity.ts`; `power_profile.capacity_w` and `capacity_wkg`; `rider_ratings.capacity_value` and `capacity_rating`; priors `capacity.*` (KB §6; lens agreed with Kosta, 30 November 2026, numbers prior)._
+
+| Lens     | Value                                                      | Used for                            |
+| -------- | ---------------------------------------------------------- | ----------------------------------- |
+| Current  | the 84-day best                                            | the ratings shown, rider type, CA   |
+| Capacity | the best of the last 365 days, each ride discounted by age | PA and CA in 12 months (section 11) |
+
+```math
+\text{capacity}(d) = \max_{r \in 365\,\text{days}} v_r(d) \cdot \left(1 - \frac{k}{100}\right)^{\max\left(0,\ \lfloor (\text{asOf} - \text{date}_r - g)/7 \rfloor\right)}
+\qquad k = 0.5,\ g = 84
+```
+
+- Computed in SQL by `power_profile` and in TypeScript by `capacityValue`; a pgTAP test runs the same fixture through both.
+- The ratings job stores `capacity_value` = max(capacity in W/kg, current rated value), so it never drops below the current lens (an untested duration's curve value, §4.4, carries into capacity). `capacity_rating` rates it with the same benchmark. For durability and VO2max, capacity equals current.
+- The pro norms are record values from 1–6 seasons of files (Mateo-March et al. 2022), so capacity is the closer match for long-term judgements.
+- The rider profile shows capacity beside current in the Power panel ("cap."), with the tooltip "Best of the last year, discounted by age."
+
+> **Example.** A 5.0 W/kg best from 210 days ago is 18 full weeks past the grace period: 5.0 × 0.995¹⁸ = **4.569**. With a current 84-day best of 4.6, capacity is **4.6**. A 4.9 W/kg best from 120 days ago (5 weeks) gives **4.779**.
 
 ---
 
@@ -442,7 +463,7 @@ PA is the CA a rider is projected to reach at her **peak age**: the median (P50)
 
 - Exact age: days since birth ÷ 365.25.
 - Training age: the years entered at entry plus the years since entry.
-- The current attribute values, ratings and confidence.
+- The **capacity** values (section 3.1), with today's ratings and confidence. The CA floor stays today's CA. Since metrics v2, `model_version` is `v3`.
 - The CA type weights.
 
 ### 11.1 Per Draw
