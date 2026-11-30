@@ -363,11 +363,11 @@ s_j = r_j - \bar{r}, \qquad \bar{r} = \tfrac{1}{6}\textstyle\sum_{j=1}^{6} r_j
 | ----------- | ----------------------------------------------------- | ----------------------------------------------------------- |
 | Sprinter    | +3, +2, +1, −1, −2, −3                                | +0.5 if lab VLamax ≥ 0.6 mmol/L/s                           |
 | Puncheur    | 0, +1, +2, +1, −1, −2                                 | —                                                           |
-| Climber     | −3, −2, −1, +1, +2.5, +2                              | +0.5 if body mass ≤ 55 kg                                   |
+| Climber     | −3, −2, −1, +1, +2.5, +2                              | — (body-mass bonus removed, 30 November 2026)               |
 | Rouleur/TT  | −1, −1, −1, 0, +1.5, +2                               | +0.5 if flat-equivalent 20-min W/kg ≥ squad 60th percentile |
 | All-Rounder | 0, 0, 0, 0, 0, 0                                      | —                                                           |
 
-A bonus whose input is missing (no lab test, no weight) is 0.
+A bonus whose input is missing (no lab test, no flat-equivalent W/kg) is 0. Rider type reads no body mass: a weight threshold would work as a weight target (REDs risk, IOC consensus 2023), and the W/kg shape already carries climbing ability.
 
 **Step 3: probabilities**
 

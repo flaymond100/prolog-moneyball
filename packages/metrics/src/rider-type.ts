@@ -17,8 +17,6 @@ export interface RiderTypePriors {
   tau: number
   /** Added to the sprinter score when VLamax ≥ `vlamaxMin` (mmol/L/s). */
   sprinterBonus: { score: number; vlamaxMin: number }
-  /** Added to the climber score when body mass ≤ `massMaxKg`. */
-  climberBonus: { score: number; massMaxKg: number }
   /** Added to the Rouleur/TT score when flat-equivalent 20-min W/kg ≥ this squad percentile (0–100). */
   rouleurTtBonus: { score: number; flat20mPercentileMin: number }
 }
@@ -28,7 +26,6 @@ export interface RiderTypeInput {
   powerRatings: readonly number[]
   /** Latest lab VLamax in mmol/L/s, if any. */
   vlamax: number | null
-  bodyMassKg: number | null
   /** Squad percentile (0–100) of the rider's flat-equivalent 20-min W/kg, if any. */
   flat20mSquadPercentile: number | null
 }
@@ -78,7 +75,7 @@ export function riderTypeProbs(
   input: RiderTypeInput,
   priors: RiderTypePriors,
 ): Record<RiderType, number> {
-  const { tau, sprinterBonus, climberBonus, rouleurTtBonus } = priors
+  const { tau, sprinterBonus, rouleurTtBonus } = priors
   if (!(tau > 0)) throw new RangeError(`Softmax τ must be positive, got ${tau}`)
   const shape = shapeVector(input.powerRatings)
 
@@ -86,9 +83,8 @@ export function riderTypeProbs(
   if (input.vlamax !== null && input.vlamax >= sprinterBonus.vlamaxMin) {
     bonus.sprinter = sprinterBonus.score
   }
-  if (input.bodyMassKg !== null && input.bodyMassKg <= climberBonus.massMaxKg) {
-    bonus.climber = climberBonus.score
-  }
+  // No climber bonus: a body-mass threshold works as a weight target (KB §7,
+  // removed 30 November 2026). Rider type reads no body mass.
   if (
     input.flat20mSquadPercentile !== null &&
     input.flat20mSquadPercentile >= rouleurTtBonus.flat20mPercentileMin

@@ -3,7 +3,6 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Benchmark, CaWeight, RiderType } from '@prolog/metrics'
-import { z } from 'zod'
 import type { CaRider, CaRow, CaStore, PriorRow, RatedAttribute } from './ca.ts'
 import { toBenchmark, type BenchmarkPointRow } from './supabase-ratings-store.ts'
 
@@ -20,7 +19,6 @@ function rows<T>(result: Result<T>, what: string): T {
 }
 
 // An rpc result is untyped, so its rows are checked here.
-const bodyMassSchema = z.array(z.object({ athlete_id: z.string(), weight_kg: z.number() }))
 
 export class SupabaseCaStore implements CaStore {
   private readonly db: SupabaseClient
@@ -168,12 +166,6 @@ export class SupabaseCaStore implements CaStore {
       if (!latest.has(test.athlete_id)) latest.set(test.athlete_id, test.vlamax_mmol_l_s)
     }
     return latest
-  }
-
-  async bodyMass(asOf: string): Promise<Map<string, number>> {
-    const result = await this.db.rpc('body_mass_as_of', { p_as_of: asOf })
-    if (result.error) throw new Error(`read body mass: ${result.error.message}`)
-    return new Map(bodyMassSchema.parse(result.data).map((row) => [row.athlete_id, row.weight_kg]))
   }
 
   async replaceCa(asOf: string, computedAt: string, ca: CaRow[]): Promise<number> {

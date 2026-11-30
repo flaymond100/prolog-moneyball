@@ -78,6 +78,9 @@ class FakeDb implements RunLog, DurabilityStore, Cp60Store, RatingsStore, CaStor
     if (this.failCp60) return Promise.reject(new Error('read CP estimate priors: down'))
     return Promise.resolve(CP60_PRIOR_ROWS)
   }
+  bodyMass() {
+    return Promise.resolve(new Map<string, number>())
+  }
   previousEstimates() {
     return Promise.resolve(new Map<string, StoredEstimate>())
   }
@@ -180,17 +183,12 @@ class FakeDb implements RunLog, DurabilityStore, Cp60Store, RatingsStore, CaStor
       { key: 'type.prototype.all_rounder', value: flat },
       { key: 'type.bonus.sprinter_vlamax_min', value: 0.6 },
       { key: 'type.bonus.sprinter', value: 0.5 },
-      { key: 'type.bonus.climber_mass_max', value: 55 },
-      { key: 'type.bonus.climber', value: 0.5 },
       { key: 'type.bonus.rouleur_tt_abs20_percentile_min', value: 60 },
       { key: 'type.bonus.rouleur_tt', value: 0.5 },
       { key: 'type.softmax_tau', value: 4 },
     ])
   }
   latestVlamax() {
-    return Promise.resolve(new Map<string, number>())
-  }
-  bodyMass() {
     return Promise.resolve(new Map<string, number>())
   }
   replaceCa(_asOf: string, _computedAt: string, rows: CaRow[]) {
