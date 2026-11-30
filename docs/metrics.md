@@ -591,6 +591,58 @@ R^2 = \frac{S_{tW}^2}{S_{tt}\,S_{WW}}\ (\text{3 or more efforts})
 
 Results are **shown and tracked only**. They do not enter ratings, rider type, CA or PA, which use the power curves. A change between tests of the same kind is meaningful only above the typical error set for FTP or CP.
 
+### 14.1 60-Day CP and FTP Estimate
+
+_Source: `envelopeLine`, `modelledPower`, `ftpFromModel`, `estimateCp60` in `packages/metrics/src/cp-model.ts`; priors `cp60.*` and `ftp.factor_20min` (KB §10, metrics v2)._
+
+The same work–time model as the CP test, fitted to training data instead of entered efforts. The points are the best power at each fit duration (120, 180, 240, 300, 420, 600, 720, 900 and 1200 s) over rides, races and power tests in the **60 days** ending on the as-of day, one best per duration.
+
+**Envelope line.** Training efforts are lower bounds of what a rider can do, so least squares would run low. The line lies on or above every point instead, with the smallest total gap:
+
+```math
+\min_{\text{CP},\,W'} \sum_d \left(W' + \text{CP}\cdot t_d - P_d\, t_d\right)
+\quad\text{subject to}\quad
+W' + \text{CP}\cdot t_d \ge P_d\, t_d \ \text{for every } d
+```
+
+The optimum has two unknowns, so it passes through two points ("touching" points): every pair with different durations is tried, and lines with CP ≤ 0 or W′ ≤ 0 are skipped. Ties go to the wider duration span, then to the earlier pair.
+
+**FTP** for zones and load:
+
+```math
+\text{FTP} = f \times \left(\text{CP} + \frac{W'}{1200}\right) \qquad f = \texttt{ftp.factor\_20min} = 0.95
+```
+
+**Gates** _(prior)_. All must pass:
+
+| Gate                | Rule                                                                                                                                   |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Span                | one touching point at ≤ 300 s and one at ≥ 600 s                                                                                       |
+| Distinct activities | the two touching points come from at least 2 different activities                                                                      |
+| Plausibility        | CP 2.0–6.0 W/kg and W′ 80–450 J/kg, using the body mass on the as-of day; skipped without a body mass, which caps confidence at medium |
+
+**Status and confidence**
+
+| Status         | When                                                                                 | Confidence                                                                                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ok`           | gates pass                                                                           | high with a maximal effort in the window (race, power test, or intervals.icu `icu_max_wbal_depletion` ≥ 0.9 × `icu_rolling_w_prime`) and a body mass; otherwise medium |
+| `needs_review` | gates pass, but CP differs by more than 8% from a valid estimate at most 14 days old | as for `ok`; values still shown                                                                                                                                        |
+| `fallback`     | gates fail, a previous valid estimate exists, at most 6 full weeks old               | low                                                                                                                                                                    |
+| `stale`        | as `fallback`, more than 6 full weeks old: prompt to schedule a CP check             | low                                                                                                                                                                    |
+| `none`         | gates fail and no previous estimate                                                  | none                                                                                                                                                                   |
+
+**Fallback decay**, with w full weeks since the last valid estimate:
+
+```math
+\text{CP}_{\text{now}} = \text{CP}_{\text{last}} \times \left(1 - \frac{0.5}{100}\right)^{w}
+```
+
+W′ is carried over and FTP recomputed from the decayed CP.
+
+> **Example.** Points built from CP 240 W and W′ 15,000 J at 180, 300, 720 and 1200 s (323.33, 290.00, 260.83 and 252.50 W), plus submaximal efforts at 240 s (272.25 W) and 600 s (246.45 W). The envelope runs through the four maximal points; the widest pair (180 s and 1200 s) sets it: **CP 240 W, W′ 15.0 kJ, FTP 0.95 × 252.5 = 239.9 W**. Fallback: from a last valid CP of 250 W, three full weeks with no passing fit give 250 × 0.995³ = 246.3 W (`fallback`); after seven weeks the estimate is `stale`.
+
+The estimate is **shown and tracked only**: it does not enter ratings, rider type, CA or PA. W′ is the weak parameter (test–retest CV about 8%), so it is shown, never rated; 60-min power is never read off the CP line, as hyperbolic models overpredict long durations.
+
 ---
 
 ## 15. Status: Built, Partial and Planned
