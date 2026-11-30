@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils.ts'
 const route = getRouteApi('/app/scatter')
 
 const SCATTER_DEFAULTS = { x: 'p20mValue', y: 'p5sValue' }
+const NO_TYPE = 'No Type Yet'
 
 const control =
   'h-8 rounded-md border bg-transparent px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50'
@@ -104,8 +105,14 @@ export function ScatterPage() {
   }
 
   // One series per rider type, in fixed order, so colour follows the type and never the rank.
-  const series = RIDER_TYPES.map((type, i) => ({
-    name: RIDER_TYPE_LABELS[type],
+  // Riders without a type yet (no CA without a body weight) plot in neutral grey.
+  const untyped = points.some((p) => primaryType(p.rider) === null)
+  const groups = [
+    ...RIDER_TYPES.map((type, i) => ({ type, name: RIDER_TYPE_LABELS[type], color: t.series[i] })),
+    ...(untyped ? [{ type: null, name: NO_TYPE, color: t.reference }] : []),
+  ]
+  const series = groups.map(({ type, name, color }) => ({
+    name,
     type: 'scatter' as const,
     data: points
       .filter((p) => primaryType(p.rider) === type)
@@ -116,7 +123,7 @@ export function ScatterPage() {
         ctl: p.ctl,
         symbolSize: size(p.ctl),
       })),
-    itemStyle: { color: t.series[i], opacity: 0.9, borderColor: t.surface, borderWidth: 2 },
+    itemStyle: { color, opacity: 0.9, borderColor: t.surface, borderWidth: 2 },
     label: {
       show: true,
       position: 'right' as const,
@@ -164,7 +171,7 @@ export function ScatterPage() {
       top: 0,
       left: 0,
       textStyle: { color: t.muted },
-      data: RIDER_TYPES.map((type) => RIDER_TYPE_LABELS[type]),
+      data: groups.map((g) => g.name),
     },
     tooltip: {
       trigger: 'item',
