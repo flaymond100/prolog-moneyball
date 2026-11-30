@@ -96,8 +96,10 @@ describe('paAttributes', () => {
       value: 12,
       rating: 12,
       confidence: 'high',
-      watts: null,
-      watts_squad_rating: null,
+      modelled: false,
+      curve_value: null,
+      flat_wkg: null,
+      flat_rating: null,
       ...extra,
     }
   }
@@ -107,7 +109,6 @@ describe('paAttributes', () => {
       rated: [row('p5s', { confidence: 'low' }), row('durability')],
       model: MODEL,
       benchmarks,
-      squadWatts: new Map(),
     })
     expect(p5s).toMatchObject({
       attribute: 'p5s',
@@ -116,43 +117,56 @@ describe('paAttributes', () => {
       multiplier: 0.3,
       cap: 0.08,
       retained: null,
-      absolute: null,
+      flatFactor: null,
     })
     expect(p5s?.rate(13.5)).toBe(13.5)
     expect(durability).toMatchObject({
       multiplier: 1,
       cap: 0.2,
       retained: { multiplier: 1.3, cap: 0.2, maxPct: 100 },
-      absolute: null,
+      flatFactor: null,
     })
   })
 
-  it('re-rates absolute watts within the squad against the other riders', () => {
+  it('rates the projected W/kg on the flat-ground index with her own body mass', () => {
+    // Flat-equivalent 3.99 W/kg from 4.40 W/kg: the factor is 3.99 / 4.40.
     const [p20m] = paAttributes({
-      rated: [row('p20m', { watts: 220, watts_squad_rating: 10.5 })],
+      rated: [row('p20m', { value: 4.4, flat_wkg: 3.99, flat_rating: 11 })],
       model: MODEL,
       benchmarks,
-      squadWatts: new Map([['p20m', [200, 240]]]),
     })
-    // 220 W sits between 200 and 240 W: the middle of three, 10.5.
-    expect(p20m?.absolute?.rate(220)).toBe(10.5)
-    expect(p20m?.absolute?.rate(250)).toBe(20)
-    expect(p20m?.absolute?.rate(190)).toBe(1)
+    expect(p20m?.flatFactor).toBeCloseTo(3.99 / 4.4, 10)
   })
 
-  it('leaves absolute watts unrated without a squad rating', () => {
-    const [prospect] = paAttributes({
-      rated: [row('p20m', { watts: 220 })],
+  it('takes the factor from the curve value when the rating was modelled', () => {
+    const [p20m] = paAttributes({
+      rated: [
+        row('p20m', {
+          value: 4.0,
+          modelled: true,
+          curve_value: 4.4,
+          flat_wkg: 3.99,
+          flat_rating: 11,
+        }),
+      ],
       model: MODEL,
       benchmarks,
-      squadWatts: new Map(),
     })
-    expect(prospect?.absolute).toBeNull()
+    expect(p20m?.flatFactor).toBeCloseTo(3.99 / 4.4, 10)
+  })
+
+  it('has no flat factor without a flat rating', () => {
+    const [p20m] = paAttributes({
+      rated: [row('p20m', { flat_wkg: 3.99 })],
+      model: MODEL,
+      benchmarks,
+    })
+    expect(p20m?.flatFactor).toBeNull()
   })
 
   it('names an attribute the active set has no benchmark for', () => {
-    expect(() =>
-      paAttributes({ rated: [row('vo2max')], model: MODEL, benchmarks, squadWatts: new Map() }),
-    ).toThrow('No benchmark for vo2max in the active set')
+    expect(() => paAttributes({ rated: [row('vo2max')], model: MODEL, benchmarks })).toThrow(
+      'No benchmark for vo2max in the active set',
+    )
   })
 })

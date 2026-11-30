@@ -1,4 +1,12 @@
-import { RIDER_TYPES, paSeed, type Benchmark, type CaWeight, type RiderType } from '@prolog/metrics'
+import {
+  RIDER_TYPES,
+  flatEquivalentWkg,
+  paSeed,
+  ratingFromBenchmark,
+  type Benchmark,
+  type CaWeight,
+  type RiderType,
+} from '@prolog/metrics'
 import { describe, expect, it } from 'vitest'
 import {
   MODEL_VERSION,
@@ -50,7 +58,7 @@ const WEIGHTS: CaWeight[] = Object.entries(MATRIX).flatMap(([attribute, row]) =>
     riderType,
     attribute,
     weight: row[i] ?? Number.NaN,
-    absoluteWatts: riderType === 'rouleur_tt' && (attribute === 'p20m' || attribute === 'p60m'),
+    flatIndex: riderType === 'rouleur_tt' && (attribute === 'p20m' || attribute === 'p60m'),
   })),
 )
 
@@ -91,7 +99,7 @@ function rated(
   athleteId: string,
   attribute: RatingAttribute,
   rating: number,
-  extra: { confidence?: Confidence; watts?: number; wattsSquadRating?: number } = {},
+  extra: { confidence?: Confidence; flatWkg?: number; flatRating?: number } = {},
 ): RatedAttribute {
   return {
     athlete_id: athleteId,
@@ -99,21 +107,26 @@ function rated(
     value: rating,
     rating,
     confidence: extra.confidence ?? 'high',
-    watts: extra.watts ?? null,
-    watts_squad_rating: extra.wattsSquadRating ?? null,
+    modelled: false,
+    curve_value: null,
+    flat_wkg: extra.flatWkg ?? null,
+    flat_rating: extra.flatRating ?? null,
   }
 }
 
-/** Six power ratings in shape order; 20 and 60 min carry their absolute rating too. */
-function power(athleteId: string, ratings: number[], watts20m?: number): RatedAttribute[] {
+/**
+ * Six power ratings in shape order. 20 and 60 min carry a flat rating equal to
+ * the W/kg one (a 60-kg rider), and 20 min can carry its own flat-equivalent W/kg.
+ */
+function power(athleteId: string, ratings: number[], flat20m?: number): RatedAttribute[] {
   const attributes: RatingAttribute[] = ['p5s', 'p30s', 'p1m', 'p5m', 'p20m', 'p60m']
   return attributes.flatMap((attribute, i) => {
     const rating = ratings[i]
     if (rating === undefined) return []
-    const absolute = attribute === 'p20m' || attribute === 'p60m'
+    const flat = attribute === 'p20m' || attribute === 'p60m'
     return rated(athleteId, attribute, rating, {
-      ...(absolute && { wattsSquadRating: rating }),
-      ...(attribute === 'p20m' && watts20m !== undefined && { watts: watts20m }),
+      ...(flat && { flatRating: rating, flatWkg: rating }),
+      ...(attribute === 'p20m' && flat20m !== undefined && { flatWkg: flat20m }),
     })
   })
 }
@@ -169,7 +182,7 @@ describe('parseRiderTypePriors', () => {
       tau: 4,
       sprinterBonus: { score: 0.5, vlamaxMin: 0.6 },
       climberBonus: { score: 0.5, massMaxKg: 55 },
-      rouleurTtBonus: { score: 0.5, abs20mPercentileMin: 60 },
+      rouleurTtBonus: { score: 0.5, flat20mPercentileMin: 60 },
     })
   })
 
@@ -274,15 +287,15 @@ describe('rateAbility', () => {
     expect(find(rows, 'fast').type_probs.climber).toBeLessThan(base.climber)
   })
 
-  it('adds the Rouleur/TT bonus from the squad percentile of absolute 20-min power', () => {
+  it('adds the Rouleur/TT bonus from the squad percentile of flat-equivalent 20-min W/kg', () => {
     const flat = [12, 12, 12, 12, 12, 12]
     const { rows } = rate({
       riders: [rider('a'), rider('b'), rider('c'), rider('p', { in_squad: false })],
       ratings: [
-        ...power('a', flat, 250), // 0th percentile
-        ...power('b', flat, 270), // 50th
-        ...power('c', flat, 300), // 100th
-        ...power('p', flat, 400), // a prospect is not ranked in the squad
+        ...power('a', flat, 3.9), // 0th percentile
+        ...power('b', flat, 4.1), // 50th
+        ...power('c', flat, 4.3), // 100th
+        ...power('p', flat, 5.0), // a prospect is not ranked in the squad
       ],
     })
     const none = find(rows, 'a').type_probs
@@ -291,15 +304,61 @@ describe('rateAbility', () => {
     expect(find(rows, 'c').type_probs.rouleur_tt).toBeGreaterThan(none.rouleur_tt)
   })
 
-  it('rates the Rouleur/TT share of 20 and 60 min on absolute watts', () => {
+  it('rates the Rouleur/TT share of 20 and 60 min on the flat-ground index', () => {
     const ratings = power('r', [12, 12, 12, 13, 14.5, 15]).map((r) =>
-      r.watts_squad_rating === null ? r : { ...r, watts_squad_rating: 20 },
+      r.flat_rating === null ? r : { ...r, flat_rating: 20 },
     )
     const relative = power('r', [12, 12, 12, 13, 14.5, 15])
     const withAbsolute = find(rate({ riders: [rider('r')], ratings }).rows, 'r')
     const same = find(rate({ riders: [rider('r')], ratings: relative }).rows, 'r')
     expect(withAbsolute.primary_type).toBe('rouleur_tt')
     expect(withAbsolute.ca).toBeGreaterThan(same.ca)
+  })
+})
+
+describe('rateAbility: squad independence (fixture 11)', () => {
+  // KB §6 20-min anchors; flat.mass_exponent 0.32, flat.reference_mass_kg 60.
+  const P20M: Benchmark = {
+    method: 'anchors',
+    anchorValues: [4.11, 4.63, 5.11],
+    anchorRatings: [9, 12, 15],
+  }
+  const SQUAD: [string, number, number][] = [
+    ['k52', 52, 4.4],
+    ['k56', 56, 4.1],
+    ['k58', 58, 4.0],
+    ['k60', 60, 4.1],
+    ['k62', 62, 4.2],
+    ['k63', 63, 3.9],
+    ['k64', 64, 4.0],
+    ['k66', 66, 4.1],
+    ['k68', 68, 4.0],
+    ['k70', 70, 3.8],
+  ]
+  function ratingsOf(id: string, massKg: number, wkg20: number): RatedAttribute[] {
+    const flat = flatEquivalentWkg(wkg20, massKg, 0.32, 60)
+    const r20 = ratingFromBenchmark(wkg20, P20M)
+    // A rouleur-like shape around her 20-min rating.
+    return power(id, [r20 - 2, r20 - 2, r20 - 2, r20 - 1, r20, r20 + 0.5]).map((r) =>
+      r.attribute === 'p20m'
+        ? { ...r, value: wkg20, flat_wkg: flat, flat_rating: ratingFromBenchmark(flat, P20M) }
+        : r,
+    )
+  }
+
+  it('gives the light rider the same CA with or without the 70-kg rider in the squad', () => {
+    const all = SQUAD.map(([id]) => rider(id))
+    const ratings = SQUAD.flatMap(([id, kg, wkg]) => ratingsOf(id, kg, wkg))
+    const withHeavy = find(rate({ riders: all, ratings }).rows, 'k52')
+    const without = find(
+      rate({
+        riders: all.filter((r) => r.athlete_id !== 'k70'),
+        ratings: ratings.filter((r) => r.athlete_id !== 'k70'),
+      }).rows,
+      'k52',
+    )
+    expect(without.ca).toBe(withHeavy.ca)
+    expect(without.type_probs).toEqual(withHeavy.type_probs)
   })
 })
 
@@ -363,16 +422,15 @@ describe('rateAbility: PA', () => {
     expect(overridden.pa_p50).not.toBeCloseTo(computed.pa_p50 ?? 0, 2)
   })
 
-  it('re-rates a Rouleur/TT rider’s projected absolute watts within the squad', () => {
-    // Three squad rouleurs; r is weakest on absolute watts, so growth lifts her rank.
-    // The Rouleur/TT prototype shape around 12.
+  it('rates a Rouleur/TT rider’s projected W/kg on the flat-ground index', () => {
+    // The Rouleur/TT prototype shape around 12; a light rider, flat factor 0.9.
     const rouleur = [11, 11, 11, 12, 13.5, 14]
     const ratings = [
-      ...power('r', rouleur, 200).map((x) =>
-        x.attribute === 'p20m' ? { ...x, watts_squad_rating: 1 } : x,
+      ...power('r', rouleur, 13.5 * 0.9).map((x) =>
+        x.attribute === 'p20m' ? { ...x, flat_rating: 13.5 * 0.9 } : x,
       ),
-      ...power('s', rouleur, 210),
-      ...power('t', rouleur, 260),
+      ...power('s', rouleur),
+      ...power('t', rouleur),
     ]
     const row = find(rate({ riders: [aged('r'), aged('s'), aged('t')], ratings }).rows, 'r')
     expect(row.primary_type).toBe('rouleur_tt')

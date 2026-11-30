@@ -222,3 +222,9 @@ export const CURVE_PRIOR_ROWS: { key: string; value: unknown }[] = Object.entrie
   ],
   'curve.untested_ratio': 0.92,
 }).map(([key, value]) => ({ key, value }))
+
+/** The flat-ground index priors (KB §6). */
+export const FLAT_PRIOR_ROWS: { key: string; value: unknown }[] = [
+  { key: 'flat.mass_exponent', value: 0.32 },
+  { key: 'flat.reference_mass_kg', value: 60 },
+]

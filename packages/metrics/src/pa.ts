@@ -58,8 +58,12 @@ export interface PaAttribute {
    * `cap` above, post-fatigue power by these, and retained % = post ÷ fresh.
    */
   retained: { multiplier: number; cap: number; maxPct: number } | null
-  /** Absolute watts rated on their own scale (Rouleur/TT); they grow like the W/kg value. */
-  absolute: { watts: number; rate: (watts: number) => number } | null
+  /**
+   * Flat-ground index (Rouleur/TT 20 and 60 min, KB §6): (m / m_ref)^(1 − e) for the
+   * rider's body mass, held constant. The projected W/kg times this factor is rated
+   * with the same benchmark; null when the attribute has no flat rating.
+   */
+  flatFactor: number | null
 }
 
 export interface PaInput {
@@ -195,14 +199,14 @@ function projectedCa(
       return {
         attribute: a.attribute,
         rating: a.rate(value),
-        absoluteRating: null,
+        flatRating: null,
         confidence: a.confidence,
       }
     }
     return {
       attribute: a.attribute,
       rating: a.rate(a.value * fresh),
-      absoluteRating: a.absolute ? a.absolute.rate(a.absolute.watts * fresh) : null,
+      flatRating: a.flatFactor === null ? null : a.rate(a.value * fresh * a.flatFactor),
       confidence: a.confidence,
     }
   })

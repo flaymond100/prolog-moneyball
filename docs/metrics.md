@@ -224,10 +224,26 @@ p = \frac{\text{rank}-1}{n-1}
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Squad-relative mode (Settings toggle, per viewer)     | each attribute's value (W/kg, retained %, VO2max), from the stored `squad_rating`                                         |
 | **W view** (W/kg \| W switch on W, Squad and Compare) | each power attribute's absolute 84-day watts, ranked in the browser. No body weight needed, no 28-day change, no pro mean |
-| Rouleur/TT 20 and 60 min in CA                        | absolute watts (`watts_squad_rating`), section 10                                                                         |
-| Rouleur/TT type bonus                                 | squad percentile of absolute 20-min watts, section 9                                                                      |
+| Rouleur/TT type bonus                                 | squad percentile of flat-equivalent 20-min W/kg (§5.1), section 9                                                         |
 
-CA, PA and the stored W/kg ratings are the same in every view.
+CA, PA and the stored W/kg ratings are the same in every view. Since metrics v2, Rouleur/TT's CA and PA shares no longer rank riders: they use the flat-ground index below.
+
+### 5.1 Flat-Ground Index (Rouleur/TT)
+
+_Source: `flatEquivalentWkg` in `packages/metrics/src/flat.ts`; `rider_ratings.flat_wkg` and `flat_rating`; priors `flat.mass_exponent` and `flat.reference_mass_kg` (KB §6, agreed with Kosta, 30 November 2026)._
+
+Level-ground ability scales with power per kg^0.32 and climbing with W/kg (Padilla et al. 1999). The flat-equivalent W/kg is the W/kg a rider of the reference mass would need on the flat:
+
+```math
+\text{W/kg}_{\text{flat}} = \text{W/kg} \times \left(\frac{m}{m_{\text{ref}}}\right)^{1 - e}
+\qquad e = 0.32\ \textit{(source)},\quad m_{\text{ref}} = 60\ \text{kg}\ \textit{(prior, to confirm)}
+```
+
+- Ranking W/kg_flat is the same as ranking W · kg^−0.32.
+- The ratings job writes it for 20 and 60 min only, from the rated W/kg (the curve value when modelled, §4.4) and the body mass of the best effort. `flat_rating` rates it with the same W/kg benchmark points.
+- It depends on the rider alone, so removing another rider never changes her CA.
+
+> **Example.** 52 kg at 4.40 W/kg → 4.40 × (52/60)^0.68 = **3.992**; 60 kg at 4.20 → **4.200**; 70 kg at 3.80 → **4.220**. The lightest rider has the highest W/kg but the lowest flat-equivalent value.
 
 ---
 
@@ -343,13 +359,13 @@ s_j = r_j - \bar{r}, \qquad \bar{r} = \tfrac{1}{6}\textstyle\sum_{j=1}^{6} r_j
 \text{score}_t = -\sum_{j=1}^{6} (s_j - \pi_{t,j})^2 + b_t
 ```
 
-| Type        | Prototype π (5 s, 30 s, 1 min, 5 min, 20 min, 60 min) | Bonus b                                           |
-| ----------- | ----------------------------------------------------- | ------------------------------------------------- |
-| Sprinter    | +3, +2, +1, −1, −2, −3                                | +0.5 if lab VLamax ≥ 0.6 mmol/L/s                 |
-| Puncheur    | 0, +1, +2, +1, −1, −2                                 | —                                                 |
-| Climber     | −3, −2, −1, +1, +2.5, +2                              | +0.5 if body mass ≤ 55 kg                         |
-| Rouleur/TT  | −1, −1, −1, 0, +1.5, +2                               | +0.5 if absolute 20-min W ≥ squad 60th percentile |
-| All-Rounder | 0, 0, 0, 0, 0, 0                                      | —                                                 |
+| Type        | Prototype π (5 s, 30 s, 1 min, 5 min, 20 min, 60 min) | Bonus b                                                     |
+| ----------- | ----------------------------------------------------- | ----------------------------------------------------------- |
+| Sprinter    | +3, +2, +1, −1, −2, −3                                | +0.5 if lab VLamax ≥ 0.6 mmol/L/s                           |
+| Puncheur    | 0, +1, +2, +1, −1, −2                                 | —                                                           |
+| Climber     | −3, −2, −1, +1, +2.5, +2                              | +0.5 if body mass ≤ 55 kg                                   |
+| Rouleur/TT  | −1, −1, −1, 0, +1.5, +2                               | +0.5 if flat-equivalent 20-min W/kg ≥ squad 60th percentile |
+| All-Rounder | 0, 0, 0, 0, 0, 0                                      | —                                                           |
 
 A bonus whose input is missing (no lab test, no weight) is 0.
 
@@ -379,7 +395,7 @@ c_i = \begin{cases} 1.0 & \text{high} \\ 0.5 & \text{low} \end{cases}
 
 - With an override, P = 1 for the chosen type and 0 for the others.
 - An attribute without a rating (e.g. no lab test) drops out and the remaining weights renormalise.
-- For **Rouleur/TT**, the 20 and 60-min shares use the squad rating of **absolute watts** (section 5); every other type's share uses the W/kg rating.
+- For **Rouleur/TT**, the 20 and 60-min shares use the **flat rating** (`flat_rating`, §5.1); every other type's share uses the W/kg rating.
 
 **Weights W (per cent, each type sums to 100)** _(prior, agreed with Kosta)_
 
@@ -389,8 +405,8 @@ c_i = \begin{cases} 1.0 & \text{high} \\ 0.5 & \text{low} \end{cases}
 | 30 s         | 15       | 10       | 5       | 5               | 8           |
 | 1 min        | 15       | 20       | 5       | 5               | 12          |
 | 5 min        | 5        | 20       | 20      | 10              | 15          |
-| 20 min       | 5        | 5        | 25      | 25 (absolute W) | 15          |
-| 60 min       | 5        | 5        | 15      | 20 (absolute W) | 12          |
+| 20 min       | 5        | 5        | 25      | 25 (flat index) | 15          |
+| 60 min       | 5        | 5        | 15      | 20 (flat index) | 12          |
 | Durability   | 25       | 25       | 25      | 25              | 25          |
 | VO2max (lab) | 5        | 5        | 5       | 5               | 5           |
 
@@ -490,7 +506,7 @@ G = \min\!\left(\prod_{y=0}^{\lceil Y \rceil - 1} \bigl(1 + \Delta(a+y,\, t+y)\c
 **Projected CA of the draw.**
 
 1. Every projected value is rated with the active benchmark set.
-2. A Rouleur/TT's absolute 20 and 60-min watts are re-rated within the squad against the other squad riders' current watts.
+2. A Rouleur/TT's projected 20 and 60-min W/kg is also rated on the flat-ground index with her body mass held constant: projected W/kg × (flat_wkg ÷ the W/kg it came from), rated with the same benchmark. PA no longer depends on other riders.
 3. CA is computed with the current type weights (section 10).
 4. Modifiers are added:
    - +0.5 if the lab VO2max rating ≥ 5-min rating + 2.
@@ -713,7 +729,7 @@ From [`TODO.md`](TODO.md); each needs a decision from Kosta before the model cha
 
 - **Durability measure.** Retained % from training rides understates durability. How should it be measured and shown?
 - **PA band for the youngest riders.** The gain caps bind first for them, which narrows the band again instead of widening it.
-- **Rouleur/TT absolute-watts rule.** Rating 20 and 60 min on absolute watts pulls CA down for light riders.
+- **Reference mass for the flat-ground index.** 60 kg for now; confirm, or use the benchmark population's mean body mass.
 - **Readiness minimum.** Whether ≥ 3 readings in 7 days fits every marker, not just HRV.
 - **HRV method.** One morning chest-strap method for the squad; overnight watch HRV is not comparable.
 

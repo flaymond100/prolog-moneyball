@@ -434,23 +434,23 @@ export type Database = {
       }
       ca_weights: {
         Row: {
-          absolute_watts: boolean
           attribute: Database['public']['Enums']['rating_attribute']
+          flat_index: boolean
           rider_type: Database['public']['Enums']['rider_type']
           updated_at: string
           weight: number
         }
         ComputedFields: never
         Insert: {
-          absolute_watts?: boolean
           attribute: Database['public']['Enums']['rating_attribute']
+          flat_index?: boolean
           rider_type: Database['public']['Enums']['rider_type']
           updated_at?: string
           weight: number
         }
         Update: {
-          absolute_watts?: boolean
           attribute?: Database['public']['Enums']['rating_attribute']
+          flat_index?: boolean
           rider_type?: Database['public']['Enums']['rider_type']
           updated_at?: string
           weight?: number
@@ -1264,6 +1264,8 @@ export type Database = {
           computed_at: string
           confidence: Database['public']['Enums']['rating_confidence']
           curve_value: number | null
+          flat_rating: number | null
+          flat_wkg: number | null
           modelled: boolean
           rating: number
           set_id: string
@@ -1280,6 +1282,8 @@ export type Database = {
           computed_at?: string
           confidence: Database['public']['Enums']['rating_confidence']
           curve_value?: number | null
+          flat_rating?: number | null
+          flat_wkg?: number | null
           modelled?: boolean
           rating: number
           set_id: string
@@ -1295,6 +1299,8 @@ export type Database = {
           computed_at?: string
           confidence?: Database['public']['Enums']['rating_confidence']
           curve_value?: number | null
+          flat_rating?: number | null
+          flat_wkg?: number | null
           modelled?: boolean
           rating?: number
           set_id?: string

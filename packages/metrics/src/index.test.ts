@@ -27,6 +27,7 @@ describe('@prolog/metrics', () => {
       'estimateCp60',
       'exactAgeYears',
       'fitOmpd',
+      'flatEquivalentWkg',
       'ftpFrom20Min',
       'ftpFromModel',
       'isMeaningfulChange',

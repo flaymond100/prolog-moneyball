@@ -21,7 +21,7 @@ const PRIORS: RiderTypePriors = {
   tau: 4,
   sprinterBonus: { score: 0.5, vlamaxMin: 0.6 },
   climberBonus: { score: 0.5, massMaxKg: 55 },
-  rouleurTtBonus: { score: 0.5, abs20mPercentileMin: 60 },
+  rouleurTtBonus: { score: 0.5, flat20mPercentileMin: 60 },
 }
 
 // Synthetic riders: ratings for 5 s, 30 s, 1 min, 5 min, 20 min, 60 min.
@@ -33,7 +33,7 @@ const FLAT = [12, 12, 12, 12, 12, 12]
 
 function probs(powerRatings: number[], extra: Partial<RiderTypeInput> = {}, priors = PRIORS) {
   return riderTypeProbs(
-    { powerRatings, vlamax: null, bodyMassKg: null, abs20mSquadPercentile: null, ...extra },
+    { powerRatings, vlamax: null, bodyMassKg: null, flat20mSquadPercentile: null, ...extra },
     priors,
   )
 }
@@ -113,18 +113,18 @@ describe('riderTypeProbs', () => {
     expect(probs(FLAT, { bodyMassKg: 55.1 })).toEqual(base)
   })
 
-  it('adds the Rouleur/TT bonus from the squad’s 60th percentile of absolute 20-min power', () => {
+  it('adds the Rouleur/TT bonus from the squad’s 60th percentile of flat-equivalent 20-min W/kg', () => {
     const base = probs(FLAT)
-    expect(odds(probs(FLAT, { abs20mSquadPercentile: 60 }), 'rouleur_tt')).toBeCloseTo(
+    expect(odds(probs(FLAT, { flat20mSquadPercentile: 60 }), 'rouleur_tt')).toBeCloseTo(
       odds(base, 'rouleur_tt') * oddsGain,
       12,
     )
-    expect(probs(FLAT, { abs20mSquadPercentile: 59.9 })).toEqual(base)
+    expect(probs(FLAT, { flat20mSquadPercentile: 59.9 })).toEqual(base)
   })
 
   it('applies each bonus to its own type only', () => {
     const base = probs(FLAT)
-    const all = probs(FLAT, { vlamax: 0.9, bodyMassKg: 50, abs20mSquadPercentile: 100 })
+    const all = probs(FLAT, { vlamax: 0.9, bodyMassKg: 50, flat20mSquadPercentile: 100 })
     expect(odds(all, 'puncheur')).toBeCloseTo(odds(base, 'puncheur'), 12)
     for (const type of ['sprinter', 'climber', 'rouleur_tt'] as const) {
       expect(odds(all, type)).toBeCloseTo(odds(base, type) * oddsGain, 12)

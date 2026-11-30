@@ -84,7 +84,9 @@ export class SupabaseCaStore implements CaStore {
     return rows(
       await this.db
         .from('rider_ratings')
-        .select('athlete_id, attribute, value, rating, confidence, watts, watts_squad_rating')
+        .select(
+          'athlete_id, attribute, value, rating, confidence, modelled, curve_value, flat_wkg, flat_rating',
+        )
         .eq('as_of', asOf)
         .eq('set_id', setId)
         .overrideTypes<RatedAttribute[], { merge: false }>(),
@@ -97,12 +99,12 @@ export class SupabaseCaStore implements CaStore {
       rider_type: RiderType
       attribute: string
       weight: number
-      absolute_watts: boolean
+      flat_index: boolean
     }
     const weights = rows(
       await this.db
         .from('ca_weights')
-        .select('rider_type, attribute, weight, absolute_watts')
+        .select('rider_type, attribute, weight, flat_index')
         .overrideTypes<WeightRow[], { merge: false }>(),
       'read CA weights',
     )
@@ -110,7 +112,7 @@ export class SupabaseCaStore implements CaStore {
       riderType: row.rider_type,
       attribute: row.attribute,
       weight: row.weight,
-      absoluteWatts: row.absolute_watts,
+      flatIndex: row.flat_index,
     }))
   }
 
