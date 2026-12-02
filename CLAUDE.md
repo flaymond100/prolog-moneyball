@@ -24,7 +24,7 @@ packages/metrics    pure TS formulas, no IO — shared by the app and Edge Funct
 packages/types      generated DB types + zod schemas
 supabase/           migrations, Edge Functions, seed.sql, pgTAP tests
 supabase/functions  pnpm workspace @prolog/functions; _shared/ uses web-standard APIs only, tested with Vitest
-docs/               knowledge-base.md, metrics.md (formulas as implemented), TODO.md, privacy.md, dpia.md, runbook.md
+docs/               knowledge-base.md, metrics/ (one page per metric: meaning, worked examples, formulas as implemented), TODO.md, runbook.md, intervals-api.md; privacy.md and dpia.md to come (TODO 8.6)
 ```
 
 ## Commands
@@ -55,7 +55,7 @@ Supabase commands (from Phase 2): `supabase start`, `supabase db diff`, `supabas
 
 - **Never commit secrets.** Not in the repo, the client bundle or `cron.job` SQL. The client only ever gets `VITE_SUPABASE_URL` and the publishable key. The service role key never leaves Supabase and CI secrets.
 - **Schema changes only via migrations** in `supabase/migrations`. Never edit the remote database by hand. Regenerate DB types after every migration; CI fails on stale types.
-- **Formulas only in `packages/metrics`**, as pure functions on plain arrays/values, with unit tests at 100% branch coverage.
+- **Formulas only in `packages/metrics`**, as pure functions on plain arrays/values, with unit tests at 100% branch coverage. When a formula, prior or nightly job changes what a number means, update its page in `docs/metrics/` (and the in-app Metrics Guide) in the same PR, and recompute any worked example it affects.
 - **Priors only in seed tables.** Every number marked `[prior]` in the knowledge base goes into a seed table (`benchmark_points`, `ca_weights`, `model_priors`, …), never hard-coded. Never invent a formula or threshold — if something is missing, stop and ask.
 - **British spelling in UI copy** (organisation, colour, analyse, programme, normalise). Title Case for headings, buttons and navigation labels; sentence case for body text. Dates as 19 October 2026.
 - **Privacy:** cycle data and medical markers are `medical`-only with active consent and never appear in squad tables, scatter, compare or exports (knowledge base §11).

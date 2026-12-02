@@ -1,5 +1,7 @@
 # Metrics v2: Build Guide for the Coding Agent
 
+> **Completed.** Tasks 12.0–12.10 are merged (TODO Phase 12). This guide is kept as a record of the run. `docs/metrics.md`, which it refers to, has since been split into [`docs/metrics/`](metrics/README.md); the section numbers below point to the old single file.
+
 Prepared on 30 November 2026 from the metrics review. It turns the review's changes into tasks that an agent in VS Code (Claude Code, GitHub Copilot agent mode or similar) can run from start to finish without stopping for questions.
 
 **Kosta: check section 2 before you start the run.** Every default there flows into the knowledge base in task 12.0. Change a value in this file first if you disagree with it.
