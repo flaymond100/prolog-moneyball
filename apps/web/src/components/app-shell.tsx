@@ -8,6 +8,7 @@ import {
   Database,
   FlaskConical,
   GitCompareArrows,
+  LibraryBig,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
@@ -40,6 +41,7 @@ interface NavItem {
     | '/roster'
     | '/live'
     | '/guide'
+    | '/docs'
   label: string
   icon: LucideIcon
 }
@@ -58,6 +60,8 @@ const NAV: readonly NavItem[] = [
   { to: '/live', label: 'Live Data', icon: Database },
   // What each metric means and how it is calculated.
   { to: '/guide', label: 'Metrics Guide', icon: BookOpen },
+  // The metrics documentation: meaning, worked examples and formulas (docs/metrics).
+  { to: '/docs', label: 'Documentation', icon: LibraryBig },
 ]
 
 // The menu's collapsed state is a per-browser convenience; storage may be unavailable.

@@ -76,3 +76,5 @@ Ratings feed rider type and CA; CA feeds PA. Training load, readiness and the th
 ## Keeping These Pages Up to Date
 
 These pages document formulas **as implemented**. When a change to `packages/metrics`, a seed table or a nightly job changes what a number means, update the matching page in the same PR, and the in-app Metrics Guide (`apps/web/src/pages/guide.tsx`) where it explains the same thing. Recompute any worked example the change affects.
+
+The dashboard shows these same files under **Documentation** (`apps/web/src/pages/docs.tsx`), bundled at build time, so a merged change here reaches the app with the next deploy. Links between pages and `#anchors` work in both places; links to other repo files open on GitHub. A new page needs no code change: name it `NN-slug.md` and it appears in the app at `#/docs/slug`.

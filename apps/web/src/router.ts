@@ -3,6 +3,7 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  lazyRouteComponent,
   Outlet,
   redirect,
 } from '@tanstack/react-router'
@@ -124,6 +125,22 @@ const guideRoute = createRoute({
   component: GuidePage,
 })
 
+// The metrics documentation (docs/metrics/*.md). Loaded on first visit, as the
+// Markdown, KaTeX and Mermaid code is only needed here.
+const DocsPage = lazyRouteComponent(() => import('@/pages/docs.tsx'), 'DocsPage')
+
+const docsRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/docs',
+  component: DocsPage,
+})
+
+const docsPageRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/docs/$page',
+  component: DocsPage,
+})
+
 const riderRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/riders/$riderId',
@@ -149,6 +166,8 @@ const routeTree = rootRoute.addChildren([
     rosterRoute,
     liveRoute,
     guideRoute,
+    docsRoute,
+    docsPageRoute,
   ]),
   paletteRoute,
 ])

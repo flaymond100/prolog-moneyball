@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Link } from '@tanstack/react-router'
 import { RatingChip } from '@/components/rating-chip.tsx'
 import { priorValue, useGuideModel, type GuideModel } from '@/data/guide.ts'
 import { ATTRIBUTES, attributeMeta, RIDER_TYPE_LABELS, RIDER_TYPES } from '@/data/labels.ts'
@@ -283,7 +284,12 @@ export function GuidePage() {
         <p className="max-w-3xl text-sm text-muted-foreground">
           What each metric means and how the dashboard calculates it. The numbers in the tables are
           read from the database, so they always match what the models use
-          {model?.benchmarkSet ? ` (benchmark set: ${model.benchmarkSet})` : ''}.
+          {model?.benchmarkSet ? ` (benchmark set: ${model.benchmarkSet})` : ''}. For worked
+          examples and how to read each number, see the{' '}
+          <Link to="/docs" className="font-medium text-rider-a-ink underline underline-offset-2">
+            Documentation
+          </Link>
+          .
         </p>
         {isError && (
           <p role="alert" className="text-sm text-rating-band-1">
