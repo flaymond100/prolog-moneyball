@@ -118,26 +118,44 @@ const rosterRoute = createRoute({
   component: RosterPage,
 })
 
+// The public demo (VITE_DEMO=1) leaves out the Metrics Guide and the
+// documentation: their links are hidden and their paths go to Squad. Checked on
+// the env value itself so the demo build drops the documentation chunk.
+const IS_DEMO = import.meta.env.VITE_DEMO === '1'
+
+function notInDemo() {
+  if (IS_DEMO) {
+    // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router redirects by throwing
+    throw redirect({ to: '/squad', replace: true })
+  }
+}
+
 // What each metric means and how it is calculated (KB §6–10).
 const guideRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/guide',
+  beforeLoad: notInDemo,
   component: GuidePage,
 })
 
 // The metrics documentation (docs/metrics/*.md). Loaded on first visit, as the
 // Markdown, KaTeX and Mermaid code is only needed here.
-const DocsPage = lazyRouteComponent(() => import('@/pages/docs.tsx'), 'DocsPage')
+const DocsPage =
+  import.meta.env.VITE_DEMO === '1'
+    ? NotFoundPage
+    : lazyRouteComponent(() => import('@/pages/docs.tsx'), 'DocsPage')
 
 const docsRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/docs',
+  beforeLoad: notInDemo,
   component: DocsPage,
 })
 
 const docsPageRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/docs/$page',
+  beforeLoad: notInDemo,
   component: DocsPage,
 })
 

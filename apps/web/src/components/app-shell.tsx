@@ -48,8 +48,11 @@ interface NavItem {
   icon: LucideIcon
 }
 
+// The public demo leaves out the Metrics Guide and the documentation.
+const DEMO_HIDDEN: ReadonlySet<NavItem['to']> = new Set(['/guide', '/docs'])
+
 // Navigation order from KB §12.
-const NAV: readonly NavItem[] = [
+const ALL_NAV: readonly NavItem[] = [
   { to: '/squad', label: 'Squad', icon: Users },
   { to: '/form', label: 'Form', icon: Activity },
   { to: '/compare', label: 'Compare', icon: GitCompareArrows },
@@ -65,6 +68,8 @@ const NAV: readonly NavItem[] = [
   // The metrics documentation: meaning, worked examples and formulas (docs/metrics).
   { to: '/docs', label: 'Documentation', icon: LibraryBig },
 ]
+
+const NAV = DEMO ? ALL_NAV.filter((item) => !DEMO_HIDDEN.has(item.to)) : ALL_NAV
 
 // The menu's collapsed state is a per-browser convenience; storage may be unavailable.
 const COLLAPSED_KEY = 'prolog-moneyball-sidebar-collapsed'
