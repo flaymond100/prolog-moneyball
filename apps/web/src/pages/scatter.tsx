@@ -156,7 +156,7 @@ export function ScatterPage() {
   }
 
   const sliderStyle = {
-    fillerColor: 'rgb(98 80 214 / 0.12)',
+    fillerColor: t.accentFill,
     borderColor: t.grid,
     backgroundColor: 'transparent',
     handleStyle: { color: t.muted, borderColor: t.surface },

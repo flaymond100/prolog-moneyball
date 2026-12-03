@@ -87,6 +87,31 @@ test('staff: role-aware settings follow the real role', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'PA Priors' })).toBeVisible()
 })
 
+test('staff: the top bar switches theme and remembers it after reload', async ({ page }) => {
+  await signedIn(page)
+  await staffRow(page, 'coach')
+  await page.goto('#/docs')
+
+  const toggle = page.getByRole('banner').getByRole('button', { name: 'Dark Mode' })
+  const diagram = page.locator('.docs-prose svg[id^="mermaid-"]')
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await expect(diagram).toHaveAttribute('id', /-neutral$/)
+  await toggle.press('Enter')
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
+  await expect(diagram).toHaveAttribute('id', /-dark$/)
+
+  await page.reload()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await expect(diagram).toHaveAttribute('id', /-dark$/)
+  await toggle.click()
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light')
+  await expect(diagram).toHaveAttribute('id', /-neutral$/)
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(toggle).toBeInViewport({ ratio: 1 })
+})
+
 test('staff: a rider profile shows the 60-day threshold card', async ({ page }) => {
   await signedIn(page)
   await staffRow(page, 'coach')

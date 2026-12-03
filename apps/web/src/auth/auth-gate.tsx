@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button.tsx'
 import { AppShell } from '@/components/app-shell.tsx'
+import { ThemeToggle } from '@/components/theme-toggle.tsx'
 import { useAuth } from '@/auth/auth-context.ts'
 import prologLogo from '@/assets/prolog-logo.svg'
 
@@ -43,18 +44,23 @@ export function AuthGate() {
 
 function Screen({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <main
-      aria-label="PROLOG Team Dashboard"
-      className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 px-4 text-sm"
-    >
-      <img
-        src={prologLogo}
-        alt="PROLOG Audare Cycling Team"
-        className="mb-2 h-10 w-auto self-start"
-      />
-      <h1 className="text-xl font-semibold">{title}</h1>
-      {children}
-    </main>
+    <>
+      <header className="absolute top-2.5 right-4 sm:right-6">
+        <ThemeToggle />
+      </header>
+      <main
+        aria-label="PROLOG Team Dashboard"
+        className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 px-4 text-sm"
+      >
+        <img
+          src={prologLogo}
+          alt="PROLOG Audare Cycling Team"
+          className="mb-2 h-10 w-auto self-start"
+        />
+        <h1 className="text-xl font-semibold">{title}</h1>
+        {children}
+      </main>
+    </>
   )
 }
 

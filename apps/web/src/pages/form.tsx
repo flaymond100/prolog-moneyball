@@ -57,7 +57,7 @@ function LnRmssdBand({ rider }: { rider: Rider }) {
         itemStyle: { color: t.series[0] },
         markArea: {
           silent: true,
-          itemStyle: { color: 'rgb(98 80 214 / 0.10)' },
+          itemStyle: { color: t.accentFill },
           data: [[{ yAxis: lower }, { yAxis: upper }]],
         },
         markLine: {

@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useDarkTheme } from '@/data/theme-store.ts'
 
 export interface ChartTokens {
   series: [string, string, string, string, string]
@@ -11,6 +11,7 @@ export interface ChartTokens {
   text: string
   muted: string
   surface: string
+  accentFill: string
 }
 
 const FALLBACK: ChartTokens = {
@@ -24,32 +25,33 @@ const FALLBACK: ChartTokens = {
   text: '#1d1b30',
   muted: '#5f5d75',
   surface: '#ffffff',
+  accentFill: 'rgba(98, 80, 214, 0.12)',
 }
 
 /** Theme colours from the CSS tokens in index.css, so charts follow the design system. */
 export function useChartTokens(): ChartTokens {
-  return useMemo(() => {
-    const css = getComputedStyle(document.documentElement)
-    const get = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback
-    return {
-      series: [
-        get('--chart-1', FALLBACK.series[0]),
-        get('--chart-2', FALLBACK.series[1]),
-        get('--chart-3', FALLBACK.series[2]),
-        get('--chart-4', FALLBACK.series[3]),
-        get('--chart-5', FALLBACK.series[4]),
-      ],
-      riderA: get('--rider-a', FALLBACK.riderA),
-      riderB: get('--rider-b', FALLBACK.riderB),
-      riderC: get('--rider-c', FALLBACK.riderC),
-      riderD: get('--rider-d', FALLBACK.riderD),
-      reference: get('--chart-reference', FALLBACK.reference),
-      grid: get('--chart-grid', FALLBACK.grid),
-      text: get('--foreground', FALLBACK.text),
-      muted: get('--muted-foreground', FALLBACK.muted),
-      surface: get('--card', FALLBACK.surface),
-    }
-  }, [])
+  useDarkTheme() // Re-read the CSS tokens when the theme changes.
+  const css = getComputedStyle(document.documentElement)
+  const get = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback
+  return {
+    series: [
+      get('--chart-1', FALLBACK.series[0]),
+      get('--chart-2', FALLBACK.series[1]),
+      get('--chart-3', FALLBACK.series[2]),
+      get('--chart-4', FALLBACK.series[3]),
+      get('--chart-5', FALLBACK.series[4]),
+    ],
+    riderA: get('--rider-a', FALLBACK.riderA),
+    riderB: get('--rider-b', FALLBACK.riderB),
+    riderC: get('--rider-c', FALLBACK.riderC),
+    riderD: get('--rider-d', FALLBACK.riderD),
+    reference: get('--chart-reference', FALLBACK.reference),
+    grid: get('--chart-grid', FALLBACK.grid),
+    text: get('--foreground', FALLBACK.text),
+    muted: get('--muted-foreground', FALLBACK.muted),
+    surface: get('--card', FALLBACK.surface),
+    accentFill: get('--chart-accent-fill', FALLBACK.accentFill),
+  }
 }
 
 /** Shared tooltip look: card surface, text tokens, no series-coloured text. */

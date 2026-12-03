@@ -13,6 +13,8 @@ on:
     paths:
       - 'apps/web/**'
       - 'packages/**'
+      # Bundled into the app's Documentation view (apps/web/src/data/docs.ts).
+      - 'docs/metrics/**'
       - 'pnpm-lock.yaml'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
