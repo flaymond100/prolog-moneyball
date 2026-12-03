@@ -262,7 +262,9 @@ export function TerrainMap({ rider }: { rider: Rider }) {
             <li
               key={type}
               className="flex flex-col items-center justify-end gap-1 rounded-sm border p-2 text-center"
-              style={{ backgroundColor: `rgb(98 80 214 / ${Math.max(0.04, p * 0.5)})` }}
+              style={{
+                backgroundColor: `color-mix(in srgb, var(--violet) ${Math.max(4, p * 50)}%, transparent)`,
+              }}
             >
               <span className={`text-sm font-semibold ${p > 0.5 ? 'text-foreground' : ''}`}>
                 {formatPercent(p)}

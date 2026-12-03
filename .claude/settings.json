@@ -1,1 +1,19 @@
-{ "permissions": { "allow": ["Bash(gh pr merge:*)"] } }
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh pr merge:*)",
+      "Bash(yes)",
+      "Bash(VITE_DEMO=1 VITE_BASE_PATH=/demo/ VITE_SUPABASE_URL= VITE_SUPABASE_PUBLISHABLE_KEY= npx vite build --outDir dist-demo --emptyOutDir)",
+      "Bash(VITE_BASE_PATH=/ npx vite build --outDir /private/tmp/claude-501/-Users-prln255-prolog-moneyball/ae6d3090-4898-45ec-90dd-d804be7cf21e/scratchpad/dist-live --emptyOutDir)",
+      "Bash(node /private/tmp/claude-501/-Users-prln255-prolog-moneyball/ae6d3090-4898-45ec-90dd-d804be7cf21e/scratchpad/demo-shots.cjs /private/tmp/claude-501/-Users-prln255-prolog-moneyball/ae6d3090-4898-45ec-90dd-d804be7cf21e/scratchpad)",
+      "Bash(VITE_BASE_PATH=/ pnpm --filter @prolog/web build)",
+      "Bash(VITE_BASE_PATH=/demo/ VITE_DEMO=1 VITE_SUPABASE_URL= VITE_SUPABASE_PUBLISHABLE_KEY= pnpm --filter @prolog/web exec vite build --outDir dist/demo --emptyOutDir)",
+      "Bash(curl -s -o /dev/null -w \"demo %{http_code}\\\\n\" https://app.prolog-cycling.com/demo/)",
+      "Bash(curl -s https://app.prolog-cycling.com/demo/)",
+      "Bash(curl -s -o /dev/null -w \"live %{http_code}\\\\n\" https://app.prolog-cycling.com/)",
+      "Bash(grep -E '^\\(tsx|vite-node\\)$')",
+      "Bash(node --experimental-strip-types --no-warnings examples.ts)",
+      "Bash(grep -rhoE \"title=\\\\\"[A-Z][^\\\\\"]{2,40}\\\\\"\" apps/web/src/pages apps/web/src/components)"
+    ]
+  }
+}

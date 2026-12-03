@@ -7,6 +7,7 @@ import rehypeSlug from 'rehype-slug'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import { DOC_PAGES, docPage, resolveDocLink } from '@/data/docs.ts'
+import { useDarkTheme } from '@/data/theme-store.ts'
 import { cn } from '@/lib/utils.ts'
 
 // Documentation (requested by Kosta, 2 December 2026): docs/metrics/*.md shown
@@ -15,35 +16,34 @@ import { cn } from '@/lib/utils.ts'
 // KaTeX and ```mermaid blocks with Mermaid, loaded only when a page has one.
 
 function MermaidDiagram({ code }: { code: string }) {
-  const id = `mermaid-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
-  const [svg, setSvg] = useState<string | null>(null)
-  const [failed, setFailed] = useState(false)
+  const theme = useDarkTheme() ? 'dark' : 'neutral'
+  const id = `mermaid-${useId().replace(/[^a-zA-Z0-9]/g, '')}-${theme}`
+  const [diagram, setDiagram] = useState<{ id: string; svg: string | null } | null>(null)
 
   useEffect(() => {
     let cancelled = false
     import('mermaid')
       .then(async ({ default: mermaid }) => {
-        mermaid.initialize({ startOnLoad: false, theme: 'neutral', fontFamily: 'inherit' })
+        mermaid.initialize({ startOnLoad: false, theme, fontFamily: 'inherit' })
         const result = await mermaid.render(id, code)
-        if (!cancelled) setSvg(result.svg)
+        if (!cancelled) setDiagram({ id, svg: result.svg })
       })
       .catch(() => {
-        if (!cancelled) setFailed(true)
+        if (!cancelled) setDiagram({ id, svg: null })
       })
     return () => {
       cancelled = true
     }
-  }, [code, id])
+  }, [code, id, theme])
 
-  if (svg === null || failed) {
-    return <pre className={cn(!failed && 'animate-pulse')}>{code}</pre>
-  }
+  if (diagram?.id !== id) return <pre className="animate-pulse">{code}</pre>
+  if (diagram.svg === null) return <pre>{code}</pre>
   // Mermaid sanitises its own output (securityLevel 'strict', the default),
   // and the diagram source is a file in this repo.
   return (
     <div
       className="not-prose my-4 flex justify-center overflow-x-auto"
-      dangerouslySetInnerHTML={{ __html: svg }}
+      dangerouslySetInnerHTML={{ __html: diagram.svg }}
     />
   )
 }

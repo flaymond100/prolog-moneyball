@@ -9,6 +9,7 @@ import {
   FlaskConical,
   GitCompareArrows,
   LibraryBig,
+  LogOut,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
@@ -19,6 +20,7 @@ import { useAuth } from '@/auth/auth-context.ts'
 import prologLogo from '@/assets/prolog-logo.svg'
 import prologMark from '@/assets/prolog-mark.svg'
 import { SyncBanner } from '@/components/sync-banner.tsx'
+import { ThemeToggle } from '@/components/theme-toggle.tsx'
 import { SquadGate } from '@/components/view-state.tsx'
 import { Badge } from '@/components/ui/badge.tsx'
 import { Button } from '@/components/ui/button.tsx'
@@ -176,30 +178,34 @@ export function AppShell() {
         </div>
       </nav>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b bg-card/90 px-6 text-sm backdrop-blur">
-          <span className="text-muted-foreground">
+      <div className="@container flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-card/90 px-2 text-sm backdrop-blur @lg:px-6">
+          <span className="hidden min-w-0 truncate text-muted-foreground @xl:inline">
             As of{' '}
             {formatDate(
               supabase ? new Date().toISOString().slice(0, 10) : DEMO ? DEMO_AS_OF : MOCK_AS_OF,
             )}
           </span>
-          <div className="flex items-center gap-3">
+          <div className="ml-auto flex min-w-0 items-center gap-2 @lg:gap-3">
             {ratingMode === 'squad' && (
-              <Link to="/settings" title="Change in Settings → Benchmark Set">
+              <Link
+                to="/settings"
+                title="Change in Settings → Benchmark Set"
+                className="hidden @lg:block"
+              >
                 <Badge variant="secondary">Squad-Relative Ratings</Badge>
               </Link>
             )}
             {mock ? (
               // Dev build on mock data: preview what each role sees.
-              <label className="flex items-center gap-2 text-muted-foreground">
-                Viewing As
+              <label className="flex min-w-0 items-center gap-2 text-muted-foreground">
+                <span className="sr-only @md:not-sr-only @md:whitespace-nowrap">Viewing As</span>
                 <select
                   value={role}
                   onChange={(e) => {
                     setRole(e.target.value as StaffRole)
                   }}
-                  className="h-7 rounded-md border bg-transparent px-1.5 text-sm text-foreground"
+                  className="h-7 min-w-0 max-w-full rounded-md border bg-transparent px-1.5 text-sm text-foreground"
                 >
                   {(Object.keys(ROLE_LABELS) as StaffRole[]).map((r) => (
                     <option key={r} value={r}>
@@ -210,11 +216,18 @@ export function AppShell() {
               </label>
             ) : (
               <>
-                <span className="text-muted-foreground">
+                <span className="hidden truncate text-muted-foreground @md:inline">
                   {state.status === 'staff' && state.email} · {ROLE_LABELS[role]}
                 </span>
-                <Button variant="outline" size="xs" onClick={() => void signOut()}>
-                  Sign Out
+                <Button
+                  variant="outline"
+                  size="xs"
+                  aria-label="Sign Out"
+                  title="Sign Out"
+                  onClick={() => void signOut()}
+                >
+                  <LogOut className="@3xs:hidden" aria-hidden="true" />
+                  <span className="hidden @3xs:inline">Sign Out</span>
                 </Button>
               </>
             )}
@@ -222,6 +235,7 @@ export function AppShell() {
               (DEMO ? (
                 <Badge
                   variant="outline"
+                  className="hidden @3xs:inline-flex"
                   title="Fictional riders from the synthetic seed; entries last for this visit only"
                 >
                   Demo: Fictional Riders
@@ -229,11 +243,13 @@ export function AppShell() {
               ) : (
                 <Badge
                   variant="outline"
+                  className="hidden @3xs:inline-flex"
                   title="Synthetic riders; ratings and models are fixed values"
                 >
                   Mock Data
                 </Badge>
               ))}
+            <ThemeToggle />
           </div>
         </header>
         <SyncBanner />
