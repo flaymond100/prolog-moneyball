@@ -48,8 +48,8 @@ interface NavItem {
   icon: LucideIcon
 }
 
-// The public demo leaves out the Metrics Guide and the documentation.
-const DEMO_HIDDEN: ReadonlySet<NavItem['to']> = new Set(['/guide', '/docs'])
+// The public demo leaves out the Metrics Guide.
+const DEMO_HIDDEN: ReadonlySet<NavItem['to']> = new Set(['/guide'])
 
 // Navigation order from KB §12.
 const ALL_NAV: readonly NavItem[] = [
