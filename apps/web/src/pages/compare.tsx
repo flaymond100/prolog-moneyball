@@ -1,6 +1,7 @@
 import { best, mean, retainedPct } from '@prolog/metrics'
 import { getRouteApi } from '@tanstack/react-router'
 import type { EChartsOption } from 'echarts'
+import { format } from 'echarts/core'
 import { Plus, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Chart } from '@/components/chart.tsx'
@@ -14,7 +15,7 @@ import {
   SelectValue,
 } from '@/components/ui/select.tsx'
 import { ATTRIBUTES } from '@/data/labels.ts'
-import { PRO_MEAN_RATING } from '@/data/mock/benchmarks.ts'
+import { MOCK_PRO_MEAN_WKG, PRO_MEAN_RATING } from '@/data/mock/benchmarks.ts'
 import { useSquad } from '@/data/queries.ts'
 import type { AttributeId, Rider } from '@/data/types.ts'
 import { axisStyle, tooltipStyle, useChartTokens, type ChartTokens } from '@/lib/chart-theme.ts'
@@ -110,9 +111,11 @@ function RiderPicker({
   )
 }
 
+/** One radar polygon; `details` is the tooltip text per axis, in axis order. */
 function line(
   name: string,
   value: number[],
+  details: string[],
   color: string,
   type: 'solid' | 'dashed' | 'dotted',
   area = false,
@@ -120,6 +123,7 @@ function line(
   return {
     name,
     value,
+    details,
     symbol: 'circle',
     symbolSize: 6,
     lineStyle: { width: 2, color, type },
@@ -128,34 +132,72 @@ function line(
   }
 }
 
+/** Tooltip listing each axis with the polygon's own text for it. */
+function radarTooltip(t: ChartTokens, axes: readonly string[]): EChartsOption['tooltip'] {
+  return {
+    trigger: 'item',
+    ...tooltipStyle(t),
+    formatter: (p) => {
+      const item = Array.isArray(p) ? p[0] : p
+      const d = item?.data as { name: string; details: string[] } | undefined
+      if (!d) return ''
+      return [
+        `<strong>${format.encodeHTML(d.name)}</strong>`,
+        ...axes.map((axis, i) => `${axis}: ${d.details[i] ?? '–'}`),
+      ].join('<br/>')
+    },
+  }
+}
+
 const LEGEND = { top: 0, left: 0, itemWidth: 16, itemHeight: 2 } as const
 
+/** The W/kg radar: 1–20 ratings, with the measured W/kg in the tooltip. */
 function radarOption(
   t: ChartTokens,
   picks: readonly Pick[],
   squad: Rider[],
   show: References,
 ): EChartsOption {
+  const rated = (rating: number | null, wkg: number | null) =>
+    rating === null ? '–' : `${formatNumber(rating, 1)} (${formatNumber(wkg, 2)} W/kg)`
+  const riderDetails = (r: Rider) =>
+    RADAR_ATTRIBUTES.map((a) => rated(r.attributes[a.id].rating, r.attributes[a.id].value))
+  const summaryDetails = (values: number[]) => values.map((x) => formatNumber(x, 1))
+  const squadMean = squadSummary(squad, mean)
+  const squadBest = squadSummary(squad, best)
+  const pro = RADAR_ATTRIBUTES.map(() => PRO_MEAN_RATING)
+  const proDetails = RADAR_ATTRIBUTES.map((a) => {
+    const wkg = MOCK_PRO_MEAN_WKG.find((b) => b.secs === a.secs)?.wkg ?? null
+    return rated(PRO_MEAN_RATING, wkg)
+  })
+
   // Riders in colour; the references stay neutral so they never look like a rider.
   const data = [
-    ...picks.map((p) => line(p.rider.name, ratings(p.rider), slotColor(t, p.slot), 'solid', true)),
-    ...(show.mean ? [line('Squad Mean', squadSummary(squad, mean), t.reference, 'dotted')] : []),
-    ...(show.best ? [line('Squad Best', squadSummary(squad, best), t.reference, 'dashed')] : []),
-    ...(show.pro
-      ? [
-          line(
-            'Pro Mean',
-            RADAR_ATTRIBUTES.map(() => PRO_MEAN_RATING),
-            t.text,
-            'dashed',
-          ),
-        ]
+    ...picks.map((p) =>
+      line(
+        p.rider.name,
+        ratings(p.rider),
+        riderDetails(p.rider),
+        slotColor(t, p.slot),
+        'solid',
+        true,
+      ),
+    ),
+    ...(show.mean
+      ? [line('Squad Mean', squadMean, summaryDetails(squadMean), t.reference, 'dotted')]
       : []),
+    ...(show.best
+      ? [line('Squad Best', squadBest, summaryDetails(squadBest), t.reference, 'dashed')]
+      : []),
+    ...(show.pro ? [line('Pro Mean', pro, proDetails, t.text, 'dashed')] : []),
   ]
 
   return {
     legend: { ...LEGEND, textStyle: { color: t.muted } },
-    tooltip: { trigger: 'item', ...tooltipStyle(t) },
+    tooltip: radarTooltip(
+      t,
+      RADAR_ATTRIBUTES.map((a) => a.shortLabel),
+    ),
     radar: {
       center: ['50%', '56%'],
       radius: '74%',
@@ -171,9 +213,11 @@ function radarOption(
 }
 
 /**
- * Until ratings exist (TODO 7.1), the radar compares measured values instead:
- * each power duration as a percentage of the squad's best value for it. Only
- * durations someone in the squad has a value for are plotted.
+ * Measured values: each power duration as a percentage of the squad's best
+ * value for it, with the value itself in the tooltip. Used in the W view (W
+ * ratings are squad ranks, so a radar of them only shows the order) and in
+ * W/kg until ratings exist. Only durations someone in the squad has a value
+ * for are plotted.
  */
 function valueRadarOption(
   t: ChartTokens,
@@ -185,22 +229,32 @@ function valueRadarOption(
   const v = (r: Rider, id: AttributeId) => attributeValue(r, id, unit)
   const attrs = RADAR_ATTRIBUTES.filter((attr) => best(squad.map((r) => v(r, attr.id))) !== null)
   const squadBest = attrs.map((attr) => best(squad.map((r) => v(r, attr.id))) ?? 1)
-  const share = (values: (number | null)[]) =>
-    values.map((x, i) => (x === null ? 0 : Math.round((x / (squadBest[i] ?? 1)) * 1000) / 10))
-  const of = (r: Rider) => share(attrs.map((attr) => v(r, attr.id)))
-  const squadMean = share(attrs.map((attr) => mean(squad.map((r) => v(r, attr.id)))))
+  const pct = (x: number | null, i: number) =>
+    x === null ? 0 : Math.round((x / (squadBest[i] ?? 1)) * 1000) / 10
+  const details = (values: (number | null)[]) =>
+    values.map((x, i) => {
+      if (x === null) return '–'
+      const { unit: u, decimals } = attributeUnit(attrs[i]?.id ?? 'p5s', unit)
+      return `${formatNumber(x, decimals)} ${u} (${formatNumber(pct(x, i), 0)}% of squad best)`
+    })
+  const series = (name: string, values: (number | null)[], color: string, area: boolean) =>
+    line(name, values.map(pct), details(values), color, area ? 'solid' : 'dotted', area)
+  const riderValues = (r: Rider) => attrs.map((attr) => v(r, attr.id))
+  const meanValues = attrs.map((attr) => mean(squad.map((r) => v(r, attr.id))))
 
   // Start the scale below the lowest share so small differences stay visible.
-  const lowest = Math.min(...picks.flatMap((p) => of(p.rider)), ...(show.mean ? squadMean : []))
+  const lowest = Math.min(
+    ...picks.flatMap((p) => riderValues(p.rider).map(pct)),
+    ...(show.mean ? meanValues.map(pct) : []),
+  )
   const min = Math.max(0, Math.floor((lowest - 10) / 10) * 10)
 
   return {
     legend: { ...LEGEND, textStyle: { color: t.muted } },
-    tooltip: {
-      trigger: 'item',
-      ...tooltipStyle(t),
-      valueFormatter: (x) => (typeof x === 'number' ? `${formatNumber(x, 1)}% of squad best` : '–'),
-    },
+    tooltip: radarTooltip(
+      t,
+      attrs.map((a) => a.shortLabel),
+    ),
     radar: {
       center: ['50%', '56%'],
       radius: '74%',
@@ -215,8 +269,19 @@ function valueRadarOption(
       {
         type: 'radar',
         data: [
-          ...picks.map((p) => line(p.rider.name, of(p.rider), slotColor(t, p.slot), 'solid', true)),
-          ...(show.mean ? [line('Squad Mean', squadMean, t.reference, 'dotted')] : []),
+          ...picks.map((p) =>
+            series(p.rider.name, riderValues(p.rider), slotColor(t, p.slot), true),
+          ),
+          ...(show.mean ? [series('Squad Mean', meanValues, t.reference, false)] : []),
+          // The squad best is the outer ring (100%) on every axis.
+          ...(show.best
+            ? [
+                {
+                  ...series('Squad Best', squadBest, t.reference, false),
+                  lineStyle: { width: 2, color: t.reference, type: 'dashed' as const },
+                },
+              ]
+            : []),
         ],
         emphasis: { focus: 'self' },
       },
@@ -575,7 +640,7 @@ export function ComparePage() {
                 setShow((s) => ({ ...s, best: b }))
               }}
             />
-            {/* The pro benchmarks are W/kg; W ratings are squad ranks. */}
+            {/* The pro benchmarks are W/kg; the W radar shows watts. */}
             {unit === 'wkg' && (
               <Toggle
                 label="Show Pro Mean"
@@ -591,20 +656,18 @@ export function ComparePage() {
           {/* Three or four riders need the full width for the table. */}
           <div className={cn('grid gap-4', picks.length === 2 && 'lg:grid-cols-2')}>
             <Panel title="Attributes">
-              {picks.some((p) => hasRatings(p.rider)) ? (
+              {unit === 'wkg' && picks.some((p) => hasRatings(p.rider)) ? (
                 <Chart
-                  option={radarOption(t, picks, riders, {
-                    ...show,
-                    pro: show.pro && unit === 'wkg',
-                  })}
+                  option={radarOption(t, picks, riders, show)}
                   height={360}
                   label={`Radar of ${names} on the 1–20 scale for the six power durations`}
                 />
               ) : (
                 <>
                   <p className="mb-2 text-xs text-muted-foreground">
-                    Best power over 84 days as a share of the squad best (100%), until 1–20 ratings
-                    are calculated.
+                    {unit === 'w'
+                      ? 'Best power over 84 days in watts, as a share of the squad best (100%).'
+                      : 'Best power over 84 days as a share of the squad best (100%), until 1–20 ratings are calculated.'}
                   </p>
                   <Chart
                     option={valueRadarOption(t, picks, riders, unit, show)}

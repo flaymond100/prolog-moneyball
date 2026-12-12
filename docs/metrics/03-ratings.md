@@ -134,6 +134,7 @@ p = \frac{\text{rank}-1}{n-1}
 - With fewer than two riders there is no squad rating.
 - Only riders in the **Squad** cohort are ranked. Prospects and alumni get no squad rating and never move anyone else's. A rider without a profile counts as Squad.
 - The W view needs no body weight, so riders without one are rated too. It has no 28-day arrow and no pro mean.
+- In the W view, the Compare radar shows each rider's watts as a percentage of the squad best for that duration, with the watts in the tooltip. A radar of squad ranks would only show the order, and the squad mean and best of ranks would sit at the same points for every squad.
 - CA, PA and the stored W/kg ratings are the same in every view.
 
 ## Rules
