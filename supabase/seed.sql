@@ -80,18 +80,18 @@ create temporary table seed_riders (
 );
 
 insert into seed_riders values
-  (1, 'seed-01', 'Alma Kessler', '2001-04-12', 6, 63, 168, 19, array[17.8, 11.9, 9.0, 5.0, 4.05, 3.65], 0.92, 55, 0.72, 0.25, 250, 'core', 'Leipzig', 'Track sprinter, road since 2021'),
-  (2, 'seed-02', 'Bea Lindqvist', '2006-09-03', 2, 60, 165, 20, array[16.9, 11.4, 8.9, 5.2, 4.10, 3.70], 0.89, 56, 0.64, 0.30, 280, 'development', 'Halle', 'Former BMX racer'),
-  (3, 'seed-03', 'Clara Novák', '1999-02-20', 8, 58, 166, 17, array[15.8, 11.0, 9.2, 5.8, 4.45, 4.00], 0.94, 61, 0.52, 0.20, 400, 'core', 'Dresden', 'Junior national team, then U23'),
-  (4, 'seed-04', 'Dana Ferreira', '2004-06-30', 4, 56, 163, 18, array[15.2, 10.7, 8.9, 5.6, 4.30, 3.90], 0.91, 59, 0.50, 0.35, 380, 'core', 'Leipzig', 'Cyclocross in winter'),
-  (5, 'seed-05', 'Elin Haugen', '2008-01-15', 1, 54, 162, 19, array[14.6, 10.3, 8.6, 5.4, 4.15, 3.75], 0.88, 57, 0.48, 0.40, 350, 'development', 'Leipzig', 'Cross-country skier, first road season'),
-  (6, 'seed-06', 'Frida Moreau', '1997-11-08', 10, 51, 160, 15, array[12.8, 9.0, 7.5, 5.9, 4.95, 4.55], 0.96, 66, 0.33, 0.15, 650, 'core', 'Chemnitz', 'Mountain runner, road since 2016'),
-  (7, 'seed-07', 'Greta Vos', '2003-03-25', 5, 52, 161, 17, array[13.2, 9.2, 7.7, 5.7, 4.70, 4.30], 0.93, 63, 0.36, 0.25, 600, 'core', 'Jena', 'Climbing specialist from the U23 ranks'),
-  (8, 'seed-08', 'Hanna Brandt', '2007-07-19', 1.5, 50, 158, 18, array[12.6, 8.8, 7.3, 5.5, 4.50, 4.10], 0.90, 62, 0.35, 0.30, 550, 'development', 'Leipzig', 'Triathlete, switched to road in 2025'),
-  (9, 'seed-09', 'Ines Kowalski', '1994-05-02', 12, 68, 176, 18, array[13.8, 9.5, 7.7, 5.1, 4.55, 4.30], 0.97, 60, 0.40, 0.20, 300, 'ambassador', 'Leipzig', 'Time trial specialist, road captain'),
-  (10, 'seed-10', 'Jule Ambrosi', '2002-10-11', 5, 66, 174, 19, array[14.0, 9.6, 7.8, 5.2, 4.50, 4.20], 0.94, 59, 0.42, 0.30, 320, 'core', 'Magdeburg', 'Rower until 2021'),
-  (11, 'seed-11', 'Kaja Petersen', '2000-12-05', 7, 58, 167, 18, array[15.0, 10.3, 8.4, 5.5, 4.40, 4.05], 0.93, 60, 0.45, 0.25, 420, 'ambassador', 'Leipzig', 'All-round racer, strong in crosswinds'),
-  (12, 'seed-12', 'Lotte Engel', '2005-08-22', 3, 57, 165, 20, array[14.8, 10.1, 8.2, 5.4, 4.30, 3.95], 0.91, 58, 0.46, 0.35, 400, 'development', 'Erfurt', 'Club racer, first team contract');
+  (1, 'seed-01', 'Alma Kessler', '2001-04-12', 6, 63, 168, 19, array[14.5, 10.5, 8.4, 4.75, 3.85, 3.47], 0.92, 55, 0.72, 0.25, 250, 'core', 'Leipzig', 'Track sprinter, road since 2021'),
+  (2, 'seed-02', 'Bea Lindqvist', '2006-09-03', 2, 60, 165, 20, array[13.8, 10.0, 8.3, 4.94, 3.89, 3.52], 0.89, 56, 0.64, 0.30, 280, 'development', 'Halle', 'Former BMX racer'),
+  (3, 'seed-03', 'Clara Novák', '1999-02-20', 8, 58, 166, 17, array[12.9, 9.7, 8.6, 5.51, 4.23, 3.80], 0.94, 61, 0.52, 0.20, 400, 'core', 'Dresden', 'Junior national team, then U23'),
+  (4, 'seed-04', 'Dana Ferreira', '2004-06-30', 4, 56, 163, 18, array[12.4, 9.4, 8.3, 5.32, 4.08, 3.70], 0.91, 59, 0.50, 0.35, 380, 'core', 'Leipzig', 'Cyclocross in winter'),
+  (5, 'seed-05', 'Elin Haugen', '2008-01-15', 1, 54, 162, 19, array[11.9, 9.1, 8.0, 5.13, 3.94, 3.56], 0.88, 57, 0.48, 0.40, 350, 'development', 'Leipzig', 'Cross-country skier, first road season'),
+  (6, 'seed-06', 'Frida Moreau', '1997-11-08', 10, 51, 160, 15, array[10.4, 7.9, 7.0, 5.61, 4.70, 4.32], 0.96, 66, 0.33, 0.15, 650, 'core', 'Chemnitz', 'Mountain runner, road since 2016'),
+  (7, 'seed-07', 'Greta Vos', '2003-03-25', 5, 52, 161, 17, array[10.8, 8.1, 7.2, 5.42, 4.46, 4.08], 0.93, 63, 0.36, 0.25, 600, 'core', 'Jena', 'Climbing specialist from the U23 ranks'),
+  (8, 'seed-08', 'Hanna Brandt', '2007-07-19', 1.5, 50, 158, 18, array[10.3, 7.7, 6.8, 5.22, 4.27, 3.89], 0.90, 62, 0.35, 0.30, 550, 'development', 'Leipzig', 'Triathlete, switched to road in 2025'),
+  (9, 'seed-09', 'Ines Kowalski', '1994-05-02', 12, 68, 176, 18, array[11.3, 8.4, 7.2, 4.84, 4.32, 4.08], 0.97, 60, 0.40, 0.20, 300, 'ambassador', 'Leipzig', 'Time trial specialist, road captain'),
+  (10, 'seed-10', 'Jule Ambrosi', '2002-10-11', 5, 66, 174, 19, array[11.4, 8.4, 7.3, 4.94, 4.27, 3.99], 0.94, 59, 0.42, 0.30, 320, 'core', 'Magdeburg', 'Rower until 2021'),
+  (11, 'seed-11', 'Kaja Petersen', '2000-12-05', 7, 58, 167, 18, array[12.2, 9.1, 7.8, 5.22, 4.18, 3.85], 0.93, 60, 0.45, 0.25, 420, 'ambassador', 'Leipzig', 'All-round racer, strong in crosswinds'),
+  (12, 'seed-12', 'Lotte Engel', '2005-08-22', 3, 57, 165, 20, array[12.1, 8.9, 7.6, 5.13, 4.08, 3.75], 0.91, 58, 0.46, 0.35, 400, 'development', 'Erfurt', 'Club racer, first team contract');
 
 insert into public.athletes (id, name, raw)
 select id, name, jsonb_build_object('seed', true) from seed_riders;
