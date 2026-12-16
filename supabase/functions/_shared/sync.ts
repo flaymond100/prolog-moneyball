@@ -137,10 +137,21 @@ export function addDays(date: string, days: number): string {
   return d.toISOString().slice(0, 10)
 }
 
-/** Changes whenever intervals.icu re-analyses or re-syncs an activity. */
+/** A field as text for activityVersion: '' when missing. */
+function versionPart(value: unknown): string {
+  return typeof value === 'string' || typeof value === 'number' ? String(value) : ''
+}
+
+/**
+ * Changes whenever intervals.icu re-analyses or re-syncs an activity, or the
+ * rider renames it or it is paired with a planned workout: the CP test
+ * detection reads the name and the pairing (TODO 12.12).
+ */
 export function activityVersion(raw: Readonly<Record<string, unknown>>): string | null {
   for (const value of [raw.analyzed, raw.icu_sync_date]) {
-    if (typeof value === 'string' && value !== '') return value
+    if (typeof value === 'string' && value !== '') {
+      return [value, versionPart(raw.name), versionPart(raw.paired_event_id)].join('\u001f')
+    }
   }
   return null
 }
@@ -381,11 +392,14 @@ export async function syncPowerCurves(
 }
 
 export async function syncPlannedEvents(ctx: SyncContext, athleteId: string, today: string) {
+  // From the lookback days too: a workout planned and ridden the same day is
+  // then still stored for the CP test detection, which reads the pairing.
+  const oldest = addDays(today, -LOOKBACK_DAYS)
   const newest = addDays(today, PLAN_DAYS)
   const events = await ctx.client.get(
     `/athlete/${encodeURIComponent(athleteId)}/events.json`,
     icuEventsSchema,
-    { oldest: today, newest, category: PLANNED_CATEGORIES },
+    { oldest, newest, category: PLANNED_CATEGORIES },
   )
   const syncedAt = ctx.now()
   const rows = events.map((event) => ({
@@ -396,7 +410,7 @@ export async function syncPlannedEvents(ctx: SyncContext, athleteId: string, tod
     synced_at: syncedAt,
   }))
   // Events deleted in intervals.icu disappear from the synced window too.
-  const deleted = await ctx.store.replacePlannedEvents(athleteId, today, addDays(newest, 1), rows)
+  const deleted = await ctx.store.replacePlannedEvents(athleteId, oldest, addDays(newest, 1), rows)
   count(ctx, 'planned_events', rows.length)
   count(ctx, 'planned_events_deleted', deleted)
 }

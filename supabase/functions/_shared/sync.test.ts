@@ -109,7 +109,7 @@ describe('runNightlySync', () => {
     expect(query('/athlete/i1/activities')?.get('oldest')).toBe('2026-10-29')
     expect(query('/athlete/i1/activities')?.get('newest')).toBe(`${TODAY}T23:59:59`)
     expect(query('/wellness.json')?.get('oldest')).toBe('2026-10-29')
-    expect(query('/events.json')?.get('oldest')).toBe(TODAY)
+    expect(query('/events.json')?.get('oldest')).toBe('2026-10-29')
     expect(query('/events.json')?.get('newest')).toBe('2026-12-28')
     expect(query('/events.json')?.get('category')).toBe('WORKOUT,RACE_A,RACE_B,RACE_C')
     expect(query('/activity-power-curves.json')?.get('oldest')).toBe('2026-10-29')
@@ -448,9 +448,18 @@ describe('helpers', () => {
   })
 
   it('activityVersion prefers analyzed, then icu_sync_date', () => {
-    expect(activityVersion({ analyzed: 'x', icu_sync_date: 'y' })).toBe('x')
-    expect(activityVersion({ analyzed: '', icu_sync_date: 'y' })).toBe('y')
+    expect(activityVersion({ analyzed: 'x', icu_sync_date: 'y' })).toBe('x\u001f\u001f')
+    expect(activityVersion({ analyzed: '', icu_sync_date: 'y' })).toBe('y\u001f\u001f')
     expect(activityVersion({ analyzed: null })).toBeNull()
+  })
+
+  it('activityVersion changes with the name and the paired workout (TODO 12.12)', () => {
+    const base = { analyzed: 'x', name: 'Morning Ride', paired_event_id: 42 }
+    expect(activityVersion(base)).toBe(activityVersion({ ...base, paired_event_id: '42' }))
+    expect(activityVersion({ ...base, name: 'Morning Ride #cptest' })).not.toBe(
+      activityVersion(base),
+    )
+    expect(activityVersion({ ...base, paired_event_id: null })).not.toBe(activityVersion(base))
   })
 
   it('splitCycleFields keeps only set cycle fields', () => {

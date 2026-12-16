@@ -91,6 +91,14 @@ export interface PowerTest {
   /** Shortest first; one 20-min effort for FTP, 2–4 efforts of 2–20 min for CP. */
   efforts: PowerTestEffort[]
   notes: string | null
+  /** auto: saved by the nightly CP test detection from a ride (TODO 12.12). */
+  source?: 'manual' | 'auto'
+}
+
+/** A ride the CP test detection matched but could not save a test from (TODO 12.12). */
+export interface SkippedTestRide {
+  date: string
+  reason: string
 }
 
 /** Status of the 60-day CP and FTP estimate (KB §10). */
@@ -211,6 +219,8 @@ export interface Rider {
   labTests: LabTest[]
   /** Oldest first. */
   powerTests: PowerTest[]
+  /** Newest first; the last 60 days. */
+  skippedTestRides?: SkippedTestRide[]
   /** Null until the nightly job has estimated the rider (TODO 12.2). */
   threshold: ThresholdEstimate | null
   training: TrainingSummary

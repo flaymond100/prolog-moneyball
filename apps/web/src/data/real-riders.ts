@@ -63,6 +63,8 @@ function check<T>(result: { data: T | null; error: { message: string } | null },
 
 // The latest 60-day CP estimate is at most this old (the nightly job writes one a day).
 const THRESHOLD_LOOKBACK_DAYS = 14
+// Skipped test rides shown under Power Tests (TODO 12.12): the CP estimate's window.
+const SKIPPED_TEST_RIDE_DAYS = 60
 
 /** The efforts jsonb of a CP estimate, keeping well-formed entries only. */
 function thresholdEfforts(value: unknown): ThresholdEffort[] {
@@ -101,6 +103,7 @@ export async function fetchRealSquad(
     races,
     labs,
     powerTests,
+    testDetections,
     durability,
     eftp,
     estimates,
@@ -145,8 +148,15 @@ export async function fetchRealSquad(
     // FTP and CP tests with W/kg per effort; the view exposes no kg (KB §10–11).
     client
       .from('v_power_tests')
-      .select('athlete_id, test_date, method, durations_s, watts, wkg, notes')
+      .select('athlete_id, test_date, method, durations_s, watts, wkg, notes, source')
       .order('test_date'),
+    // Test rides the nightly CP test detection skipped, with the reason (TODO 12.12).
+    client
+      .from('power_test_detections')
+      .select('athlete_id, ride_date, reason')
+      .eq('outcome', 'skipped')
+      .gte('ride_date', daysBefore(asOf, SKIPPED_TEST_RIDE_DAYS))
+      .order('ride_date', { ascending: false }),
     // Retained % of fresh 5/20-min power after work, over 84 days (KB §6).
     client.from('v_durability').select('athlete_id, kj_kg_bucket, duration_s, retained_pct'),
     // Weekly eFTP with W/kg; the view exposes no kg (KB §9, §11).
@@ -174,6 +184,7 @@ export async function fetchRealSquad(
   const activityRows = check(activities, 'activities')
   const labRows = check(labs, 'lab tests')
   const powerTestRows = check(powerTests, 'power tests')
+  const skippedRows = check(testDetections, 'test detections')
   const durabilityRows = check(durability, 'durability')
   const eftpRows = check(eftp, 'eFTP')
   const estimateBy = firstBy(check(estimates, 'CP estimates'), (e) => e.athlete_id)
@@ -261,7 +272,11 @@ export async function fetchRealSquad(
           wkg: t.wkg?.[i] ?? null,
         })),
         notes: t.notes,
+        source: t.source === 'auto' ? 'auto' : 'manual',
       }))
+    const skippedTestRides = skippedRows.flatMap((d) =>
+      d.athlete_id === athlete.id ? [{ date: d.ride_date, reason: d.reason ?? '' }] : [],
+    )
 
     const estimate = estimateBy.get(athlete.id)
     const lastEftp = eftpRows.findLast((e) => e.athlete_id === athlete.id && e.eftp_w !== null)
@@ -319,6 +334,7 @@ export async function fetchRealSquad(
       durability: riderDurability,
       labTests,
       powerTests: riderPowerTests,
+      skippedTestRides,
       threshold,
       training: {
         ctl: load?.ctl ?? null,

@@ -105,6 +105,7 @@ export function PowerTestTimeline({ rider }: { rider: Rider }) {
   const plausibility = useCpPlausibility()
   const typicalErrors = useTypicalErrors()
   const tests = [...rider.powerTests].reverse()
+  const skipped = rider.skippedTestRides ?? []
   const previous = (test: PowerTest, index: number) =>
     tests.slice(index + 1).find((t) => t.method === test.method)
 
@@ -130,6 +131,7 @@ export function PowerTestTimeline({ rider }: { rider: Rider }) {
                 <p className="flex items-center gap-2 text-sm font-medium">
                   {formatDate(test.date)}
                   <Badge variant="outline">{POWER_TEST_LABELS[test.method]}</Badge>
+                  {test.source === 'auto' && <Badge variant="secondary">Auto</Badge>}
                 </p>
                 {result ? (
                   <ResultLine result={result} />
@@ -163,6 +165,18 @@ export function PowerTestTimeline({ rider }: { rider: Rider }) {
             )
           })}
         </ol>
+      )}
+      {skipped.length > 0 && (
+        <div className="mt-4 space-y-1">
+          <p className="text-xs font-medium text-muted-foreground">Test Rides Not Saved</p>
+          <ul className="space-y-0.5 text-xs text-muted-foreground">
+            {skipped.map((ride) => (
+              <li key={`${ride.date}-${ride.reason}`}>
+                {formatDate(ride.date)}: {ride.reason}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </Panel>
   )

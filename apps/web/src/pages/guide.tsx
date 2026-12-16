@@ -678,6 +678,12 @@ Critical Power (2–4 maximal efforts of 2–20 minutes):
               usually means the short effort was not all-out; that high, the long one.
             </>,
             <>
+              Saved automatically each night (Auto badge) from a ride paired with the planned
+              workout &ldquo;CP Test Day&rdquo; or with &ldquo;#cptest&rdquo; in its name: the
+              ride&rsquo;s best 3 and 12-minute power. One test per rider and day; a test entered by
+              hand wins.
+            </>,
+            <>
               Shown and tracked only: FTP and CP do not change ratings, type, CA or PA, which use
               the power curves.
             </>,

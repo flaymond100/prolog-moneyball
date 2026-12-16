@@ -992,6 +992,69 @@ export type Database = {
           },
         ]
       }
+      power_test_detections: {
+        Row: {
+          activity_id: string
+          athlete_id: string
+          detected_at: string
+          outcome: string
+          power_test_id: string | null
+          reason: string | null
+          ride_date: string
+          trigger: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity_id: string
+          athlete_id: string
+          detected_at?: string
+          outcome: string
+          power_test_id?: string | null
+          reason?: string | null
+          ride_date: string
+          trigger: string
+        }
+        Update: {
+          activity_id?: string
+          athlete_id?: string
+          detected_at?: string
+          outcome?: string
+          power_test_id?: string | null
+          reason?: string | null
+          ride_date?: string
+          trigger?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'power_test_detections_activity_id_fkey'
+            columns: ['activity_id']
+            isOneToOne: true
+            referencedRelation: 'activities'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'power_test_detections_athlete_id_fkey'
+            columns: ['athlete_id']
+            isOneToOne: false
+            referencedRelation: 'athletes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'power_test_detections_athlete_id_fkey'
+            columns: ['athlete_id']
+            isOneToOne: false
+            referencedRelation: 'v_sync_health'
+            referencedColumns: ['athlete_id']
+          },
+          {
+            foreignKeyName: 'power_test_detections_power_test_id_fkey'
+            columns: ['power_test_id']
+            isOneToOne: false
+            referencedRelation: 'power_tests'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       power_tests: {
         Row: {
           activity_id: string | null
@@ -1002,6 +1065,7 @@ export type Database = {
           id: string
           method: Database['public']['Enums']['power_test_method']
           notes: string | null
+          source: string
           test_date: string
           updated_at: string
           watts: number[]
@@ -1016,6 +1080,7 @@ export type Database = {
           id?: string
           method: Database['public']['Enums']['power_test_method']
           notes?: string | null
+          source?: string
           test_date: string
           updated_at?: string
           watts: number[]
@@ -1029,6 +1094,7 @@ export type Database = {
           id?: string
           method?: Database['public']['Enums']['power_test_method']
           notes?: string | null
+          source?: string
           test_date?: string
           updated_at?: string
           watts?: number[]
@@ -1743,6 +1809,7 @@ export type Database = {
           id: string | null
           method: Database['public']['Enums']['power_test_method'] | null
           notes: string | null
+          source: string | null
           test_date: string | null
           watts: number[] | null
           wkg: number[] | null
@@ -2013,6 +2080,7 @@ export type Database = {
           id: string
           method: Database['public']['Enums']['power_test_method']
           notes: string
+          source: string
           test_date: string
           watts: number[]
           wkg: number[]
