@@ -23,6 +23,7 @@ describe('@prolog/metrics', () => {
       'caStars',
       'capacityValue',
       'changeArrow',
+      'cpPlausibility',
       'criticalPower',
       'currentAbility',
       'envelopeLine',

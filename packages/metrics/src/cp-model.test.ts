@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   FTP_DURATION_S,
+  cpPlausibility,
   envelopeLine,
   estimateCp60,
   ftpFromModel,
@@ -148,6 +149,26 @@ describe('envelopeLine', () => {
         { durationS: 1200, watts: 50, activityId: 'b' },
       ]),
     ).toBeNull()
+  })
+})
+
+describe('cpPlausibility', () => {
+  const bounds = { cpWkgMin: 2, cpWkgMax: 6, wPrimeJkgMin: 80, wPrimeJkgMax: 450 }
+
+  it('flags a W′ too low: 3 min at 251 W and 12 min at 246 W for a 60 kg rider', () => {
+    // CP 244.3 W (4.07 W/kg), W′ 1,200 J (20 J/kg): the 3-min effort was not all-out.
+    expect(cpPlausibility(244.3 / 60, 1200 / 60, bounds)).toEqual(['w_prime_low'])
+  })
+
+  it('passes values inside the bounds, the bounds themselves included', () => {
+    expect(cpPlausibility(3.6, 240, bounds)).toEqual([])
+    expect(cpPlausibility(2, 80, bounds)).toEqual([])
+    expect(cpPlausibility(6, 450, bounds)).toEqual([])
+  })
+
+  it('names each value outside, low or high', () => {
+    expect(cpPlausibility(1.9, 460, bounds)).toEqual(['cp_low', 'w_prime_high'])
+    expect(cpPlausibility(6.1, 79, bounds)).toEqual(['cp_high', 'w_prime_low'])
   })
 })
 

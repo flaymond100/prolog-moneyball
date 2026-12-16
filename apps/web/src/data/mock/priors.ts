@@ -14,3 +14,12 @@ export const MOCK_FTP_FACTOR_20MIN = 0.95
 // The 28-day arrow threshold from KB §6 (metrics v2), for the mock build; the
 // live build reads model_priors (ratings.change_arrow_min).
 export const MOCK_CHANGE_ARROW_MIN = 2
+
+// The CP plausibility bounds from KB §10 (cp60.cp_wkg_*, cp60.wprime_jkg_*), for
+// the mock build; the live build reads model_priors.
+export const MOCK_CP_PLAUSIBILITY = {
+  cpWkgMin: 2,
+  cpWkgMax: 6,
+  wPrimeJkgMin: 80,
+  wPrimeJkgMax: 450,
+} as const

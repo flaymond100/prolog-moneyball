@@ -117,17 +117,41 @@ export interface Cp60Input {
   previous: Cp60Estimate | null
 }
 
+/** The plausibility bounds per kg (`cp60.cp_wkg_*`, `cp60.wprime_jkg_*`). */
+export interface CpPlausibilityBounds {
+  cpWkgMin: number
+  cpWkgMax: number
+  wPrimeJkgMin: number
+  wPrimeJkgMax: number
+}
+
+export type CpPlausibilityIssue = 'cp_low' | 'cp_high' | 'w_prime_low' | 'w_prime_high'
+
+/**
+ * Which per-kg values fall outside the plausibility bounds (KB §10): one gate of
+ * the 60-day estimate, and a warning on a Critical Power test. A W′ below the
+ * bounds usually means the short effort was not all-out; above, the long one.
+ */
+export function cpPlausibility(
+  cpWkg: number,
+  wPrimeJkg: number,
+  bounds: CpPlausibilityBounds,
+): CpPlausibilityIssue[] {
+  const issues: CpPlausibilityIssue[] = []
+  if (cpWkg < bounds.cpWkgMin) issues.push('cp_low')
+  else if (cpWkg > bounds.cpWkgMax) issues.push('cp_high')
+  if (wPrimeJkg < bounds.wPrimeJkgMin) issues.push('w_prime_low')
+  else if (wPrimeJkg > bounds.wPrimeJkgMax) issues.push('w_prime_high')
+  return issues
+}
+
 /** Mirrors the `cp60.*` priors, plus `ftp.factor_20min`. No defaults of its own. */
-export interface Cp60Priors {
+export interface Cp60Priors extends CpPlausibilityBounds {
   windowDays: number
   durationsS: readonly number[]
   shortMaxS: number
   longMinS: number
   minActivities: number
-  cpWkgMin: number
-  cpWkgMax: number
-  wPrimeJkgMin: number
-  wPrimeJkgMax: number
   jumpReviewPct: number
   jumpReviewDays: number
   fallbackDecayPctPerWeek: number
@@ -174,12 +198,11 @@ export function estimateCp60(input: Cp60Input, priors: Cp60Priors): Cp60Estimate
       reasons.push('both efforts from one ride')
     }
     if (bodyMassKg !== null) {
-      const cpWkg = fit.cp / bodyMassKg
-      const wPrimeJkg = fit.wPrime / bodyMassKg
-      if (cpWkg < priors.cpWkgMin || cpWkg > priors.cpWkgMax) {
+      const issues = cpPlausibility(fit.cp / bodyMassKg, fit.wPrime / bodyMassKg, priors)
+      if (issues.includes('cp_low') || issues.includes('cp_high')) {
         reasons.push(`CP outside ${range(priors.cpWkgMin, priors.cpWkgMax, 1)} W/kg`)
       }
-      if (wPrimeJkg < priors.wPrimeJkgMin || wPrimeJkg > priors.wPrimeJkgMax) {
+      if (issues.includes('w_prime_low') || issues.includes('w_prime_high')) {
         reasons.push(`W′ outside ${range(priors.wPrimeJkgMin, priors.wPrimeJkgMax, 0)} J/kg`)
       }
     }
