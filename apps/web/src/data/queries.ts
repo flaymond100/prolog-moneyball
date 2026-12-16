@@ -1,11 +1,15 @@
-import { squadRatings } from '@prolog/metrics'
+import { squadRatings, type CpPlausibilityBounds } from '@prolog/metrics'
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { DEMO, demoSyncHealth, loadDemo } from '@/data/demo.ts'
 import { MOCK_RIDERS } from '@/data/mock/riders.ts'
 import { MOCK_SYNC_HEALTH } from '@/data/mock/sync-health.ts'
 import { fetchRealSquad } from '@/data/real-riders.ts'
 import { useRatingMode, type RatingMode } from '@/data/rating-mode-store.ts'
-import { MOCK_CHANGE_ARROW_MIN, MOCK_FTP_FACTOR_20MIN } from '@/data/mock/priors.ts'
+import {
+  MOCK_CHANGE_ARROW_MIN,
+  MOCK_CP_PLAUSIBILITY,
+  MOCK_FTP_FACTOR_20MIN,
+} from '@/data/mock/priors.ts'
 import type {
   Anthropometric,
   AttributeId,
@@ -226,6 +230,44 @@ export const ftpFactorQuery = queryOptions({
 
 export function useFtpFactor() {
   return useQuery(ftpFactorQuery).data
+}
+
+const CP_PLAUSIBILITY_KEYS = {
+  cpWkgMin: 'cp60.cp_wkg_min',
+  cpWkgMax: 'cp60.cp_wkg_max',
+  wPrimeJkgMin: 'cp60.wprime_jkg_min',
+  wPrimeJkgMax: 'cp60.wprime_jkg_max',
+} as const satisfies Record<keyof CpPlausibilityBounds, string>
+
+/** The CP and W′ plausibility bounds per kg from model_priors (KB §10). */
+async function fetchCpPlausibility(): Promise<CpPlausibilityBounds> {
+  if (!supabase) return MOCK_CP_PLAUSIBILITY
+  const { data, error } = await supabase
+    .from('model_priors')
+    .select('key, value')
+    .in('key', Object.values(CP_PLAUSIBILITY_KEYS))
+  if (error) throw new Error(error.message)
+  const value = (key: string): number => {
+    const v = data.find((row) => row.key === key)?.value
+    if (typeof v !== 'number') throw new Error(`model_priors ${key} is missing`)
+    return v
+  }
+  return {
+    cpWkgMin: value(CP_PLAUSIBILITY_KEYS.cpWkgMin),
+    cpWkgMax: value(CP_PLAUSIBILITY_KEYS.cpWkgMax),
+    wPrimeJkgMin: value(CP_PLAUSIBILITY_KEYS.wPrimeJkgMin),
+    wPrimeJkgMax: value(CP_PLAUSIBILITY_KEYS.wPrimeJkgMax),
+  }
+}
+
+export const cpPlausibilityQuery = queryOptions({
+  queryKey: ['cp-plausibility'],
+  queryFn: fetchCpPlausibility,
+  staleTime: Infinity,
+})
+
+export function useCpPlausibility() {
+  return useQuery(cpPlausibilityQuery).data
 }
 
 /** The rounded 28-day change an arrow needs, from model_priors (KB §6). */

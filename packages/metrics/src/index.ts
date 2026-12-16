@@ -5,6 +5,7 @@ export { capacityValue, type AgedEffort, type CapacityPriors } from './capacity.
 export { caOnFmScale, caStars, currentAbility, type CaRating, type CaWeight } from './ca.ts'
 export {
   FTP_DURATION_S,
+  cpPlausibility,
   envelopeLine,
   estimateCp60,
   ftpFromModel,
@@ -15,6 +16,8 @@ export {
   type Cp60Input,
   type Cp60Priors,
   type Cp60Status,
+  type CpPlausibilityBounds,
+  type CpPlausibilityIssue,
   type EnvelopeFit,
   type WorkPoint,
 } from './cp-model.ts'

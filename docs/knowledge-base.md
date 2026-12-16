@@ -395,6 +395,8 @@ Lab data comes only from INSCYD and is entered manually; FTP and Critical Power 
 
 - Entered manually by the coach on the Tests page, optionally with the intervals.icu ride; stored as efforts in `power_tests`, results worked out in `packages/metrics`.
 - No valid CP when CP or W′ would not be positive (e.g. a longer effort at higher power).
+- Plausibility warning \[prior\] (agreed with Kosta, 16 December 2026): with a body mass on the test day, a CP test with W′ outside 80–450 J/kg or CP outside 2.0–6.0 W/kg (the `cp60.*` bounds below) is saved and shown with a warning to consider a retest, not rejected. A W′ below the bounds usually means the short effort was not all-out; above, the long one.
+- Protocol for riders testing at home (16 December 2026): 3 min and 12 min all-out in one session, 30 min easy between them, after a fixed warm-up; optionally a 7-min effort on another day for an R². Rider guide: `docs/cp-test-guide.pdf`.
 - W/kg uses the body mass on or before the test day (`v_power_tests`, which exposes no kg).
 - Show and track only: FTP and CP do not enter ratings, rider type, CA or PA, which keep using the power curves (section 6).
 - Change between tests of the same kind is meaningful only above the typical error the coach sets for FTP or CP (as for lab metrics).

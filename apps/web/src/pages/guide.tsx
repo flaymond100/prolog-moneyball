@@ -672,6 +672,12 @@ Critical Power (2–4 maximal efforts of 2–20 minutes):
               No valid CP when CP or W′ would not be positive, e.g. a longer effort at higher power.
             </>,
             <>
+              A CP test is flagged, not rejected, when W′ is outside {p('cp60.wprime_jkg_min', 0)}–
+              {p('cp60.wprime_jkg_max', 0)} J/kg or CP outside {p('cp60.cp_wkg_min', 1)}–
+              {p('cp60.cp_wkg_max', 1)} W/kg, using the body mass on the test day. A W′ that low
+              usually means the short effort was not all-out; that high, the long one.
+            </>,
+            <>
               Shown and tracked only: FTP and CP do not change ratings, type, CA or PA, which use
               the power curves.
             </>,

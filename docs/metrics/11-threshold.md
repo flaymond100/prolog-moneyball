@@ -52,6 +52,10 @@ R^2 = \frac{S_{tW}^2}{S_{tt}\,S_{WW}}\ (\text{3 or more efforts})
 > **Example, three efforts.** Add 7 min at 262 W: CP = **219.6 W**, W′ = **15.7 kJ**, R² = **0.999**. An R² well below that suggests one effort was not truly all-out.
 
 - No valid result when CP ≤ 0 or W′ ≤ 0, for example a longer effort at higher power than a shorter one.
+- **Plausibility warning** _(prior, the same bounds as the 60-day estimate)_: with a body mass on the test day, a result with W′ outside 80–450 J/kg or CP outside 2.0–6.0 W/kg is saved and shown, with a warning to consider a retest. A W′ that low usually means the short effort was not all-out; that high, the long one.
+
+> **Example, a short effort that was not all-out.** 3 min at 251 W and 12 min at 246 W for a 60 kg rider: CP = (177,120 − 45,180) ÷ 540 = **244.3 W** (4.07 W/kg), W′ = 45,180 − 244.3 × 180 = **1.2 kJ** (20 J/kg). W′ is far below 80 J/kg, so the Tests page warns: the 3-min effort was probably not all-out.
+
 - A change between tests of the same kind is meaningful only above the typical error the coach sets for FTP or CP (Settings → Typical Error per Test Metric).
 - W/kg uses the body mass on or before the test day.
 
@@ -125,7 +129,7 @@ W′ is carried over and FTP recomputed from the decayed CP.
 
 ## In the Code
 
-- `packages/metrics/src/power-test.ts` (`ftpFrom20Min`, `criticalPower`), `cp-model.ts` (`envelopeLine`, `modelledPower`, `ftpFromModel`, `estimateCp60`)
+- `packages/metrics/src/power-test.ts` (`ftpFrom20Min`, `criticalPower`), `cp-model.ts` (`cpPlausibility`, `envelopeLine`, `modelledPower`, `ftpFromModel`, `estimateCp60`); the test warning in `apps/web/src/data/power-tests.ts` (`cpTestWarning`)
 - `power_tests`, `v_power_tests`, `rider_cp_estimates`; the `cp60` step of `refresh-derived`
 - Checking it against exported real data: [runbook §14](../runbook.md)
 - Knowledge base §10

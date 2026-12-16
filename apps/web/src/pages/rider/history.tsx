@@ -1,12 +1,14 @@
 import { isMeaningfulChange } from '@prolog/metrics'
+import { TriangleAlert } from 'lucide-react'
 import { Badge } from '@/components/ui/badge.tsx'
 import {
   POWER_TEST_LABELS,
+  cpTestWarning,
   formatEffortDuration,
   powerTestResult,
   type PowerTestResult,
 } from '@/data/power-tests.ts'
-import { useFtpFactor } from '@/data/queries.ts'
+import { useCpPlausibility, useFtpFactor } from '@/data/queries.ts'
 import { useTypicalErrors } from '@/data/typical-error-store.ts'
 import type { LabTest, PowerTest, Rider } from '@/data/types.ts'
 import { formatDate, formatNumber } from '@/lib/format.ts'
@@ -100,6 +102,7 @@ function ResultLine({ result }: { result: PowerTestResult }) {
 /** FTP and CP tests, newest first, each with its change since the previous test of its kind. */
 export function PowerTestTimeline({ rider }: { rider: Rider }) {
   const ftpFactor = useFtpFactor()
+  const plausibility = useCpPlausibility()
   const typicalErrors = useTypicalErrors()
   const tests = [...rider.powerTests].reverse()
   const previous = (test: PowerTest, index: number) =>
@@ -116,6 +119,8 @@ export function PowerTestTimeline({ rider }: { rider: Rider }) {
             const before = previous(test, index)
             const beforeResult =
               before && ftpFactor !== undefined ? powerTestResult(before, ftpFactor) : null
+            const warning =
+              result && plausibility !== undefined ? cpTestWarning(result, plausibility) : null
             return (
               <li key={`${test.date}-${test.method}`} className="relative space-y-1">
                 <span
@@ -142,6 +147,12 @@ export function PowerTestTimeline({ rider }: { rider: Rider }) {
                     .join(' · ')}
                   {test.notes && ` · ${test.notes}`}
                 </p>
+                {warning && (
+                  <p className="flex items-start gap-1.5 text-xs text-destructive">
+                    <TriangleAlert className="mt-px size-3.5 shrink-0" aria-hidden="true" />
+                    <span>{warning}</span>
+                  </p>
+                )}
                 {result && beforeResult && (
                   <ChangeNote
                     change={result.watts - beforeResult.watts}
