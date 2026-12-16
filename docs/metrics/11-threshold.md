@@ -56,6 +56,14 @@ R^2 = \frac{S_{tW}^2}{S_{tt}\,S_{WW}}\ (\text{3 or more efforts})
 
 > **Example, a short effort that was not all-out.** 3 min at 251 W and 12 min at 246 W for a 60 kg rider: CP = (177,120 − 45,180) ÷ 540 = **244.3 W** (4.07 W/kg), W′ = 45,180 − 244.3 × 180 = **1.2 kJ** (20 J/kg). W′ is far below 80 J/kg, so the Tests page warns: the 3-min effort was probably not all-out.
 
+### Tests Saved Automatically
+
+A rider does not have to report the numbers. Each night, a ride counts as a CP test when it is paired in intervals.icu with a planned workout named **CP Test Day**, or when the rider has put **#cptest** in its name (within 3 days of the ride). The test is saved with the ride's best 3-min and 12-min power, worked out from its power stream, and shows an **Auto** badge on the Power Tests timeline.
+
+- One test per rider and day: a test the coach has already entered for that day wins, and a deleted auto test does not come back.
+- Rides that match but give no test are listed under **Test Rides Not Saved** with the reason (no power data, too short for a 12-min effort, efforts that give no valid CP, …).
+- The best 3 minutes of the ride are not always the 3-min effort: if the rider held back in it, a stretch of the 12-min effort can be higher. The plausibility warning then usually flags W′ as too low.
+
 - A change between tests of the same kind is meaningful only above the typical error the coach sets for FTP or CP (Settings → Typical Error per Test Metric).
 - W/kg uses the body mass on or before the test day.
 
@@ -129,8 +137,8 @@ W′ is carried over and FTP recomputed from the decayed CP.
 
 ## In the Code
 
-- `packages/metrics/src/power-test.ts` (`ftpFrom20Min`, `criticalPower`), `cp-model.ts` (`cpPlausibility`, `envelopeLine`, `modelledPower`, `ftpFromModel`, `estimateCp60`); the test warning in `apps/web/src/data/power-tests.ts` (`cpTestWarning`)
-- `power_tests`, `v_power_tests`, `rider_cp_estimates`; the `cp60` step of `refresh-derived`
+- `packages/metrics/src/power-test.ts` (`ftpFrom20Min`, `criticalPower`), `cp-model.ts` (`cpPlausibility`, `envelopeLine`, `modelledPower`, `ftpFromModel`, `estimateCp60`); the test warning in `apps/web/src/data/power-tests.ts` (`cpTestWarning`); automatic tests in `supabase/functions/_shared/cp-test-detect.ts` (the `cp_tests` step of `refresh-derived`)
+- `power_tests` (`source`), `v_power_tests`, `power_test_detections`, `rider_cp_estimates`; the `cp_tests` and `cp60` steps of `refresh-derived`
 - Checking it against exported real data: [runbook §14](../runbook.md)
 - Knowledge base §10
 

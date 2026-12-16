@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CaRow, CaStore, RatedAttribute } from './ca.ts'
 import type { Cp60Row, Cp60Store, StoredEstimate } from './cp60.ts'
+import type { CpTestStore } from './cp-test-detect.ts'
 import type { DurabilityCandidate, DurabilityEffortRow, DurabilityStore } from './durability.ts'
 import type { Benchmark } from '@prolog/metrics'
 import type { RatingAttribute, RatingRow, RatingsStore } from './ratings.ts'
@@ -21,13 +22,14 @@ const POWER: RatingAttribute[] = ['p5s', 'p30s', 'p1m', 'p5m', 'p20m', 'p60m']
 
 // One shared "database": a rider whose six power bests all rate 15, and what
 // the jobs wrote, in order.
-class FakeDb implements RunLog, DurabilityStore, Cp60Store, RatingsStore, CaStore {
+class FakeDb implements RunLog, DurabilityStore, CpTestStore, Cp60Store, RatingsStore, CaStore {
   events: string[] = []
   runs: { job: string; params: unknown; result?: RunResult }[] = []
   ratingRows: RatingRow[] = []
   caRows: CaRow[] = []
   cpRows: Cp60Row[] = []
   failCp60 = false
+  failCpTests = false
   failRatings = false
   failCa = false
   failDurability = false
@@ -37,6 +39,28 @@ class FakeDb implements RunLog, DurabilityStore, Cp60Store, RatingsStore, CaStor
 
   callsToday() {
     return Promise.resolve(0)
+  }
+  // CP test detection: no ride matches unless a test says so.
+  cpTestDetection() {
+    if (this.failCpTests) return Promise.reject(new Error('read CP test detection setting: down'))
+    return Promise.resolve({
+      workout_name: 'CP Test Day',
+      hashtag: '#cptest',
+      durations_s: [180, 720],
+    })
+  }
+  candidateRides() {
+    this.events.push('read test rides')
+    return Promise.resolve([])
+  }
+  cpTestDays() {
+    return Promise.resolve(new Set<string>())
+  }
+  saveTest() {
+    return Promise.resolve('t1')
+  }
+  recordDetection() {
+    return Promise.resolve()
   }
   durabilityCandidates(after: string) {
     this.durabilityAfter.push(after)
@@ -219,6 +243,7 @@ function refresh(db: FakeDb, routes: Record<string, unknown> = {}) {
     log: db,
     client,
     durabilityStore: db,
+    cpTestStore: db,
     cp60Store: db,
     ratingsStore: db,
     caStore: db,
@@ -240,6 +265,7 @@ describe('runRefreshDerived', () => {
       'start run', // the durability job logs its own run
       'write durability',
       'finish run',
+      'read test rides',
       'write CP',
       'write ratings',
       'read ratings',
@@ -270,7 +296,13 @@ describe('runRefreshDerived', () => {
       result: {
         status: 'succeeded',
         athlete_ids: [],
-        counts: { durability_efforts: 5, rider_cp_estimates: 1, rider_ratings: 7, rider_ca_pa: 1 },
+        counts: {
+          durability_efforts: 5,
+          power_tests_auto: 0,
+          rider_cp_estimates: 1,
+          rider_ratings: 7,
+          rider_ca_pa: 1,
+        },
         errors: [],
         api_calls: 0,
         rate_limit_remaining: null,
@@ -291,6 +323,19 @@ describe('runRefreshDerived', () => {
     expect(result.ratings).toMatchObject({ ratings: 6 })
     expect(result.errors).toEqual([
       { athlete_id: null, step: 'durability', message: 'compute-durability failed, run 2' },
+    ])
+  })
+
+  it('still estimates CP and rates when CP test detection fails, and is partial', async () => {
+    const db = new FakeDb()
+    db.failCpTests = true
+    const result = await refresh(db)
+
+    expect(db.events).toContain('write CP')
+    expect(db.events).toContain('write ratings')
+    expect(result).toMatchObject({ status: 'partial', cp_tests: null })
+    expect(result.errors).toEqual([
+      { athlete_id: null, step: 'cp_tests', message: 'read CP test detection setting: down' },
     ])
   })
 
@@ -321,7 +366,13 @@ describe('runRefreshDerived', () => {
     ])
     expect(db.runs[0]?.result).toMatchObject({
       status: 'failed',
-      counts: { durability_efforts: 0, rider_cp_estimates: 1, rider_ratings: 0, rider_ca_pa: 0 },
+      counts: {
+        durability_efforts: 0,
+        power_tests_auto: 0,
+        rider_cp_estimates: 1,
+        rider_ratings: 0,
+        rider_ca_pa: 0,
+      },
       errors: result.errors,
     })
   })

@@ -308,3 +308,30 @@ pnpm demo:snapshot    # signs in as the seed coach and writes the snapshot
 ```
 
 Then commit `apps/web/src/data/demo/` in a PR. The script reads the local stack only and refuses any rider that is not a seed rider (`seed-…`), so real rider data can never reach the public demo.
+
+## 16. CP Tests: Schedule, Detect, Check
+
+Riders do the 3 + 12 min Critical Power test at home with the guide `docs/cp-test-guide.pdf` (KB §10). The nightly job saves the result on its own (TODO 12.12).
+
+1. **Schedule it.** In intervals.icu, put the library workout **CP Test Day** on each rider's calendar. When the rider rides that day, intervals.icu pairs the ride with the workout and the next night's job saves the test.
+2. **Not on the calendar?** The rider adds **#cptest** to the ride's name in intervals.icu within 3 days of the ride (the nightly sync re-reads the last 4 days).
+3. **Check it.** The test appears on the Tests page and the rider profile with an **Auto** badge. A matching ride that gave no test is listed under **Test Rides Not Saved** with the reason. To see every ride the job looked at:
+
+   ```sql
+   select ride_date, athlete_id, trigger, outcome, reason
+     from power_test_detections
+    order by ride_date desc
+    limit 50;
+   ```
+
+4. **Nothing at all?** The ride most likely reached intervals.icu only through Strava, which the API does not serve (section 7): the rider needs Garmin, Wahoo or Zwift connected directly. Enter the efforts by hand on the Tests page meanwhile.
+5. **Wrong test?** Delete it on the Tests page. The ride stays marked as looked at, so it is not saved again; enter the right numbers by hand.
+6. **Rename the workout or the hashtag** (coach only; changes what the job matches from the next night):
+
+   ```sql
+   update app_settings
+      set value = jsonb_set(value, '{workout_name}', '"CP Test Day"')
+    where key = 'cp_test_detection';
+   ```
+
+   Update the rider guide and the workout's name in intervals.icu to match.

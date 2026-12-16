@@ -151,10 +151,18 @@ export class SupabaseSyncStore implements SyncStore {
     const stored = rows(
       await this.db
         .from('activities')
-        .select('id, analyzed:raw->>analyzed, icu_sync_date:raw->>icu_sync_date')
+        .select(
+          'id, analyzed:raw->>analyzed, icu_sync_date:raw->>icu_sync_date, name:raw->>name, paired_event_id:raw->>paired_event_id',
+        )
         .in('id', ids)
         .overrideTypes<
-          { id: string; analyzed: string | null; icu_sync_date: string | null }[],
+          {
+            id: string
+            analyzed: string | null
+            icu_sync_date: string | null
+            name: string | null
+            paired_event_id: string | null
+          }[],
           { merge: false }
         >(),
       'read activity versions',

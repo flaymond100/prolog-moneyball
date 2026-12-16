@@ -1,16 +1,18 @@
 // refresh-derived (TODO 5.7): runs the derived-data jobs in order after the
-// nightly sync — durability efforts for new long rides, then the 60-day CP
-// estimate (TODO 12.2), then ratings, then rider type, CA and PA — and logs
-// one sync_runs row.
+// nightly sync — durability efforts for new long rides, then CP test detection
+// (TODO 12.12), then the 60-day CP estimate (TODO 12.2), which counts a
+// detected test as a maximal effort, then ratings, then rider type, CA and PA —
+// and logs one sync_runs row.
 //
-// Ratings read what durability wrote and CA reads the ratings. A durability
-// or CP estimate failure does not stop the run: the ratings then use the
+// Ratings read what durability wrote and CA reads the ratings. A durability,
+// CP test or CP estimate failure does not stop the run: the ratings then use the
 // efforts already stored, and nothing reads the estimate. A ratings failure
 // does, as CA would read stale ratings. PA and
 // forecasts join the chain with TODO 7.4–7.6, materialised views with 5.2.
 
 import { runComputeCa, type CaResult, type CaStore } from './ca.ts'
 import { runComputeCp60, type Cp60Result, type Cp60Store } from './cp60.ts'
+import { runDetectCpTests, type CpTestResult, type CpTestStore } from './cp-test-detect.ts'
 import {
   parseDurabilityRequest,
   runComputeDurability,
@@ -34,6 +36,7 @@ export interface RefreshResult {
   status: RunResult['status']
   as_of: string
   durability: DurabilityResult | null
+  cp_tests: CpTestResult | null
   cp60: Cp60Result | null
   ratings: RatingsResult | null
   ca: CaResult | null
@@ -45,15 +48,16 @@ function message(error: unknown): string {
 }
 
 /**
- * Works out durability efforts for the last few days' long rides, estimates
- * CP and FTP, rates the day, then types the riders and works out CA and PA.
- * Succeeded when every job ran cleanly; partial when durability, the CP
- * estimate or CA had a problem but the ratings were written; failed when the ratings failed (CA is then not attempted).
+ * Works out durability efforts for the last few days' long rides, saves the
+ * CP tests ridden in them, estimates CP and FTP, rates the day, then types the riders and works out CA and PA.
+ * Succeeded when every job ran cleanly; partial when durability, CP test
+ * detection, the CP estimate or CA had a problem but the ratings were written; failed when the ratings failed (CA is then not attempted).
  */
 export async function runRefreshDerived(options: {
   log: RunLog
   client: IcuClient
   durabilityStore: DurabilityStore
+  cpTestStore: CpTestStore
   cp60Store: Cp60Store
   ratingsStore: RatingsStore
   caStore: CaStore
@@ -86,6 +90,14 @@ export async function runRefreshDerived(options: {
     errors.push({ athlete_id: null, step: 'durability', message: message(error) })
   }
 
+  let cpTests: CpTestResult | null = null
+  try {
+    cpTests = await runDetectCpTests({ store: options.cpTestStore, client, asOf })
+    errors.push(...cpTests.errors)
+  } catch (error) {
+    errors.push({ athlete_id: null, step: 'cp_tests', message: message(error) })
+  }
+
   let cp60: Cp60Result | null = null
   try {
     cp60 = await runComputeCp60({ store: options.cp60Store, asOf, now })
@@ -112,6 +124,7 @@ export async function runRefreshDerived(options: {
     athlete_ids: [],
     counts: {
       durability_efforts: durability?.efforts ?? 0,
+      power_tests_auto: cpTests?.saved ?? 0,
       rider_cp_estimates: cp60?.riders ?? 0,
       rider_ratings: ratings?.ratings ?? 0,
       rider_ca_pa: ca?.riders ?? 0,
@@ -121,5 +134,15 @@ export async function runRefreshDerived(options: {
     api_calls: 0,
     rate_limit_remaining: null,
   })
-  return { run_id: runId, status, as_of: asOf, durability, cp60, ratings, ca, errors }
+  return {
+    run_id: runId,
+    status,
+    as_of: asOf,
+    durability,
+    cp_tests: cpTests,
+    cp60,
+    ratings,
+    ca,
+    errors,
+  }
 }
