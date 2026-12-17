@@ -245,7 +245,7 @@ pnpm db:seed      # supabase db reset --local, then the ratings, type, CA and PA
 pnpm dev:local    # the app against the local stack
 ```
 
-Sign in with `coach@example.com` (coach) or `viewer@example.com` (viewer): the magic link arrives in Mailpit at <http://127.0.0.1:54324>. `pnpm dev` without `:local` uses `apps/web/.env.local`, which points at the live project.
+Sign in with `coach@example.com` (coach), `viewer@example.com` (viewer) or `rider@example.com` (the rider portal, as the fictional seed-01): the magic link arrives in Mailpit at <http://127.0.0.1:54324>. The seed also adds five fictional calendar events around the day of the reset. `pnpm dev` without `:local` uses `apps/web/.env.local`, which points at the live project.
 
 Never load the seed into the live project: no `supabase db push --include-seed`, no pasting it into the SQL editor. `seed:derive` refuses any database that is not on localhost.
 
@@ -359,3 +359,28 @@ supabase db push --remote          # without --remote, CLI 3 pushes to the local
 supabase functions deploy <name> --use-api
 supabase migration list --remote   # the local and remote columns match
 ```
+
+## 18. Riders: Accounts, Calendar and Profiles
+
+Riders sign in to a small portal (KB §12): the team calendar, where they sign up for events, and My Profile (photo, location, Instagram). They never see ratings, tests, training data or notes. Everything here is done by the coach in the app; nothing needs SQL.
+
+**Give a rider access**
+
+1. Settings → **Rider Access**. Every rider synced from intervals.icu is listed; a rider appears only after her first sync.
+2. Type her email beside her name → **Create Account**. This makes a login with no password, linked to her; no email is sent.
+3. Tell her (WhatsApp is fine): open <https://app.prolog-cycling.com/>, enter that email, tap the link in the email **on the same phone or browser**. She lands on her calendar.
+
+A link opened in another browser (for example from the mail app into a different browser) fails, because the app's sign-in links work only where they were requested; she requests a new one there. An email that already has a login (a staff member, another rider) is refused.
+
+**Take access away:** Settings → Rider Access → **Remove Access**. The login is deleted at once; her sign-ups, profile details and photo stay with her rider record. To let her back in, create an account again.
+
+**Run the calendar**
+
+- Calendar → **New Event**: kind, title, dates, place, race category (races), website, whether riders sign up (on by default for races and camps), a description and the logistics (hotel, arrival and departure, schedule, other information). Every rider can read all of it; line breaks are kept and links become clickable.
+- Riders sign up, edit their comment and withdraw until the day before the start (Leipzig time). After that only the coach changes the list: **Add Rider** and **Remove** on the event page.
+- To call an event off and keep its details and list, **Edit Event** → Status **Cancelled**. **Delete** removes the event with its sign-ups.
+- Other staff roles read the calendar but cannot change it.
+
+**Unsuitable photo or handle:** the coach can clear it in the database (`update public.rider_contact set avatar_path = null where athlete_id = '…'`, then delete the file in Storage → `avatars`); there is no button yet. The rider can replace it herself in My Profile.
+
+**Privacy:** location, Instagram, photos and sign-ups are ordinary employee data (KB §11). Staff see location and Instagram; teammates see only names, photos, sign-ups and comments. Before the first invites, check whether the Art. 13 notice must mention the portal (open item in `docs/TODO.md`).
