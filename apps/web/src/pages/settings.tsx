@@ -9,6 +9,7 @@ import {
   SyncHealthSection,
   TypicalErrorSection,
 } from '@/pages/settings/sections.tsx'
+import { RiderAccessSection } from '@/pages/settings/rider-access.tsx'
 
 export function SettingsPage() {
   const { data: riders = [] } = useSquad()
@@ -21,8 +22,8 @@ export function SettingsPage() {
           Settings
         </h1>
         <p className="text-sm text-muted-foreground">
-          Viewing as {ROLE_LABELS[role]}. PA priors are shown to the coach only and consents to
-          medical staff only (KB §12).
+          Viewing as {ROLE_LABELS[role]}. Rider access and PA priors are shown to the coach only and
+          consents to medical staff only (KB §12).
         </p>
       </div>
 
@@ -32,6 +33,7 @@ export function SettingsPage() {
         <SyncHealthSection />
       </div>
       <CaWeightsSection role={role} />
+      {role === 'coach' && <RiderAccessSection />}
       {role === 'coach' && <PaPriorsSection />}
       <TypicalErrorSection role={role} />
       {role === 'medical' && <ConsentsSection riders={riders} />}

@@ -62,12 +62,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return
       }
       const row = data[0]
-      if (!row) {
-        setState({ status: 'no-access', email })
+      if (row) {
+        setRole(row.role)
+        setState({ status: 'staff', email, role: row.role, mock: false })
         return
       }
-      setRole(row.role)
-      setState({ status: 'staff', email, role: row.role, mock: false })
+      // Not staff: a rider reads her own account row (RLS), anyone else none.
+      const rider = await client
+        .from('rider_accounts')
+        .select('athlete_id')
+        .eq('user_id', session.user.id)
+        .limit(1)
+      if (rider.error) {
+        setState({ status: 'error', message: rider.error.message })
+        return
+      }
+      const account = rider.data[0]
+      setState(
+        account
+          ? { status: 'rider', email, athleteId: account.athlete_id }
+          : { status: 'no-access', email },
+      )
     }
 
     // Fires once with the stored session (INITIAL_SESSION), then on every
@@ -89,7 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { error } = await supabase.auth.signInWithOtp({
           email,
           options: {
-            // Staff accounts are created by the coach; a sign-in never creates one.
+            // Staff and rider accounts are created by the coach; a sign-in never creates one.
             shouldCreateUser: false,
             emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}`,
           },
@@ -99,7 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return { ok: false, message: 'Too many sign-in requests. Try again in a minute.' }
         }
         // An unknown address fails as "signups not allowed"; answer as for a
-        // staff address so the form never reveals who has an account.
+        // known address so the form never reveals who has an account.
         if (error.status === 400 || error.status === 422) return { ok: true }
         return { ok: false, message: 'The sign-in link could not be sent. Try again later.' }
       },

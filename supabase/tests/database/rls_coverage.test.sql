@@ -8,7 +8,7 @@ truncate public.athletes, public.sync_runs, public.edit_history cascade;
 delete from auth.users where email in ('coach@example.com', 'viewer@example.com');
 create extension if not exists pgtap with schema extensions;
 
-select plan(63);
+select plan(64);
 
 -- Inventory -------------------------------------------------------------------
 
@@ -16,7 +16,7 @@ select tables_are('public', array[
   'activities', 'activity_intervals', 'activity_power_curves', 'anthropometrics', 'app_settings', 'athletes', 'benchmark_points',
   'benchmark_sets', 'ca_weights', 'consents', 'cycle_data', 'durability_efforts', 'edit_history',
   'forecasts', 'lab_tests', 'medical_markers', 'model_priors', 'model_priors_history',
-  'planned_events', 'power_curves', 'power_test_detections', 'power_tests', 'rider_ca_pa', 'rider_cp_estimates', 'rider_profiles', 'rider_ratings', 'roster_entries',
+  'planned_events', 'power_curves', 'power_test_detections', 'power_tests', 'rider_accounts', 'rider_ca_pa', 'rider_cp_estimates', 'rider_profiles', 'rider_ratings', 'roster_entries',
   'saved_filters', 'saved_layouts', 'staff', 'sync_runs', 'wellness'
 ], 'public tables are exactly the known set; add a new table here with its tests');
 
@@ -66,6 +66,7 @@ select policies_are('public', 'power_tests', array[
   'Coach updates power tests', 'Coach deletes power tests']);
 select policies_are('public', 'power_curves', array['Staff read power curves']);
 select policies_are('public', 'power_test_detections', array['Staff read power test detections']);
+select policies_are('public', 'rider_accounts', array['Riders read own account', 'Coach reads rider accounts']);
 select policies_are('public', 'rider_ca_pa', array['Staff read rider CA and PA']);
 select policies_are('public', 'rider_cp_estimates', array['Staff read CP estimates']);
 select policies_are('public', 'rider_profiles', array[

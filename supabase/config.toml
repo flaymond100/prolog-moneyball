@@ -441,3 +441,9 @@ verify_jwt = false
 # Called with x-cron-secret, by hand or by refresh-derived (TODO 5.6).
 [functions.compute-durability]
 verify_jwt = false
+
+# Coach-only, called from Settings with the coach's session (TODO 13.1). The
+# function checks the token and the role itself, so it works with the new
+# asymmetric JWT signing keys too.
+[functions.rider-access]
+verify_jwt = false
