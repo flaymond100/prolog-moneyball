@@ -72,10 +72,19 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 3.6.0
-      # Runners have no IPv6 and the direct database host is IPv6-only. Linking
-      # saves the project's IPv4 connection-pooler URL, which --remote then uses.
+      # Runners have no IPv6 and the direct database host is IPv6-only, so the
+      # push must go through the IPv4 connection pooler. Linking saves the
+      # pooler URL only when the token may read the pooler config; otherwise
+      # write it here. It holds no password: the CLI adds a temporary login role.
       - name: Link the live project
-        run: supabase link --project-ref "$PROJECT_REF"
+        run: |
+          supabase link --project-ref "$PROJECT_REF"
+          if [ -s supabase/.temp/pooler-url ]; then
+            echo "Pooler URL saved by supabase link."
+          else
+            echo "postgresql://postgres.$PROJECT_REF@aws-1-eu-central-1.pooler.supabase.com:5432/postgres" > supabase/.temp/pooler-url
+            echo "Pooler URL written by the workflow."
+          fi
       - name: Pending migrations
         run: supabase db push --remote --dry-run
       - name: Push migrations
