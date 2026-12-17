@@ -12,7 +12,7 @@ describe('AppShell', () => {
     expect(await screen.findByRole('heading', { name: 'Squad', level: 1 })).toBeInTheDocument()
   })
 
-  it('links the logo home, then lists the six views in KB order, Roster 2027, Live Data, Metrics Guide and Documentation', async () => {
+  it('links the logo home, then lists the seven views in KB order, Roster 2027, Live Data, Metrics Guide and Documentation', async () => {
     renderAt('/squad')
     const nav = await screen.findByRole('navigation', { name: 'Main' })
     const [logo, ...views] = within(nav).getAllByRole('link')
@@ -24,6 +24,7 @@ describe('AppShell', () => {
       'Compare',
       'Scatter',
       'Tests',
+      'Calendar',
       'Settings',
       'Roster 2027',
       'Live Data',

@@ -499,3 +499,42 @@ insert into public.staff (user_id, display_name, role)
 values
   ('00000000-0000-4000-8000-00000000c0ac', 'Local Coach', 'coach'),
   ('00000000-0000-4000-8000-0000000071e3', 'Local Viewer', 'viewer');
+
+-- Team calendar (TODO 13.3): fictional events around the day the seed loads,
+-- and who is going, so the Calendar has something to show locally.
+
+insert into public.events (id, kind, title, start_date, end_date, location, country, race_category,
+                           website, description, takes_sign_ups, hotel, travel, schedule, other_info)
+values
+  ('5eed0000-0000-4000-8000-000000000001', 'meeting', 'Season Kick-Off', current_date + 6, current_date + 6,
+   'Service course, Leipzig', 'Germany', null, null,
+   'Kit fitting, team photos and the 2027 season plan. Everyone attends.', false,
+   null, null, '10:00 kit fitting' || chr(10) || '12:00 lunch' || chr(10) || '13:30 season plan', null),
+  ('5eed0000-0000-4000-8000-000000000002', 'training_camp', 'Winter Camp', current_date + 20, current_date + 30,
+   'Calpe', 'Spain', null, null,
+   'Base block before the season: long endurance days and two threshold sessions a week.' || chr(10) ||
+   'Bring winter and summer kit.', true,
+   'Fictional Hotel Bahía, Avenida del Mar 1, Calpe' || chr(10) || 'https://example.com/hotel',
+   'Fly BER to ALC on the first day; the team van collects everyone at 14:00.' || chr(10) ||
+   'Return flights on the last day after breakfast.',
+   'Day 1: arrival and bike check' || chr(10) || 'Days 2–10: training' || chr(10) || 'Day 11: travel home',
+   'Bring your passport and EHIC card.'),
+  ('5eed0000-0000-4000-8000-000000000003', 'race', 'Leipzig Kriterium', current_date + 45, current_date + 45,
+   'Leipzig', 'Germany', '1.2', 'https://example.com/race',
+   'Flat 1.2 km circuit, 40 laps. Team meeting at the van 90 minutes before the start.', true,
+   null, 'Meet at the service course at 08:00; the van leaves at 08:30.', null, null),
+  ('5eed0000-0000-4000-8000-000000000004', 'race', 'Erzgebirge Hill Classic', current_date + 60, current_date + 61,
+   'Annaberg-Buchholz', 'Germany', '2.2', null, 'Two stages with a hilltop finish on day two.', true,
+   null, null, null, null),
+  ('5eed0000-0000-4000-8000-000000000005', 'race', 'Autumn Classic', current_date - 30, current_date - 30,
+   'Halle', 'Germany', '1.2', null, null, true, null, null, null, null);
+
+insert into public.event_entries (event_id, athlete_id, comment)
+values
+  ('5eed0000-0000-4000-8000-000000000002', 'seed-01', null),
+  ('5eed0000-0000-4000-8000-000000000002', 'seed-02', '1 free seat in my car to BER'),
+  ('5eed0000-0000-4000-8000-000000000002', 'seed-05', null),
+  ('5eed0000-0000-4000-8000-000000000003', 'seed-02', null),
+  ('5eed0000-0000-4000-8000-000000000003', 'seed-07', 'Coming by train from Dresden'),
+  ('5eed0000-0000-4000-8000-000000000005', 'seed-01', null),
+  ('5eed0000-0000-4000-8000-000000000005', 'seed-03', null);

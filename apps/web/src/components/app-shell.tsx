@@ -2,6 +2,7 @@ import { Link, Outlet } from '@tanstack/react-router'
 import { useState } from 'react'
 import {
   Activity,
+  CalendarDays,
   BookOpen,
   ChartScatter,
   ClipboardList,
@@ -39,6 +40,7 @@ interface NavItem {
     | '/compare'
     | '/scatter'
     | '/tests'
+    | '/calendar'
     | '/settings'
     | '/roster'
     | '/live'
@@ -48,8 +50,8 @@ interface NavItem {
   icon: LucideIcon
 }
 
-// The public demo leaves out the Metrics Guide.
-const DEMO_HIDDEN: ReadonlySet<NavItem['to']> = new Set(['/guide'])
+// The public demo leaves out the Metrics Guide and, for now, the Calendar.
+const DEMO_HIDDEN: ReadonlySet<NavItem['to']> = new Set(['/guide', '/calendar'])
 
 // Navigation order from KB §12.
 const ALL_NAV: readonly NavItem[] = [
@@ -58,6 +60,7 @@ const ALL_NAV: readonly NavItem[] = [
   { to: '/compare', label: 'Compare', icon: GitCompareArrows },
   { to: '/scatter', label: 'Scatter', icon: ChartScatter },
   { to: '/tests', label: 'Tests', icon: FlaskConical },
+  { to: '/calendar', label: 'Calendar', icon: CalendarDays },
   { to: '/settings', label: 'Settings', icon: Settings },
   // Signed riders with their reported numbers, until they sync from intervals.icu.
   { to: '/roster', label: 'Roster 2027', icon: ClipboardList },

@@ -9,6 +9,12 @@ import {
 } from '@tanstack/react-router'
 import { AuthGate } from '@/auth/auth-gate.tsx'
 import { RouteError } from '@/components/view-state.tsx'
+import {
+  CalendarRoute,
+  EditEventRoute,
+  EventRoute,
+  NewEventRoute,
+} from '@/pages/calendar/routes.tsx'
 import { ComparePage } from '@/pages/compare.tsx'
 import { FormPage } from '@/pages/form.tsx'
 import { GuidePage } from '@/pages/guide.tsx'
@@ -105,6 +111,43 @@ const testsRoute = createRoute({
   component: TestsPage,
 })
 
+// Team calendar (TODO 13.3, KB §12). Not in the public demo yet.
+const calendarRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/calendar',
+  beforeLoad: () => {
+    notInDemo()
+  },
+  component: CalendarRoute,
+})
+
+const newEventRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/calendar/new',
+  beforeLoad: () => {
+    notInDemo()
+  },
+  component: NewEventRoute,
+})
+
+const eventRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/calendar/$eventId',
+  beforeLoad: () => {
+    notInDemo()
+  },
+  component: EventRoute,
+})
+
+const editEventRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/calendar/$eventId/edit',
+  beforeLoad: () => {
+    notInDemo()
+  },
+  component: EditEventRoute,
+})
+
 const settingsRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/settings',
@@ -174,6 +217,10 @@ const routeTree = rootRoute.addChildren([
     compareRoute,
     scatterRoute,
     testsRoute,
+    calendarRoute,
+    newEventRoute,
+    eventRoute,
+    editEventRoute,
     settingsRoute,
     rosterRoute,
     liveRoute,

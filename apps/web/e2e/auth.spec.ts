@@ -1,45 +1,9 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { EMAIL, signedIn, staffRow } from './session.ts'
 
 // TODO 4.1 AC: staff and non-staff paths. The e2e build points at a
 // placeholder Supabase URL (see `test:e2e`), and these tests answer its auth
 // and REST calls, so CI needs no live project.
-
-const USER_ID = '00000000-0000-0000-0000-0000000000aa'
-const EMAIL = 'staff@prolog.test'
-
-// The init script runs in the browser; e2e code is typed without the DOM lib.
-declare const localStorage: { setItem(key: string, value: string): void }
-
-/** Starts the page with a stored session, as after following a magic link. */
-async function signedIn(page: Page) {
-  const session = JSON.stringify({
-    access_token: 'e2e-access-token',
-    refresh_token: 'e2e-refresh-token',
-    token_type: 'bearer',
-    expires_in: 3600,
-    expires_at: Math.floor(Date.now() / 1000) + 3600,
-    user: {
-      id: USER_ID,
-      aud: 'authenticated',
-      role: 'authenticated',
-      email: EMAIL,
-      app_metadata: {},
-      user_metadata: {},
-      created_at: '2026-11-01T00:00:00Z',
-    },
-  })
-  // Same key as `storageKey` in src/lib/supabase.ts.
-  await page.addInitScript((value) => {
-    localStorage.setItem('prolog-moneyball-auth', value)
-  }, session)
-}
-
-/** Answers the staff lookup with this role, or with no row. */
-async function staffRow(page: Page, role: string | null) {
-  await page.route('**/rest/v1/staff?**', (route) =>
-    route.fulfill({ json: role ? [{ role }] : [] }),
-  )
-}
 
 test.beforeEach(async ({ page }) => {
   // Every other REST read answers as an empty database; routes added later
