@@ -49,8 +49,8 @@ jobs:
   # Deploys main to the live project (Team Dashboard) once the checks above pass:
   # pending migrations first, then every Edge Function, so the nightly jobs never
   # run new code against an old schema. Needs the SUPABASE_ACCESS_TOKEN secret
-  # (runbook §17). No link and no database password: CLI 3 opens a temporary
-  # login role with the access token.
+  # (runbook §17). No database password: CLI 3 opens a temporary login role
+  # with the access token.
   deploy:
     name: Deploy to live project
     needs: database
@@ -72,10 +72,14 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 3.6.0
+      # Runners have no IPv6 and the direct database host is IPv6-only. Linking
+      # saves the project's IPv4 connection-pooler URL, which --remote then uses.
+      - name: Link the live project
+        run: supabase link --project-ref "$PROJECT_REF"
       - name: Pending migrations
-        run: supabase db push --remote="$PROJECT_REF" --dry-run
+        run: supabase db push --remote --dry-run
       - name: Push migrations
-        run: supabase db push --remote="$PROJECT_REF" --yes
+        run: supabase db push --remote --yes
       - name: Deploy Edge Functions
         # Every folder with an index.ts (skips _shared, scripts, node_modules).
         run: |
@@ -86,4 +90,4 @@ jobs:
             echo "::endgroup::"
           done
       - name: Live migrations match the repo
-        run: supabase migration list --remote="$PROJECT_REF"
+        run: supabase migration list --remote
