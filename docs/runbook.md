@@ -335,3 +335,27 @@ Riders do the 3 + 12 min Critical Power test at home with the guide `docs/cp-tes
    ```
 
    Update the rider guide and the workout's name in intervals.icu to match.
+
+## 17. Deploys to the Live Project
+
+Every merge to `main` deploys itself. The Supabase workflow's **Deploy to Live Project** job runs once the migration checks pass: it pushes pending migrations, then redeploys every Edge Function. Merging is the deploy, so there is no manual `db push` step any more. The front end goes out separately through the Pages workflow at the same time, so for a minute or two after a merge with a migration the app can ask for a column that is not there yet. That clears by itself.
+
+**Access token.** The job needs a Supabase personal access token in the `production` environment of the GitHub repository:
+
+1. Supabase dashboard → **Account** → **Access Tokens** → **Generate new token**, named `github-deploy`, from the account that owns Team Dashboard.
+2. Store it without printing it:
+   ```bash
+   gh secret set SUPABASE_ACCESS_TOKEN --env production   # paste the token when asked
+   ```
+3. Re-run the last Supabase workflow on `main` (`gh run rerun <id>`) and check the deploy job is green.
+
+When the token is missing or revoked, the job fails at **Access token is set** or at the first push step, and nothing on the live project changes. To rotate it, generate a new token, run step 2 again and revoke the old one.
+
+**By hand** (an incident, or a deploy job that keeps failing), with CLI 3:
+
+```bash
+supabase db push --remote --dry-run
+supabase db push --remote          # without --remote, CLI 3 pushes to the local stack
+supabase functions deploy <name> --use-api
+supabase migration list --remote   # the local and remote columns match
+```

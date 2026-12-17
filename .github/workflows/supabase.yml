@@ -7,7 +7,8 @@ on:
 
 concurrency:
   group: supabase-${{ github.ref }}
-  cancel-in-progress: true
+  # Never cancel a run on main: it may be half-way through deploying to the live project.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -44,3 +45,45 @@ jobs:
             echo "::error file=packages/types/src/db.ts::Stale DB types. Run pnpm gen:types and commit the result."
             exit 1
           }
+
+  # Deploys main to the live project (Team Dashboard) once the checks above pass:
+  # pending migrations first, then every Edge Function, so the nightly jobs never
+  # run new code against an old schema. Needs the SUPABASE_ACCESS_TOKEN secret
+  # (runbook §17). No link and no database password: CLI 3 opens a temporary
+  # login role with the access token.
+  deploy:
+    name: Deploy to live project
+    needs: database
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: pweoamcptqpfelpcyxyp
+    steps:
+      - name: Access token is set
+        run: |
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || {
+            echo "::error::SUPABASE_ACCESS_TOKEN is not set. See docs/runbook.md §17."
+            exit 1
+          }
+      - uses: actions/checkout@v5
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+      - name: Pending migrations
+        run: supabase db push --remote="$PROJECT_REF" --dry-run
+      - name: Push migrations
+        run: supabase db push --remote="$PROJECT_REF" --yes
+      - name: Deploy Edge Functions
+        # Every folder with an index.ts (skips _shared, scripts, node_modules).
+        run: |
+          for entry in supabase/functions/*/index.ts; do
+            name=$(basename "$(dirname "$entry")")
+            echo "::group::$name"
+            supabase functions deploy "$name" --project-ref "$PROJECT_REF" --use-api --yes
+            echo "::endgroup::"
+          done
+      - name: Live migrations match the repo
+        run: supabase migration list --remote="$PROJECT_REF"
