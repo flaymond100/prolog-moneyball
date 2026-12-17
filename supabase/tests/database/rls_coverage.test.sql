@@ -8,13 +8,13 @@ truncate public.athletes, public.sync_runs, public.edit_history cascade;
 delete from auth.users where email in ('coach@example.com', 'viewer@example.com');
 create extension if not exists pgtap with schema extensions;
 
-select plan(64);
+select plan(66);
 
 -- Inventory -------------------------------------------------------------------
 
 select tables_are('public', array[
   'activities', 'activity_intervals', 'activity_power_curves', 'anthropometrics', 'app_settings', 'athletes', 'benchmark_points',
-  'benchmark_sets', 'ca_weights', 'consents', 'cycle_data', 'durability_efforts', 'edit_history',
+  'benchmark_sets', 'ca_weights', 'consents', 'cycle_data', 'durability_efforts', 'edit_history', 'event_entries', 'events',
   'forecasts', 'lab_tests', 'medical_markers', 'model_priors', 'model_priors_history',
   'planned_events', 'power_curves', 'power_test_detections', 'power_tests', 'rider_accounts', 'rider_ca_pa', 'rider_cp_estimates', 'rider_profiles', 'rider_ratings', 'roster_entries',
   'saved_filters', 'saved_layouts', 'staff', 'sync_runs', 'wellness'
@@ -50,6 +50,13 @@ select policies_are('public', 'consents', array[
 select policies_are('public', 'cycle_data', array['Medical reads consented cycle data']);
 select policies_are('public', 'durability_efforts', array['Staff read durability efforts']);
 select policies_are('public', 'edit_history', array['Coach and medical read edit history']);
+select policies_are('public', 'event_entries', array[
+  'Staff read event entries', 'Riders read event entries',
+  'Coach inserts event entries', 'Coach updates event entries', 'Coach deletes event entries',
+  'Riders sign themselves up', 'Riders edit their own comment', 'Riders withdraw themselves']);
+select policies_are('public', 'events', array[
+  'Staff read events', 'Riders read events',
+  'Coach inserts events', 'Coach updates events', 'Coach deletes events']);
 select policies_are('public', 'forecasts', array['Staff read forecasts']);
 select policies_are('public', 'lab_tests', array[
   'Coach, analyst and medical read lab tests', 'Coach inserts lab tests',
