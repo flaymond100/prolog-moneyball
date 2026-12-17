@@ -138,7 +138,7 @@ Rules for this pattern:
 | `wellness` | baseline | (`athlete_id`, `date`) | raw + generated wellness and CTL/ATL |
 | `staff` | baseline, extend | `user_id` | add `role` enum: coach, analyst, medical, viewer |
 | `rider_profiles` | new | `athlete_id` | DOB, training age, background, type override, `cohort`, `data_source` |
-| `lab_tests` | new | id; unique (`athlete_id`, `test_date`, `method`) | INSCYD results (section 10) |
+| `lab_tests` | new | id; unique (`athlete_id`, `test_date`, `method`) | INSCYD results and lab step tests (section 10) |
 | `anthropometrics` | new | (`athlete_id`, `date`) | height, weight, body fat outside lab tests |
 | `power_tests` | new | id; unique (`athlete_id`, `test_date`, `method`) | 20-min FTP and Critical Power field tests: `durations_s[]`, `watts[]` (section 10); `v_power_tests` adds W/kg |
 | `power_curves` | new | (`athlete_id`, `as_of`, `window`) | `secs[]`, `watts[]`, `wkg[]` |
@@ -372,27 +372,33 @@ Current form combines load (CTL/ATL/TSB), recent capacity versus the 84-day best
 - No black-box ML with 12 riders. Any regression must be regularised and validated leave-one-rider-out.
 - Always show uncertainty: bands, fans or intervals; never a single forecast line.
 
-## 10. Lab tests (INSCYD) and HRV standardisation
+## 10. Lab tests (INSCYD and step tests) and HRV standardisation
 
-Lab data comes only from INSCYD and is entered manually; FTP and Critical Power field tests are entered manually too; HRV is comparable between riders only as deviation from each rider's own baseline.
+Lab data comes from INSCYD or from a lab step test (e.g. SCYENCE; agreed with Kosta, 17 December 2026) and is entered manually; FTP and Critical Power field tests are entered manually too; HRV is comparable between riders only as deviation from each rider's own baseline.
 
 **`lab_tests` fields**
 
 | Field | Unit | Valid range |
 | --- | --- | --- |
 | `test_date` | date | not in the future |
-| `method` | enum: `inscyd_lab`, `inscyd_ppd_field` | required |
+| `method` | enum: `inscyd_lab`, `lab_step_test`, `inscyd_ppd_field` | required |
 | `vo2max_ml_kg_min` | mL/kg/min | 30–90 |
 | `vo2max_l_min` | L/min | 1.5–6.0 |
 | `vlamax_mmol_l_s` | mmol/L/s | 0.1–1.5 |
 | `fatmax_w` / `fatmax_g_h` | W / g/h | 50–400 / 10–120 |
 | `carbmax_g_h` | g/h | 20–200 |
 | `at_w` (anaerobic threshold / MLSS) | W | 100–450 |
+| `lactate_measured` | true / false | optional; null when not recorded |
+| `lt1_w` / `lt2_w` (first and second lactate threshold) | W | 50–450 |
+| `lt1_hr` / `lt2_hr` (heart rate at LT1 / LT2) | bpm | 100–220 |
+| `map_w` (maximal aerobic power) | W | 100–600 |
+| `hr_max` | bpm | 100–220 |
 | `weight_kg`, `height_cm`, `body_fat_pct` | kg, cm, % | 35–100, 140–200, 5–40 |
 | `tester`, `notes`, `entered_by` | text | — |
 
 - Unique (`athlete_id`, `test_date`, `method`). Keep edit history.
 - Field tests (`inscyd_ppd_field`) are modelled estimates: show a "modelled" badge.
+- Lab step tests (`lab_step_test`, 17 December 2026): a graded step test with gas exchange and, when `lactate_measured`, blood lactate. They record LT1, LT2 (also entered as `at_w`, so the AT views include them), MAP and heart rates; their VO2max is measured, not modelled, and enters CA like an INSCYD lab test. On one day a measured test wins the VO2max tie-break over a modelled field test.
 - Only VO2max enters CA. VLamax, FatMax and CarbMax are shown and tracked, and VLamax nudges rider type (section 7).
 - Change between tests is "meaningful" only when it exceeds the typical error the coach enters per metric in settings.
 - Views: VO2max × VLamax squad quadrant, slope chart between tests, delta table, lab AT vs intervals.icu eFTP overlay.
@@ -454,7 +460,7 @@ Riders are PROLOG employees, so training and performance data are processed on t
 | Body weight (kg) | weight, body fat | Health-related | coach, medical only; others see W/kg |
 | Cycle data | menstrual phase | Explicit voluntary consent, "no disadvantage" statement | medical only, rider's own charts only |
 | Medical markers | ferritin, haemoglobin | Explicit voluntary consent | medical only |
-| Lab tests | INSCYD results | Employment basis | coach, medical, analyst |
+| Lab tests | INSCYD and step test results | Employment basis | coach, medical, analyst |
 | Rider portal | location, Instagram, avatar, event sign-ups and comments | Employment basis; Instagram and avatar voluntary; Art. 13 notice | the rider and staff; teammates see name, avatar, sign-ups and comments |
 
 **Controls the app must have**

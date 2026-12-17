@@ -2,7 +2,13 @@ import { useState, type FormEvent } from 'react'
 import { z } from 'zod'
 import { Minus, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button.tsx'
-import { BODY_RANGES, LAB_RANGES, rangeMessage, type RangeField } from '@/data/lab-ranges.ts'
+import {
+  BODY_RANGES,
+  LAB_METHOD_LABELS,
+  LAB_RANGES,
+  rangeMessage,
+  type RangeField,
+} from '@/data/lab-ranges.ts'
 import { CP_EFFORTS, POWER_TEST_LABELS, powerTestResult } from '@/data/power-tests.ts'
 import {
   useAddAnthropometric,
@@ -40,7 +46,9 @@ function dateSchema(label: string) {
 const labSchema = z.object({
   athleteId: z.string().min(1, { error: 'Choose a rider.' }),
   date: dateSchema('Test date'),
-  method: z.enum(['inscyd_lab', 'inscyd_ppd_field'], { error: 'Choose a method.' }),
+  method: z.enum(['inscyd_lab', 'lab_step_test', 'inscyd_ppd_field'], {
+    error: 'Choose a method.',
+  }),
   ...Object.fromEntries(LAB_RANGES.map((f) => [f.key, rangeSchema(f)])),
   tester: z.string().nullable(),
   notes: z.string().nullable(),
@@ -228,6 +236,13 @@ export function LabTestForm({ riders }: { riders: Rider[] }) {
       weightKg: d.weightKg as number | null,
       heightCm: d.heightCm as number | null,
       bodyFatPct: d.bodyFatPct as number | null,
+      lactateMeasured: values.lactate === 'true',
+      lt1W: d.lt1W as number | null,
+      lt1Hr: d.lt1Hr as number | null,
+      lt2W: d.lt2W as number | null,
+      lt2Hr: d.lt2Hr as number | null,
+      mapW: d.mapW as number | null,
+      hrMax: d.hrMax as number | null,
       tester: d.tester as string | null,
       notes: d.notes as string | null,
     }
@@ -281,11 +296,25 @@ export function LabTestForm({ riders }: { riders: Rider[] }) {
             }}
             className={control}
           >
-            <option value="inscyd_lab">INSCYD Lab</option>
-            <option value="inscyd_ppd_field">INSCYD Field (Modelled)</option>
+            {Object.entries(LAB_METHOD_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {value === 'inscyd_ppd_field' ? `${label} (Modelled)` : label}
+              </option>
+            ))}
           </select>
         </Field>
       </div>
+      <label className="flex w-fit items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={values.lactate === 'true'}
+          onChange={(e) => {
+            set('lactate', String(e.target.checked))
+          }}
+          className="size-4"
+        />
+        Blood lactate measured
+      </label>
       <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <NumberInputs prefix="lab" fields={LAB_RANGES} values={values} errors={errors} set={set} />
       </div>

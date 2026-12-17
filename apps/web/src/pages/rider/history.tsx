@@ -8,6 +8,7 @@ import {
   powerTestResult,
   type PowerTestResult,
 } from '@/data/power-tests.ts'
+import { LAB_METHOD_LABELS } from '@/data/lab-ranges.ts'
 import { useCpPlausibility, useFtpFactor } from '@/data/queries.ts'
 import { useTypicalErrors } from '@/data/typical-error-store.ts'
 import type { LabTest, PowerTest, Rider } from '@/data/types.ts'
@@ -20,6 +21,16 @@ const LAB_FIELDS: [string, (t: LabTest) => number | null, string, number][] = [
   ['FatMax', (t) => t.fatmaxW, 'W', 0],
   ['CarbMax', (t) => t.carbmaxGH, 'g/h', 0],
   ['AT', (t) => t.atW, 'W', 0],
+]
+
+/** Shown only when the test has them: step tests (KB §10). */
+const STEP_FIELDS: [string, (t: LabTest) => number | null | undefined, string, number][] = [
+  ['LT1', (t) => t.lt1W, 'W', 0],
+  ['LT1 HR', (t) => t.lt1Hr, 'bpm', 0],
+  ['LT2', (t) => t.lt2W, 'W', 0],
+  ['LT2 HR', (t) => t.lt2Hr, 'bpm', 0],
+  ['MAP', (t) => t.mapW, 'W', 0],
+  ['HR max', (t) => t.hrMax, 'bpm', 0],
 ]
 
 export function LabTimeline({ rider }: { rider: Rider }) {
@@ -38,10 +49,13 @@ export function LabTimeline({ rider }: { rider: Rider }) {
               />
               <p className="flex items-center gap-2 text-sm font-medium">
                 {formatDate(test.date)}
-                <Badge variant="outline">
-                  {test.method === 'inscyd_lab' ? 'INSCYD Lab' : 'INSCYD Field'}
-                </Badge>
+                <Badge variant="outline">{LAB_METHOD_LABELS[test.method]}</Badge>
                 {test.method === 'inscyd_ppd_field' && <Badge variant="secondary">Modelled</Badge>}
+                {test.lactateMeasured != null && (
+                  <span className="text-xs font-normal text-muted-foreground">
+                    {test.lactateMeasured ? 'With blood lactate' : 'Without blood lactate'}
+                  </span>
+                )}
               </p>
               <dl className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
                 {LAB_FIELDS.map(([label, get, unit, decimals]) => {
@@ -50,6 +64,15 @@ export function LabTimeline({ rider }: { rider: Rider }) {
                     <div key={label} className="flex gap-1.5">
                       <dt className="text-muted-foreground">{label}</dt>
                       <dd>{v === null ? '–' : `${formatNumber(v, decimals)} ${unit}`}</dd>
+                    </div>
+                  )
+                })}
+                {STEP_FIELDS.map(([label, get, unit, decimals]) => {
+                  const v = get(test)
+                  return v == null ? null : (
+                    <div key={label} className="flex gap-1.5">
+                      <dt className="text-muted-foreground">{label}</dt>
+                      <dd>{`${formatNumber(v, decimals)} ${unit}`}</dd>
                     </div>
                   )
                 })}

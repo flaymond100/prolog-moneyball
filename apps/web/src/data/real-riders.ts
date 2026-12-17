@@ -142,7 +142,7 @@ export async function fetchRealSquad(
     client
       .from('lab_tests')
       .select(
-        'athlete_id, test_date, method, vo2max_ml_kg_min, vo2max_l_min, vlamax_mmol_l_s, fatmax_w, fatmax_g_h, carbmax_g_h, at_w, height_cm, tester, notes',
+        'athlete_id, test_date, method, vo2max_ml_kg_min, vo2max_l_min, vlamax_mmol_l_s, fatmax_w, fatmax_g_h, carbmax_g_h, at_w, height_cm, lactate_measured, lt1_w, lt1_hr, lt2_w, lt2_hr, map_w, hr_max, tester, notes',
       )
       .order('test_date'),
     // FTP and CP tests with W/kg per effort; the view exposes no kg (KB §10–11).
@@ -224,6 +224,13 @@ export async function fetchRealSquad(
         vo2maxLMin: l.vo2max_l_min,
         fatmaxGH: l.fatmax_g_h,
         heightCm: l.height_cm,
+        lactateMeasured: l.lactate_measured,
+        lt1W: l.lt1_w,
+        lt1Hr: l.lt1_hr,
+        lt2W: l.lt2_w,
+        lt2Hr: l.lt2_hr,
+        mapW: l.map_w,
+        hrMax: l.hr_max,
         tester: l.tester,
         notes: l.notes,
       }))
