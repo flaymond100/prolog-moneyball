@@ -20,13 +20,13 @@ PROLOG Cycling Team is a women's road team near Leipzig, launching in the 2027 s
 | --- | --- |
 | Squad | 12 female riders, aged 18–32, average FTP about 4.1 W/kg |
 | Employment | Riders are employed by PROLOG (affects privacy, section 11) |
-| Users | Staff only (coach, analyst, medical, viewer). No rider logins in v1 |
+| Users | Staff (coach, analyst, medical, viewer) and riders. Riders sign in to the rider portal only: their own basic profile and the team calendar, no performance data (agreed with Kosta, 17 December 2026) |
 | Coaching tools | Planning in TrainingPeaks; data for the dashboard from intervals.icu |
 | Lab data | INSCYD only (lab and field tests), entered manually |
 
-**Scope v1:** current squad only — profile, comparison, form, readiness, development (CA/PA).
+**Scope v1:** current squad only — profile, comparison, form, readiness, development (CA/PA); a team calendar (races, camps, meetings and other events) with rider sign-ups, and the rider portal (section 12).
 
-**Not in v1:** recruitment UI, Banister impulse-response model, rider-facing views. Keep the schema and scoring code recruitment-ready (`cohort`, `data_source`, scoring functions on plain arrays), but build no recruitment screens.
+**Not in v1:** recruitment UI, Banister impulse-response model, rider-facing performance views (ratings, CA/PA, tests, training data). Keep the schema and scoring code recruitment-ready (`cohort`, `data_source`, scoring functions on plain arrays), but build no recruitment screens.
 
 ## 3. Tech stack and conventions
 
@@ -153,6 +153,10 @@ Rules for this pattern:
 | `consents`, `cycle_data`, `medical_markers` | new | — | special-category data (section 11) |
 | `saved_layouts`, `saved_filters` | new | per staff user | UI state |
 | `sync_runs` | new | run id | start, end, counts, errors, rate-limit remaining |
+| `rider_accounts` | new | `user_id` | links a rider's login to her `athlete_id` (one each); created by the coach's invite |
+| `rider_contact` | new | `athlete_id` | what the rider edits herself: location, Instagram handle, avatar path |
+| `events` | new | id | kind (race, training camp, meeting, other), title, start and end date, location, country, race category (races only), website, status, description, whether riders sign up; logistics written by the coach: hotel, arrival and departure, schedule, other information |
+| `event_entries` | new | (`event_id`, `athlete_id`) | who is going; the rider's own comment (e.g. a free seat in her car) |
 
 **RLS**
 
@@ -160,6 +164,13 @@ Rules for this pattern:
 - Manual-entry tables (`rider_profiles`, `lab_tests`, `anthropometrics`): `coach` writes.
 - `cycle_data` and `medical_markers`: `medical` role only **and** an active consent row.
 - Raw body weight in kg is visible only to `coach` and `medical`; other roles see W/kg.
+- Riders (`is_rider()`: a row in `rider_accounts`) are not staff, so every staff table stays closed to them. They read only through the rider portal:
+  - their own `rider_contact` (read and write) and their own name and date of birth (read only; date of birth feeds the PA age and stays coach-owned);
+  - every event with its description and logistics, and every rider's entry with name, avatar and comment;
+  - their own entry, on events that take sign-ups: sign up and withdraw until the event's start date, and edit their comment.
+- Teammates see each other's name and avatar only; location and Instagram are visible to the rider and staff.
+- `events`, descriptions and logistics: `coach` writes, all staff read. The coach can add or remove any rider's entry at any time.
+- Avatars: a private storage bucket, one folder per rider; she writes her own, staff and riders read.
 - Every policy has a pgTAP test.
 
 ## 6. Attributes, rating scale and benchmarks
@@ -444,6 +455,7 @@ Riders are PROLOG employees, so training and performance data are processed on t
 | Cycle data | menstrual phase | Explicit voluntary consent, "no disadvantage" statement | medical only, rider's own charts only |
 | Medical markers | ferritin, haemoglobin | Explicit voluntary consent | medical only |
 | Lab tests | INSCYD results | Employment basis | coach, medical, analyst |
+| Rider portal | location, Instagram, avatar, event sign-ups and comments | Employment basis; Instagram and avatar voluntary; Art. 13 notice | the rider and staff; teammates see name, avatar, sign-ups and comments |
 
 **Controls the app must have**
 
@@ -464,7 +476,7 @@ Riders are PROLOG employees, so training and performance data are processed on t
 
 ## 12. Views (Football Manager concepts translated)
 
-The app copies the information architecture of the FM scouting tool — profile, compare, filter, scatter, table — with cycling attributes in place of football ones. Navigation: Squad, Form, Compare, Scatter, Tests, Settings.
+The app copies the information architecture of the FM scouting tool — profile, compare, filter, scatter, table — with cycling attributes in place of football ones. Navigation: Squad, Form, Compare, Scatter, Tests, Calendar, Settings.
 
 | FM concept | Cycling view | Must have |
 | --- | --- | --- |
@@ -475,8 +487,16 @@ The app copies the information architecture of the FM scouting tool — profile,
 | Stats table | **Squad table** | Column-group tabs (General, Power, Durability, Physiology, Training, Readiness); heatmap cells by rating or percentile; sort; pinned name column; min-data filter (rides in 84 days) instead of min minutes; column chooser; saved layouts; CSV export of visible columns; W/kg or W switch for power values (shown, sorted and exported, agreed with Kosta, 23 November 2026; in W, power ratings rank watts within the squad, agreed 30 November 2026) |
 | — | **Form board** | One card per rider: TSB, readiness light with reasons, ln rMSSD band chart, eFTP sparkline, next race with projected TSB |
 | — | **Tests** | Entry forms, per-rider timeline, slope charts, delta table, VO2max × VLamax quadrant |
-| — | **Settings** | Rider profiles, benchmark set, CA weights, PA priors (coach only), consents (medical only), typical error per lab metric, sync health |
+| — | **Calendar** | Team events (races, training camps, meetings, other) as a list by month, upcoming first, filterable by kind. Each event has a detail page: kind, title, date, place, race category, the description, who is going with each rider's comment, and the logistics sections (hotel, arrival and departure, schedule, other information). The coach creates and edits events, chooses whether riders sign up (on by default for races and camps), and adds or removes riders. Descriptions and logistics are plain text with line breaks and clickable links (requested by Kosta, 17 December 2026) |
+| — | **Settings** | Rider profiles, benchmark set, CA weights, PA priors (coach only), consents (medical only), typical error per lab metric, sync health; Rider Access (coach only): invite a rider by email, see who has signed in, revoke access |
 | — | **Metrics Guide** | What each metric means and how it is calculated (sections 4, 6–10), with the benchmark points, CA weights and priors read from the seed tables; PA priors shown to the coach only (requested by Kosta, 30 November 2026) |
+
+**Rider portal** (agreed with Kosta, 17 December 2026). A rider who signs in sees only two pages, built for a phone first:
+
+- **Calendar:** the same events, detail pages and logistics as staff see. On events that take sign-ups she signs up with one tap, with no approval step, and can withdraw until the event's start date. She can add a short comment to her own entry, e.g. "1 free seat in my car from Leipzig".
+- **My Profile:** her name and date of birth (read only), and her location, Instagram handle and avatar, which she edits.
+
+No ratings, CA/PA, tests, training data, notes or other staff pages. Riders get accounts only by the coach's invite; sign-ups stay off. Notifications and the public demo come later.
 
 **Look and feel:** light theme for readability (agreed with Kosta, 19 November 2026; replaces the dark Espresso / Deep Blue / Champagne Gold theme): white cards on a soft lavender page, near-black ink text, Inter, one violet accent (#6250D6) for actions, selection and rider A, orange (#EB6834) for rider B, green (#1BAF7A) for rider C and yellow (#EDA100) for rider D in Compare (with legends, as yellow is below 3:1 on white); text keeps at least 5:1 contrast; chart series from the validated dataviz light palette (tokens in `apps/web/src/index.css`); rating colours from section 6.
 
