@@ -64,7 +64,7 @@ database, never commit rider data. When every task is done, print the report in 
 ```bash
 node -v                      # 22.6 or newer (scripts use --experimental-strip-types)
 pnpm -v
-supabase -v                  # 2.121.0, the CI pin
+supabase -v                  # 3.6.0, the CI pin
 gh auth status               # must be logged in with push rights
 docker info >/dev/null && echo "Docker OK"
 git status                   # only .claude/ may be untracked

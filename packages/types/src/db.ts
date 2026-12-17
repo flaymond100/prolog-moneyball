@@ -1822,7 +1822,7 @@ export type Database = {
           athlete_id: string | null
           base: string | null
           data_quality: Database['public']['Enums']['roster_data_quality'] | null
-          id: string | null
+          id: string
           p1m_w: number | null
           p1m_wkg: number | null
           p20m_w: number | null
@@ -1830,14 +1830,14 @@ export type Database = {
           p5m_w: number | null
           p5m_wkg: number | null
           race_score: number | null
-          rider_name: string | null
+          rider_name: string
           scouting_notes: string | null
-          season: number | null
+          season: number
           staff_notes: string | null
           team_score: number | null
-          tier: Database['public']['Enums']['roster_tier'] | null
+          tier: Database['public']['Enums']['roster_tier']
           total_score: number | null
-          updated_at: string | null
+          updated_at: string
           weight_kg: number | null
         }
         ComputedFields: never
@@ -1904,9 +1904,9 @@ export type Database = {
       }
       v_sync_health: {
         Row: {
-          athlete_id: string | null
+          athlete_id: string
           last_success_at: string | null
-          name: string | null
+          name: string
           stale: boolean | null
         }
         ComputedFields: never
@@ -1916,11 +1916,11 @@ export type Database = {
         Row: {
           api_calls: number | null
           error_count: number | null
-          errors: Json | null
+          errors: NonNullable<Json>
           finished_at: string | null
-          id: number | null
+          id: number
           outcome: string | null
-          started_at: string | null
+          started_at: string
         }
         ComputedFields: never
         Relationships: []

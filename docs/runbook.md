@@ -11,9 +11,9 @@ Goal of the MVP's first step: the nightly sync runs on the live project and stor
 1. **Restore the project** (Kosta). Supabase dashboard → the project → **Restore project**. Wait until `supabase projects list` shows it as `ACTIVE_HEALTHY`.
 2. **Push the pending migrations.**
    ```bash
-   supabase db push --dry-run   # lists what will be applied
-   supabase db push
-   supabase migration list --linked   # local and remote columns match
+   supabase db push --remote --dry-run   # lists what will be applied
+   supabase db push --remote   # CLI 3: without --remote it pushes to the local stack
+   supabase migration list --remote   # local and remote columns match
    ```
 3. **Check the function secrets** (set on 20 October 2026). `supabase secrets list` must show `INTERVALS_API_KEY` and `CRON_SECRET`. Vault must hold `project_url` and `cron_secret` (SQL editor: `select name from vault.secrets;`).
 4. **Deploy the functions.** `verify_jwt = false` for all of them comes from `supabase/config.toml`.
@@ -177,7 +177,7 @@ What the reply tells you:
 
 `compute-ratings` and `compute-ca` run one job each, with the same header and body, and write no log row.
 
-**Deploy** after `supabase db push`, as the jobs read the `power_profile` and `body_mass_as_of` functions and the schedule is a migration:
+**Deploy** after `supabase db push --remote`, as the jobs read the `power_profile` and `body_mass_as_of` functions and the schedule is a migration:
 
 ```bash
 supabase functions deploy refresh-derived
@@ -189,7 +189,7 @@ supabase functions deploy compute-ca
 
 `compute-durability` works on rides over 2 h: it fetches each ride's per-second power from intervals.icu (one API call per ride) and stores the best 1, 5 and 20 min power after 10, 20 and 30 kJ/kg of work in `durability_efforts` (KB §6). A rider needs a body weight for this. Each run logs one row in `sync_runs` with `job = 'compute-durability'`.
 
-Deploy after `supabase db push`:
+Deploy after `supabase db push --remote`:
 
 ```bash
 supabase functions deploy compute-durability
