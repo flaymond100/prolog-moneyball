@@ -4,7 +4,7 @@ Guidance for Claude Code (and other agents) working in this repository.
 
 ## Purpose
 
-PROLOG Moneyball is a staff-only dashboard for PROLOG Cycling Team (a women's road team near Leipzig, launching in the 2027 season). Staff use it to evaluate and compare riders in the style of a Football Manager scouting tool: rider profile, compare, form and readiness, and development (Current Ability / Potential Ability).
+PROLOG Moneyball is a staff dashboard for PROLOG Cycling Team (a women's road team near Leipzig, launching in the 2027 season). Staff use it to evaluate and compare riders in the style of a Football Manager scouting tool: rider profile, compare, form and readiness, and development (Current Ability / Potential Ability). Riders get a small portal: the race calendar and their own basic profile.
 
 **Read [`docs/knowledge-base.md`](docs/knowledge-base.md) before starting each phase.** It is the source of truth for domain rules, formulas, priors, data sources and privacy constraints. Work is tracked in [`docs/TODO.md`](docs/TODO.md). If a task and the knowledge base disagree, the knowledge base wins — stop and ask Kosta.
 
@@ -63,4 +63,5 @@ Supabase commands (from Phase 2): `supabase start`, `supabase db diff`, `supabas
 - **Workflow:** one TODO task = one branch and one PR. A task is done only when its acceptance criteria pass and CI is green. Ask before anything that touches the remote database outside a migration, rotates secrets or deletes data.
 - **shadcn/ui on React 18:** add components with `pnpm dlx shadcn@latest add <name>` from `apps/web`. Current shadcn templates assume React 19 (`ref` as a prop). Wrap a component in `React.forwardRef` when it is used as a Radix `asChild` target (e.g. a Button inside a TooltipTrigger). Check the generated `cn` import points at `@/lib/utils`.
 - **Rating colours:** use `RatingChip` and the `--rating-band-*` tokens. Never hard-code band colours. The colour-blind-safe palette is switched with `data-palette="colour-blind"` on any ancestor.
-- **Out of v1:** Banister impulse-response model, recruitment UI, rider logins. Keep schema and scoring recruitment-ready (`cohort`, `data_source`, scoring on plain arrays).
+- **Out of v1:** Banister impulse-response model, recruitment UI, rider access to performance data. Keep schema and scoring recruitment-ready (`cohort`, `data_source`, scoring on plain arrays).
+- **Riders** sign in to the rider portal only (KB §12): Calendar and My Profile. They are not staff, so `is_staff()` policies already shut them out; give them access only through rider policies with pgTAP tests, never by widening a staff policy.

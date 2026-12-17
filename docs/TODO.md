@@ -11,7 +11,7 @@ Work phase by phase, top to bottom; every task names its acceptance criteria (AC
 - Never invent a threshold or formula. Seed priors in tables, never in code.
 - Ask before anything that touches the remote database outside a migration, rotates secrets or deletes data.
 - Stack: Vite + React 18 + TypeScript (strict), pnpm, Supabase, TanStack Query/Table/Router, ECharts, Tailwind + shadcn/ui, zod, Vitest, Playwright, pgTAP. British spelling in UI copy.
-- Out of v1: Banister model, recruitment UI, rider logins.
+- Out of v1: Banister model, recruitment UI, rider access to performance data (the rider portal of Phase 13 shows only her basic profile and the race calendar).
 
 ## MVP scope (agreed with Kosta, 2 November 2026)
 
@@ -169,6 +169,18 @@ Build guide: `docs/metrics-v2-agent-guide.md`. Stacked branches: each task branc
 - [x] **12.11 CP test plausibility warning** (requested by Kosta, 16 December 2026). A CP test whose W′ or CP per kg falls outside the `cp60.*` plausibility bounds is flagged on the Power Tests timeline, not rejected (KB §10); the home test protocol and rider guide. AC: `cpPlausibility` at 100% branch coverage and shared with `estimateCp60`; the warning names which effort was probably not all-out. *Status (16 December 2026): done; the warning needs a body mass on the test day, so the Test entry form shows none (it has no weight) and the timeline shows it once saved. Rider guide `docs/cp-test-guide.pdf`; workout "CP Test Day" in the coach's intervals.icu library.*
 
 - [x] **12.12 Automatic CP tests** (requested by Kosta, 16 December 2026). The nightly job saves a CP test from a ride paired with the planned workout "CP Test Day" or with "#cptest" in its name: best 3 and 12-min power from the stream, `source = 'auto'`, each ride looked at once (KB §10). AC: unit tests for matching, saving and every skip reason; pgTAP for the table, RLS and the view; a local end-to-end run. *Status (16 December 2026): `_shared/cp-test-detect.ts` and `supabase-cp-test-store.ts`, step `cp_tests` in `refresh-derived` before the 60-day estimate; migration `cp_test_detection` (`power_tests.source`, `power_test_detections`, `app_settings.cp_test_detection`); the sync re-reads a ride whose name or pairing changed and keeps planned workouts from the lookback days; Auto badge and "Test Rides Not Saved" on Power Tests; rider guide updated. A local run on a fake "#cptest" ride saved 310/245 W once and skipped it the next night. Not yet seen on a real ride: riders still sync through Strava.*
+## Phase 13 – Race Calendar and Rider Portal (requested by Kosta, 17 December 2026)
+
+Riders sign in to see the race calendar, sign up for races and keep a basic profile; management writes race logistics (KB §2, §5, §11, §12). Riders never see performance data. One task = one PR, in this order.
+
+- [x] **13.0 Knowledge base and TODO.** KB §2, §5, §11 and §12 describe the calendar and rider portal; this phase added. AC: docs only.
+- [ ] **13.1 Rider accounts.** `rider_accounts`, `is_rider()`, `current_athlete_id()`; an `invite-rider` Edge Function (coach only) that sends the sign-in invite and links the account; Settings → Rider Access (invite, last sign-in, revoke). AC: pgTAP proves a rider reads no staff table or view and that only the coach invites; function tests.
+- [ ] **13.2 Races and entries.** `races` (with the logistics sections) and `race_entries` with RLS as KB §5; riders sign up and withdraw only for themselves and only until the start date. AC: pgTAP for every policy, including a rider changing another rider's entry and signing up after the start date.
+- [ ] **13.3 Calendar for staff.** Calendar in the navigation: races by month, race page with who is going and comments, logistics; coach forms to create and edit races and logistics and to add or remove riders. AC: zod forms with British-English messages; component tests; Playwright smoke.
+- [ ] **13.4 Rider profile basics.** `rider_contact`, a private `avatars` bucket with per-rider folders, a rider read of her own name and date of birth; avatars on the staff rider profile and race pages. AC: pgTAP and storage policy tests; image type and size limits.
+- [ ] **13.5 Rider portal.** Signed-in riders land on a phone-first shell with Calendar (sign up, withdraw, comment) and My Profile; staff routes are not reachable. AC: component tests; Playwright smoke for a rider and for staff.
+- [ ] **13.6 Runbook and privacy notes.** Runbook: inviting and removing riders. The rider portal row in the privacy inventory when 8.6 is written. AC: docs only.
+
 ## Open items for Kosta
 
 These do not block Phases 0–7; the agent should ask about each one when it reaches the task named.
@@ -202,4 +214,7 @@ These do not block Phases 0–7; the agent should ask about each one when it rea
 | Reference mass | 12.5 | Confirm 60 kg for the flat-ground index, or use the benchmark population's mean body mass. |
 | Load projection with A-race bands | 7.5 | TODO 7.5 plus the target bands from the metrics review. |
 | Readiness amber rule | 9, 8.6 | HRV-primary rule; wellness stays training-load only until the privacy sign-off. |
+| Rider portal notice | 13.5, 8.6 | Does the Art. 13 notice need to mention the rider portal (location, Instagram, avatar, race sign-ups) before riders are invited? |
+| Race import | 13.3 | Import races from the intervals.icu calendar (`RACE_A/B/C`) into the Calendar, or keep the Calendar entered by hand? |
+| Race notifications | 13.5 | Email riders when a race is added or its logistics change? |
 
