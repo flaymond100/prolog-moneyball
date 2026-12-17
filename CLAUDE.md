@@ -4,7 +4,7 @@ Guidance for Claude Code (and other agents) working in this repository.
 
 ## Purpose
 
-PROLOG Moneyball is a staff dashboard for PROLOG Cycling Team (a women's road team near Leipzig, launching in the 2027 season). Staff use it to evaluate and compare riders in the style of a Football Manager scouting tool: rider profile, compare, form and readiness, and development (Current Ability / Potential Ability). Riders get a small portal: the race calendar and their own basic profile.
+PROLOG Moneyball is a staff dashboard for PROLOG Cycling Team (a women's road team near Leipzig, launching in the 2027 season). Staff use it to evaluate and compare riders in the style of a Football Manager scouting tool: rider profile, compare, form and readiness, and development (Current Ability / Potential Ability). Riders get a small portal: the team calendar and their own basic profile.
 
 **Read [`docs/knowledge-base.md`](docs/knowledge-base.md) before starting each phase.** It is the source of truth for domain rules, formulas, priors, data sources and privacy constraints. Work is tracked in [`docs/TODO.md`](docs/TODO.md). If a task and the knowledge base disagree, the knowledge base wins — stop and ask Kosta.
 
