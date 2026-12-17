@@ -625,6 +625,120 @@ export type Database = {
         }
         Relationships: []
       }
+      event_entries: {
+        Row: {
+          athlete_id: string
+          comment: string | null
+          created_at: string
+          event_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          athlete_id: string
+          comment?: string | null
+          created_at?: string
+          event_id: string
+          updated_at?: string
+        }
+        Update: {
+          athlete_id?: string
+          comment?: string | null
+          created_at?: string
+          event_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'event_entries_athlete_id_fkey'
+            columns: ['athlete_id']
+            isOneToOne: false
+            referencedRelation: 'athletes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'event_entries_athlete_id_fkey'
+            columns: ['athlete_id']
+            isOneToOne: false
+            referencedRelation: 'v_sync_health'
+            referencedColumns: ['athlete_id']
+          },
+          {
+            foreignKeyName: 'event_entries_event_id_fkey'
+            columns: ['event_id']
+            isOneToOne: false
+            referencedRelation: 'events'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      events: {
+        Row: {
+          country: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          end_date: string
+          hotel: string | null
+          id: string
+          kind: Database['public']['Enums']['event_kind']
+          location: string | null
+          other_info: string | null
+          race_category: string | null
+          schedule: string | null
+          start_date: string
+          status: Database['public']['Enums']['event_status']
+          takes_sign_ups: boolean
+          title: string
+          travel: string | null
+          updated_at: string
+          website: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          end_date: string
+          hotel?: string | null
+          id?: string
+          kind: Database['public']['Enums']['event_kind']
+          location?: string | null
+          other_info?: string | null
+          race_category?: string | null
+          schedule?: string | null
+          start_date: string
+          status?: Database['public']['Enums']['event_status']
+          takes_sign_ups?: boolean
+          title: string
+          travel?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          end_date?: string
+          hotel?: string | null
+          id?: string
+          kind?: Database['public']['Enums']['event_kind']
+          location?: string | null
+          other_info?: string | null
+          race_category?: string | null
+          schedule?: string | null
+          start_date?: string
+          status?: Database['public']['Enums']['event_status']
+          takes_sign_ups?: boolean
+          title?: string
+          travel?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
       forecasts: {
         Row: {
           athlete_id: string
@@ -2000,6 +2114,18 @@ export type Database = {
           retained_pct: number
         }[]
       }
+      event_open_for_riders: { Args: { p_event_id: string }; Returns: boolean }
+      event_roster: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          athlete_id: string
+          comment: string
+          created_at: string
+          event_id: string
+          name: string
+          updated_at: string
+        }[]
+      }
       has_active_consent: {
         Args: { p_athlete_id: string; p_scope: Database['public']['Enums']['consent_scope'] }
         Returns: boolean
@@ -2144,6 +2270,8 @@ export type Database = {
       consent_scope: 'cycle_data' | 'medical_markers' | 'recruitment_assessment'
       cp_estimate_confidence: 'high' | 'medium' | 'low'
       cp_estimate_status: 'ok' | 'needs_review' | 'fallback' | 'stale' | 'none'
+      event_kind: 'race' | 'training_camp' | 'meeting' | 'other'
+      event_status: 'planned' | 'cancelled'
       evidence_status: 'source' | 'prior'
       lab_test_method: 'inscyd_lab' | 'inscyd_ppd_field'
       power_curve_window: '42d' | '84d' | 'season'
@@ -2271,6 +2399,8 @@ export const Constants = {
       consent_scope: ['cycle_data', 'medical_markers', 'recruitment_assessment'],
       cp_estimate_confidence: ['high', 'medium', 'low'],
       cp_estimate_status: ['ok', 'needs_review', 'fallback', 'stale', 'none'],
+      event_kind: ['race', 'training_camp', 'meeting', 'other'],
+      event_status: ['planned', 'cancelled'],
       evidence_status: ['source', 'prior'],
       lab_test_method: ['inscyd_lab', 'inscyd_ppd_field'],
       power_curve_window: ['42d', '84d', 'season'],

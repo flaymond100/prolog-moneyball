@@ -41,8 +41,9 @@ insert into public.rider_accounts (user_id, athlete_id, created_by) values
   ('00000000-0000-0000-0000-000000000006', 'i1', '00000000-0000-0000-0000-000000000001'),
   ('00000000-0000-0000-0000-000000000007', 'i2', '00000000-0000-0000-0000-000000000001');
 
--- Rows the current role sees in every public table and view (rider_accounts is
--- checked on its own), and in every staff function that returns rows.
+-- Rows the current role sees in every public table and view, and in every
+-- staff function that returns rows. Left out: what riders may read (their
+-- account, the calendar), each tested in its own file.
 create function public.test_rows_visible()
 returns text[]
 language plpgsql
@@ -55,7 +56,7 @@ begin
   for rel in
     select c.relname from pg_class c join pg_namespace ns on ns.oid = c.relnamespace
      where ns.nspname = 'public' and c.relkind in ('r', 'v', 'm')
-       and c.relname <> 'rider_accounts'
+       and c.relname not in ('rider_accounts', 'events', 'event_entries')
      order by c.relname
   loop
     begin
