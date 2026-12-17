@@ -1348,6 +1348,46 @@ export type Database = {
           },
         ]
       }
+      rider_contact: {
+        Row: {
+          athlete_id: string
+          avatar_path: string | null
+          instagram: string | null
+          location: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          athlete_id: string
+          avatar_path?: string | null
+          instagram?: string | null
+          location?: string | null
+          updated_at?: string
+        }
+        Update: {
+          athlete_id?: string
+          avatar_path?: string | null
+          instagram?: string | null
+          location?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'rider_contact_athlete_id_fkey'
+            columns: ['athlete_id']
+            isOneToOne: true
+            referencedRelation: 'athletes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'rider_contact_athlete_id_fkey'
+            columns: ['athlete_id']
+            isOneToOne: true
+            referencedRelation: 'v_sync_health'
+            referencedColumns: ['athlete_id']
+          },
+        ]
+      }
       rider_cp_estimates: {
         Row: {
           as_of: string
@@ -2119,6 +2159,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           athlete_id: string
+          avatar_path: string
           comment: string
           created_at: string
           event_id: string
@@ -2134,6 +2175,17 @@ export type Database = {
       is_rider: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_strictly_increasing: { Args: { vals: number[] }; Returns: boolean }
+      my_rider_profile: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          athlete_id: string
+          avatar_path: string
+          date_of_birth: string
+          instagram: string
+          location: string
+          name: string
+        }[]
+      }
       power_profile: {
         Args: { p_as_of: string }
         Returns: {

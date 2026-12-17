@@ -1,6 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ArrowLeft, ExternalLink, Pencil, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { Avatar } from '@/components/avatar.tsx'
 import { LinkedText } from '@/components/linked-text.tsx'
 import { Badge } from '@/components/ui/badge.tsx'
 import { Button } from '@/components/ui/button.tsx'
@@ -186,9 +187,12 @@ export function RosterList({ entries }: { entries: EventEntry[] }) {
   return (
     <ul className="divide-y">
       {entries.map((e) => (
-        <li key={e.athleteId} className="py-2">
-          <span className="text-sm font-medium">{e.name}</span>
-          {e.comment && <LinkedText text={e.comment} className="text-muted-foreground" />}
+        <li key={e.athleteId} className="flex items-start gap-3 py-2">
+          <Avatar name={e.name} path={e.avatarPath} />
+          <span className="min-w-0">
+            <span className="text-sm font-medium">{e.name}</span>
+            {e.comment && <LinkedText text={e.comment} className="text-muted-foreground" />}
+          </span>
         </li>
       ))}
     </ul>
@@ -229,9 +233,12 @@ function CoachRoster({ event, entries }: { event: CalendarEvent; entries: EventE
         <ul className="divide-y">
           {entries.map((e) => (
             <li key={e.athleteId} className="flex items-start justify-between gap-3 py-2">
-              <span className="min-w-0">
-                <span className="text-sm font-medium">{e.name}</span>
-                {e.comment && <LinkedText text={e.comment} className="text-muted-foreground" />}
+              <span className="flex min-w-0 items-start gap-3">
+                <Avatar name={e.name} path={e.avatarPath} />
+                <span className="min-w-0">
+                  <span className="text-sm font-medium">{e.name}</span>
+                  {e.comment && <LinkedText text={e.comment} className="text-muted-foreground" />}
+                </span>
               </span>
               <Button
                 size="sm"

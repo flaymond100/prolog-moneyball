@@ -34,6 +34,7 @@ test.beforeEach(async ({ page }) => {
           event_id: EVENT.id,
           athlete_id: 'seed-02',
           name: 'Seed Rider',
+          avatar_path: null,
           comment: '1 free seat in my car',
           created_at: '2026-12-17T10:00:00Z',
           updated_at: '2026-12-17T10:00:00Z',
