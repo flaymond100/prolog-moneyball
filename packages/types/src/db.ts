@@ -805,7 +805,14 @@ export type Database = {
           fatmax_g_h: number | null
           fatmax_w: number | null
           height_cm: number | null
+          hr_max: number | null
           id: string
+          lactate_measured: boolean | null
+          lt1_hr: number | null
+          lt1_w: number | null
+          lt2_hr: number | null
+          lt2_w: number | null
+          map_w: number | null
           method: Database['public']['Enums']['lab_test_method']
           notes: string | null
           test_date: string
@@ -827,7 +834,14 @@ export type Database = {
           fatmax_g_h?: number | null
           fatmax_w?: number | null
           height_cm?: number | null
+          hr_max?: number | null
           id?: string
+          lactate_measured?: boolean | null
+          lt1_hr?: number | null
+          lt1_w?: number | null
+          lt2_hr?: number | null
+          lt2_w?: number | null
+          map_w?: number | null
           method: Database['public']['Enums']['lab_test_method']
           notes?: string | null
           test_date: string
@@ -848,7 +862,14 @@ export type Database = {
           fatmax_g_h?: number | null
           fatmax_w?: number | null
           height_cm?: number | null
+          hr_max?: number | null
           id?: string
+          lactate_measured?: boolean | null
+          lt1_hr?: number | null
+          lt1_w?: number | null
+          lt2_hr?: number | null
+          lt2_w?: number | null
+          map_w?: number | null
           method?: Database['public']['Enums']['lab_test_method']
           notes?: string | null
           test_date?: string
@@ -2325,7 +2346,7 @@ export type Database = {
       event_kind: 'race' | 'training_camp' | 'meeting' | 'other'
       event_status: 'planned' | 'cancelled'
       evidence_status: 'source' | 'prior'
-      lab_test_method: 'inscyd_lab' | 'inscyd_ppd_field'
+      lab_test_method: 'inscyd_lab' | 'lab_step_test' | 'inscyd_ppd_field'
       power_curve_window: '42d' | '84d' | 'season'
       power_test_method: 'ftp_20min' | 'cp'
       rating_attribute: 'p5s' | 'p30s' | 'p1m' | 'p5m' | 'p20m' | 'p60m' | 'durability' | 'vo2max'
@@ -2454,7 +2475,7 @@ export const Constants = {
       event_kind: ['race', 'training_camp', 'meeting', 'other'],
       event_status: ['planned', 'cancelled'],
       evidence_status: ['source', 'prior'],
-      lab_test_method: ['inscyd_lab', 'inscyd_ppd_field'],
+      lab_test_method: ['inscyd_lab', 'lab_step_test', 'inscyd_ppd_field'],
       power_curve_window: ['42d', '84d', 'season'],
       power_test_method: ['ftp_20min', 'cp'],
       rating_attribute: ['p5s', 'p30s', 'p1m', 'p5m', 'p20m', 'p60m', 'durability', 'vo2max'],

@@ -33,7 +33,7 @@ select is(
     where oid in ('public.lab_tests'::regclass, 'public.anthropometrics'::regclass, 'public.edit_history'::regclass)
       and relrowsecurity),
   3, 'RLS is enabled on all three tables');
-select enum_has_labels('public', 'lab_test_method', array['inscyd_lab', 'inscyd_ppd_field'],
+select enum_has_labels('public', 'lab_test_method', array['inscyd_lab', 'lab_step_test', 'inscyd_ppd_field'],
   'lab_test_method labels');
 
 -- Range checks (KB §10) -------------------------------------------------------

@@ -472,8 +472,9 @@ durability = mean of the retained % values she has among
         <Bullets
           items={[
             <>
-              <strong>Source:</strong> INSCYD lab tests and field tests (PPD), entered on the Tests
-              page. Field tests are modelled estimates and carry a &ldquo;modelled&rdquo; badge.
+              <strong>Source:</strong> INSCYD lab tests, lab step tests (with LT1, LT2, MAP and
+              heart rates) and INSCYD field tests (PPD), entered on the Tests page. Field tests are
+              modelled estimates and carry a &ldquo;modelled&rdquo; badge.
             </>,
             <>
               <strong>Rated:</strong> VO2max (mL/kg/min), with the anchors in the Power Profile

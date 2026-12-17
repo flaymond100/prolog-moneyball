@@ -1,8 +1,16 @@
-import type { LabTest } from '@/data/types.ts'
+import type { LabTest, LabTestMethod } from '@/data/types.ts'
 
 // Valid ranges from KB §10. They mirror the check constraints in
-// supabase/migrations/20261019124247_lab_tests_anthropometrics.sql, and the
-// labels match its error messages so the form and the database agree.
+// supabase/migrations/20261019124247_lab_tests_anthropometrics.sql and
+// 20261217202358_lab_step_test.sql, and the labels match their error
+// messages so the form and the database agree.
+
+/** In the order the form offers them. */
+export const LAB_METHOD_LABELS: Record<LabTestMethod, string> = {
+  inscyd_lab: 'INSCYD Lab',
+  lab_step_test: 'Lab Step Test',
+  inscyd_ppd_field: 'INSCYD Field',
+}
 
 export interface RangeField<K extends string = string> {
   key: K
@@ -23,6 +31,12 @@ type LabKey = keyof Pick<
   | 'fatmaxGH'
   | 'carbmaxGH'
   | 'atW'
+  | 'lt1W'
+  | 'lt1Hr'
+  | 'lt2W'
+  | 'lt2Hr'
+  | 'mapW'
+  | 'hrMax'
   | 'weightKg'
   | 'heightCm'
   | 'bodyFatPct'
@@ -90,6 +104,36 @@ export const LAB_RANGES: readonly RangeField<LabKey>[] = [
     unit: 'W',
     min: 100,
     max: 450,
+    step: 1,
+  },
+  { key: 'lt1W', label: 'LT1 (W)', shortLabel: 'LT1', unit: 'W', min: 50, max: 450, step: 1 },
+  {
+    key: 'lt1Hr',
+    label: 'LT1 heart rate (bpm)',
+    shortLabel: 'LT1 HR',
+    unit: 'bpm',
+    min: 100,
+    max: 220,
+    step: 1,
+  },
+  { key: 'lt2W', label: 'LT2 (W)', shortLabel: 'LT2', unit: 'W', min: 50, max: 450, step: 1 },
+  {
+    key: 'lt2Hr',
+    label: 'LT2 heart rate (bpm)',
+    shortLabel: 'LT2 HR',
+    unit: 'bpm',
+    min: 100,
+    max: 220,
+    step: 1,
+  },
+  { key: 'mapW', label: 'MAP (W)', shortLabel: 'MAP', unit: 'W', min: 100, max: 600, step: 1 },
+  {
+    key: 'hrMax',
+    label: 'Max heart rate (bpm)',
+    shortLabel: 'HR max',
+    unit: 'bpm',
+    min: 100,
+    max: 220,
     step: 1,
   },
   {

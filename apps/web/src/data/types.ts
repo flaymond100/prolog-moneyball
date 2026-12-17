@@ -71,6 +71,15 @@ export interface LabTest {
   weightKg?: number | null
   heightCm?: number | null
   bodyFatPct?: number | null
+  /** Whether blood lactate was measured; null when not recorded. */
+  lactateMeasured?: boolean | null
+  /** Lactate thresholds, maximal aerobic power and max heart rate (step tests, KB §10). */
+  lt1W?: number | null
+  lt1Hr?: number | null
+  lt2W?: number | null
+  lt2Hr?: number | null
+  mapW?: number | null
+  hrMax?: number | null
   tester?: string | null
   notes?: string | null
 }

@@ -181,6 +181,10 @@ Riders sign in to see the team calendar (races, camps, meetings, other events), 
 - [x] **13.5 Rider portal.** Signed-in riders land on a phone-first shell with Calendar (sign up, withdraw, comment) and My Profile; staff routes are not reachable. AC: component tests; Playwright smoke for a rider and for staff. *Status (17 December 2026): `RiderShell` (top bar; tabs at the bottom on phones) with `/me/calendar` (the shared list, her events marked Going), `/me/calendar/$eventId` (Your Sign-Up first: sign up with an optional comment, edit it, withdraw while open; frozen with a note once closed; none for events without sign-ups) and `/me/profile` (photo, location, Instagram; name and date of birth read only). Any other path sends a rider to her calendar; staff on a `/me` path go to their Calendar. Rider errors in plain words (closed, already on the list). `rider@example.com` (seed-01) for `pnpm dev:local`. 8 Vitest tests, 2 Playwright tests (desktop and phone).*
 - [x] **13.6 Runbook and privacy notes.** Runbook: inviting and removing riders. The rider portal row in the privacy inventory when 8.6 is written. AC: docs only. *Status (17 December 2026): runbook §18 (Rider Access, sign-in on the same browser, removing access, running the calendar, clearing an unsuitable photo, privacy), §13 (local rider login and seeded events); 8.6 now names the portal's tables and bucket.*
 
+## Phase 14 – Lab Step Tests (requested by Kosta, 17 December 2026)
+
+- [x] **14.1 Lab step test method.** A `lab_step_test` method for lab tests, a "blood lactate measured" flag, and LT1, LT2 (W and bpm), MAP and max heart rate with range checks (KB §10). Tests page form, rider lab timeline. AC: pgTAP for ranges and grants; the step test's VO2max is rated. *Status (17 December 2026): done; Greta Roehrs's SCYENCE tests of 10 September and 10 December 2026 entered on live.*
+
 ## Open items for Kosta
 
 These do not block Phases 0–7; the agent should ask about each one when it reaches the task named.

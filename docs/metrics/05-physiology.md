@@ -16,10 +16,13 @@
 | CarbMax | g/h       | carbohydrate use at the top end                                                                                  | shown and tracked                           |
 | AT      | W         | anaerobic threshold (maximal lactate steady state)                                                               | shown; overlaid against intervals.icu eFTP  |
 
-**Sources.** INSCYD only, entered by the coach on the Tests page:
+**Sources.** Entered by the coach on the Tests page:
 
-- `inscyd_lab`: a lab test.
+- `inscyd_lab`: an INSCYD lab test.
+- `lab_step_test`: a lab step test with gas exchange (e.g. SCYENCE). It also records the lactate thresholds LT1 and LT2 (watts and heart rate), MAP (maximal aerobic power) and max heart rate; LT2 is entered as AT too. "Blood lactate measured" says whether lactate was taken. Its VO2max is measured and is rated like an INSCYD lab test.
 - `inscyd_ppd_field`: a field test (power performance decoder). Its values are **modelled estimates** and carry a "modelled" badge.
+
+On one day, a measured test (INSCYD lab or step test) beats a modelled field test for the rating.
 
 The rating uses the **latest** VO2max on or before the as-of date. Without a lab test, VO2max drops out of CA and the other weights renormalise ([CA](07-current-ability.md)).
 
@@ -61,6 +64,9 @@ The database rejects values outside these ranges:
 | `fatmax_w` / `fatmax_g_h`                | W / g/h   | 50–400 / 10–120       |
 | `carbmax_g_h`                            | g/h       | 20–200                |
 | `at_w`                                   | W         | 100–450               |
+| `lt1_w`, `lt2_w`                         | W         | 50–450                |
+| `lt1_hr`, `lt2_hr`, `hr_max`             | bpm       | 100–220               |
+| `map_w`                                  | W         | 100–600               |
 | `weight_kg`, `height_cm`, `body_fat_pct` | kg, cm, % | 35–100, 140–200, 5–40 |
 
 `test_date` cannot be in the future. Each rider has at most one test per date and method. The weight from a lab test is the most trusted source for W/kg ([Body Weight](01-data-and-body-weight.md#body-weight-and-wkg)); it is visible to coach and medical staff only.

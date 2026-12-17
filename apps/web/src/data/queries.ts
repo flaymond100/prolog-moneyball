@@ -324,6 +324,13 @@ async function insertLabTest({ athleteId, test }: { athleteId: string; test: Lab
       weight_kg: test.weightKg ?? null,
       height_cm: test.heightCm ?? null,
       body_fat_pct: test.bodyFatPct ?? null,
+      lactate_measured: test.lactateMeasured ?? null,
+      lt1_w: test.lt1W ?? null,
+      lt1_hr: test.lt1Hr ?? null,
+      lt2_w: test.lt2W ?? null,
+      lt2_hr: test.lt2Hr ?? null,
+      map_w: test.mapW ?? null,
+      hr_max: test.hrMax ?? null,
       tester: test.tester ?? null,
       notes: test.notes ?? null,
     })
