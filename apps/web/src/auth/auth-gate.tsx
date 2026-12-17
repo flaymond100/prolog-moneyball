@@ -1,17 +1,26 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button.tsx'
+import { Navigate, useLocation } from '@tanstack/react-router'
 import { AppShell } from '@/components/app-shell.tsx'
+import { RiderShell } from '@/components/rider-shell.tsx'
 import { ThemeToggle } from '@/components/theme-toggle.tsx'
 import { useAuth } from '@/auth/auth-context.ts'
 import prologLogo from '@/assets/prolog-logo.svg'
 
-// Every staff view sits behind this gate (TODO 4.1); riders never reach the
-// staff shell (TODO 13.1). Dev pages stay public.
+// Every view sits behind this gate (TODO 4.1). Staff get the staff shell,
+// riders the rider portal (TODO 13.5) and never a staff view. Dev pages stay
+// public.
+function isRiderPath(pathname: string) {
+  return pathname === '/me' || pathname.startsWith('/me/')
+}
+
 export function AuthGate() {
   const { state } = useAuth()
+  const { pathname } = useLocation()
   switch (state.status) {
     case 'staff':
-      return <AppShell />
+      // The rider portal's paths mean nothing to staff: their Calendar instead.
+      return isRiderPath(pathname) ? <Navigate to="/calendar" replace /> : <AppShell />
     case 'loading':
       return (
         <Screen title="Loading">
@@ -25,7 +34,7 @@ export function AuthGate() {
     case 'no-access':
       return <NoAccessPage email={state.email} />
     case 'rider':
-      return <RiderWelcomePage email={state.email} />
+      return <RiderShell />
     case 'unconfigured':
       return (
         <Screen title="Not Configured">
@@ -144,23 +153,6 @@ function NoAccessPage({ email }: { email: string | null }) {
       <p>
         You are signed in{email ? ` as ${email}` : ''}, but this account has no access yet. Ask the
         coach to add you.
-      </p>
-      <Button variant="outline" onClick={() => void signOut()}>
-        Sign Out
-      </Button>
-    </Screen>
-  )
-}
-
-// The rider portal (Calendar and My Profile) arrives with TODO 13.5; until
-// then a rider who signs in learns her account works and sees nothing else.
-function RiderWelcomePage({ email }: { email: string | null }) {
-  const { signOut } = useAuth()
-  return (
-    <Screen title="Welcome to PROLOG">
-      <p>
-        Your rider account{email ? ` (${email})` : ''} is ready. The team calendar and your profile
-        will open here soon.
       </p>
       <Button variant="outline" onClick={() => void signOut()}>
         Sign Out

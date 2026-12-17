@@ -39,7 +39,7 @@ pnpm format               # Prettier write
 pnpm test                 # Vitest across workspaces
 pnpm test:e2e             # Playwright tests against a production build served from /prolog-moneyball/
 pnpm db:seed              # local only: reset the database with the synthetic seed, then run the model jobs over it
-pnpm dev:local            # dev server against the local Supabase stack (sign in as coach@example.com via Mailpit)
+pnpm dev:local            # dev server against the local Supabase stack (sign in as coach@example.com, or rider@example.com for the rider portal, via Mailpit)
 pnpm demo:snapshot        # local only: refresh the public demo's fictional-rider snapshot (runbook §15)
 ```
 

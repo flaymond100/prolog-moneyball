@@ -486,19 +486,25 @@ select '00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authentic
        '', now(), '{"provider": "email", "providers": ["email"]}', '{}', now(), now(), '', '', '', ''
   from (values
     ('00000000-0000-4000-8000-00000000c0ac'::uuid, 'coach@example.com'),
-    ('00000000-0000-4000-8000-0000000071e3'::uuid, 'viewer@example.com')
+    ('00000000-0000-4000-8000-0000000071e3'::uuid, 'viewer@example.com'),
+    ('00000000-0000-4000-8000-00000000a1ce'::uuid, 'rider@example.com')
   ) as u (id, email);
 
 insert into auth.identities (id, user_id, provider_id, provider, identity_data, created_at, updated_at, last_sign_in_at)
 select gen_random_uuid(), id, id::text, 'email',
        jsonb_build_object('sub', id::text, 'email', email, 'email_verified', true), now(), now(), now()
   from auth.users
- where email in ('coach@example.com', 'viewer@example.com');
+ where email in ('coach@example.com', 'viewer@example.com', 'rider@example.com');
 
 insert into public.staff (user_id, display_name, role)
 values
   ('00000000-0000-4000-8000-00000000c0ac', 'Local Coach', 'coach'),
   ('00000000-0000-4000-8000-0000000071e3', 'Local Viewer', 'viewer');
+
+-- A local rider login for the rider portal (TODO 13.5): rider@example.com is
+-- the fictional seed-01.
+insert into public.rider_accounts (user_id, athlete_id)
+values ('00000000-0000-4000-8000-00000000a1ce', 'seed-01');
 
 -- Team calendar (TODO 13.3): fictional events around the day the seed loads,
 -- and who is going, so the Calendar has something to show locally.
