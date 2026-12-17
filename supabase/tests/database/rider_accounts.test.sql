@@ -34,6 +34,8 @@ insert into public.anthropometrics (athlete_id, date, weight_kg) values ('i1', '
 insert into public.power_tests (athlete_id, test_date, method, durations_s, watts)
 values ('i1', '2026-10-01', 'ftp_20min', '{1200}', '{270}');
 insert into public.rider_profiles (athlete_id, date_of_birth) values ('i1', '2001-05-04');
+-- A teammate's details: hidden from Rider One.
+insert into public.rider_contact (athlete_id, location) values ('i2', 'Halle');
 insert into public.consents (athlete_id, scope, policy_version, granted_at)
 values ('i1', 'cycle_data', 'v1', now() - interval '30 days');
 

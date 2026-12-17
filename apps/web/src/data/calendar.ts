@@ -60,6 +60,7 @@ export interface EventEntry {
   eventId: string
   athleteId: string
   name: string
+  avatarPath: string | null
   comment: string | null
   createdAt: string
 }
@@ -173,6 +174,7 @@ function initialMockEntries(): EventEntry[] {
         eventId: 'mock-camp',
         athleteId: first.id,
         name: first.name,
+        avatarPath: null,
         comment: null,
         createdAt: now,
       },
@@ -180,6 +182,7 @@ function initialMockEntries(): EventEntry[] {
         eventId: 'mock-past',
         athleteId: first.id,
         name: first.name,
+        avatarPath: null,
         comment: null,
         createdAt: now,
       },
@@ -190,6 +193,7 @@ function initialMockEntries(): EventEntry[] {
       eventId: 'mock-camp',
       athleteId: second.id,
       name: second.name,
+      avatarPath: null,
       comment: '1 free seat in my car to the airport',
       createdAt: now,
     })
@@ -250,6 +254,7 @@ async function fetchRoster(): Promise<EventEntry[]> {
     eventId: r.event_id,
     athleteId: r.athlete_id,
     name: r.name,
+    avatarPath: r.avatar_path,
     comment: r.comment,
     createdAt: r.created_at,
   }))
@@ -334,6 +339,7 @@ async function addEntry(
         eventId: entry.eventId,
         athleteId: entry.athleteId,
         name: entry.name,
+        avatarPath: null,
         comment: entry.comment ?? null,
         createdAt: new Date().toISOString(),
       })

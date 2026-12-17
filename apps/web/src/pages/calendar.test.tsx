@@ -60,6 +60,8 @@ describe('Calendar', () => {
 
     const going = await screen.findByRole('region', { name: "Who's Going (2)" })
     expect(within(going).getByText('1 free seat in my car to the airport')).toBeInTheDocument()
+    // No avatar yet: initials stand in.
+    expect(within(going).getAllByText(/^[A-Z]{1,2}$/)).toHaveLength(2)
     expect(screen.queryByRole('link', { name: 'Edit Event' })).not.toBeInTheDocument()
     expect(within(going).queryByRole('button', { name: /Remove/ })).not.toBeInTheDocument()
   })
