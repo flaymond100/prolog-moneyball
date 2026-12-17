@@ -122,30 +122,24 @@ export async function fetchRosterFrom(client: SupabaseClient<Database>): Promise
     }
   }
 
-  return roster.data.flatMap((r) =>
-    r.id && r.rider_name && r.tier
-      ? [
-          {
-            id: r.id,
-            name: r.rider_name,
-            tier: r.tier,
-            base: r.base,
-            weightKg: r.weight_kg,
-            efforts: {
-              p20m: effort('p20m', r.p20m_w, r.p20m_wkg),
-              p5m: effort('p5m', r.p5m_w, r.p5m_wkg),
-              p1m: effort('p1m', r.p1m_w, r.p1m_wkg),
-            },
-            dataQuality: r.data_quality,
-            raceScore: r.race_score,
-            teamScore: r.team_score,
-            totalScore: r.total_score,
-            scoutingNotes: r.scouting_notes,
-            staffNotes: r.staff_notes,
-          },
-        ]
-      : [],
-  )
+  return roster.data.map((r) => ({
+    id: r.id,
+    name: r.rider_name,
+    tier: r.tier,
+    base: r.base,
+    weightKg: r.weight_kg,
+    efforts: {
+      p20m: effort('p20m', r.p20m_w, r.p20m_wkg),
+      p5m: effort('p5m', r.p5m_w, r.p5m_wkg),
+      p1m: effort('p1m', r.p1m_w, r.p1m_wkg),
+    },
+    dataQuality: r.data_quality,
+    raceScore: r.race_score,
+    teamScore: r.team_score,
+    totalScore: r.total_score,
+    scoutingNotes: r.scouting_notes,
+    staffNotes: r.staff_notes,
+  }))
 }
 
 export const rosterQuery = queryOptions({

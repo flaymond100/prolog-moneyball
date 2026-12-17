@@ -168,8 +168,8 @@ async function fetchSyncHealth(): Promise<SyncHealth> {
           }
         : null,
     riders: riders.data.map((r) => ({
-      athleteId: r.athlete_id ?? '',
-      name: r.name ?? '',
+      athleteId: r.athlete_id,
+      name: r.name,
       lastSuccessAt: r.last_success_at,
       stale: r.stale ?? true,
     })),

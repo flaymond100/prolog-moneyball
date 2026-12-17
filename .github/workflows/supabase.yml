@@ -29,12 +29,12 @@ jobs:
       # Pinned: generated types depend on the CLI version. Upgrade locally and here together.
       - uses: supabase/setup-cli@v1
         with:
-          version: 2.121.0
+          version: 3.6.0
       # Local stack only — no project link, no remote credentials.
       - run: supabase db start
       - name: Apply all migrations to a fresh local database
-        run: supabase db reset --local
-      - run: supabase db lint --local --fail-on error
+        run: supabase db reset
+      - run: supabase db lint --fail-on error
       - name: pgTAP tests (schema, constraints and RLS policies)
         run: supabase test db
       - name: Generated DB types are up to date
