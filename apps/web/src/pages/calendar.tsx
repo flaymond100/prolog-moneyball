@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils.ts'
 
 // Calendar (TODO 13.3, KB §12): team events by month, upcoming first, with a
 // kind filter. The rider portal (13.5) shows the same list through
-// `EventList`, linking to its own event pages.
+// `EventList`, linking to its own event pages and marking where she is going.
 
 type When = 'upcoming' | 'past'
 
@@ -52,7 +52,7 @@ export function CalendarPage({ canEdit }: { canEdit: boolean }) {
 }
 
 export interface EventHref {
-  to: '/calendar/$eventId'
+  to: '/calendar/$eventId' | '/me/calendar/$eventId'
   params: { eventId: string }
 }
 

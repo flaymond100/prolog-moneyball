@@ -351,6 +351,14 @@ async function addEntry(
     athlete_id: entry.athleteId,
     comment: entry.comment ?? null,
   })
+  if (error?.code === '42501' || error?.code === '23505') {
+    // RLS refusal (closed, or not her own) or already signed up.
+    throw new Error(
+      error.code === '23505'
+        ? 'Already on the list for this event.'
+        : 'Sign-ups for this event are closed.',
+    )
+  }
   if (error) throw new Error(`The sign-up could not be saved: ${error.message}`)
 }
 
@@ -361,12 +369,15 @@ async function removeEntry(key: EntryKey): Promise<void> {
     )
     return
   }
-  const { error } = await supabase
+  const { error, count } = await supabase
     .from('event_entries')
-    .delete()
+    .delete({ count: 'exact' })
     .eq('event_id', key.eventId)
     .eq('athlete_id', key.athleteId)
   if (error) throw new Error(`The rider could not be removed: ${error.message}`)
+  // RLS hides what a rider may no longer change: nothing is deleted.
+  if (count === 0)
+    throw new Error('Sign-ups for this event are closed. Ask the coach to change it.')
 }
 
 async function updateComment(key: EntryKey & { comment: string | null }): Promise<void> {
@@ -378,12 +389,14 @@ async function updateComment(key: EntryKey & { comment: string | null }): Promis
     )
     return
   }
-  const { error } = await supabase
+  const { error, count } = await supabase
     .from('event_entries')
-    .update({ comment: key.comment })
+    .update({ comment: key.comment }, { count: 'exact' })
     .eq('event_id', key.eventId)
     .eq('athlete_id', key.athleteId)
   if (error) throw new Error(`The comment could not be saved: ${error.message}`)
+  if (count === 0)
+    throw new Error('Sign-ups for this event are closed. Ask the coach to change it.')
 }
 
 function useCalendarMutation<T, R>(fn: (arg: T) => Promise<R>) {
@@ -453,11 +466,15 @@ export const LOGISTICS: readonly {
 ]
 
 /** "Riders can sign up until 9 January 2027", or why they cannot. */
-export function signUpNote(event: CalendarEvent, today: string = leipzigToday()): string {
+export function signUpNote(
+  event: CalendarEvent,
+  today: string = leipzigToday(),
+  subject: 'Riders' | 'You' = 'Riders',
+): string {
   if (!event.takesSignUps) return 'This event takes no sign-ups.'
   if (event.status === 'cancelled') return 'Cancelled: sign-ups are closed.'
   if (!openForRiders(event, today)) return 'Sign-ups are closed.'
   const lastDay = new Date(`${event.startDate}T00:00:00Z`)
   lastDay.setUTCDate(lastDay.getUTCDate() - 1)
-  return `Riders can sign up or withdraw until ${formatDate(lastDay.toISOString().slice(0, 10))}.`
+  return `${subject} can sign up or withdraw until ${formatDate(lastDay.toISOString().slice(0, 10))}.`
 }

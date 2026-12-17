@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { MOCK_RIDERS } from '@/data/mock/riders.ts'
 import { supabase } from '@/lib/supabase.ts'
 
 // Rider profile basics (TODO 13.4, KB §12): location, Instagram and avatar,
@@ -16,6 +17,28 @@ export interface MyProfile extends RiderContact {
   athleteId: string
   name: string
   dateOfBirth: string | null
+}
+
+// Without Supabase (dev build, unit tests): the first mock rider's profile,
+// kept in memory for the session.
+function initialMockProfile(): MyProfile | null {
+  const rider = MOCK_RIDERS[0]
+  if (!rider) return null
+  return {
+    athleteId: rider.id,
+    name: rider.name,
+    dateOfBirth: rider.dateOfBirth ?? null,
+    location: null,
+    instagram: null,
+    avatarPath: null,
+  }
+}
+
+let mockProfile = initialMockProfile()
+
+/** For tests: start again from the initial mock profile. */
+export function resetMockProfile() {
+  mockProfile = initialMockProfile()
 }
 
 const SIGNED_URL_SECONDS = 60 * 60
@@ -66,7 +89,7 @@ export function useMyProfile() {
   return useQuery({
     queryKey: ['my-profile'],
     queryFn: async (): Promise<MyProfile | null> => {
-      if (!supabase) return null
+      if (!supabase) return mockProfile ? { ...mockProfile } : null
       const { data, error } = await supabase.rpc('my_rider_profile')
       if (error) throw new Error(`profile: ${error.message}`)
       const row = data[0]
@@ -90,7 +113,10 @@ async function saveMyContact({
   athleteId: string
   contact: RiderContact
 }): Promise<void> {
-  if (!supabase) throw new Error('Your profile needs the live database.')
+  if (!supabase) {
+    if (mockProfile?.athleteId === athleteId) mockProfile = { ...mockProfile, ...contact }
+    return
+  }
   const { error } = await supabase.from('rider_contact').upsert({
     athlete_id: athleteId,
     location: contact.location,

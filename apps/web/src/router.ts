@@ -16,6 +16,9 @@ import {
   NewEventRoute,
 } from '@/pages/calendar/routes.tsx'
 import { ComparePage } from '@/pages/compare.tsx'
+import { RiderCalendarPage } from '@/pages/me/calendar.tsx'
+import { MyProfilePage } from '@/pages/me/profile.tsx'
+import { RiderEventRoute } from '@/pages/me/routes.tsx'
 import { FormPage } from '@/pages/form.tsx'
 import { GuidePage } from '@/pages/guide.tsx'
 import { LivePage } from '@/pages/live.tsx'
@@ -148,6 +151,35 @@ const editEventRoute = createRoute({
   component: EditEventRoute,
 })
 
+// The rider portal (TODO 13.5, KB §12). AuthGate shows these to riders only
+// and sends riders anywhere else back here.
+const meRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/me',
+  beforeLoad: () => {
+    // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router redirects by throwing
+    throw redirect({ to: '/me/calendar', replace: true })
+  },
+})
+
+const meCalendarRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/me/calendar',
+  component: RiderCalendarPage,
+})
+
+const meEventRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/me/calendar/$eventId',
+  component: RiderEventRoute,
+})
+
+const meProfileRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/me/profile',
+  component: MyProfilePage,
+})
+
 const settingsRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/settings',
@@ -227,6 +259,10 @@ const routeTree = rootRoute.addChildren([
     guideRoute,
     docsRoute,
     docsPageRoute,
+    meRoute,
+    meCalendarRoute,
+    meEventRoute,
+    meProfileRoute,
   ]),
   paletteRoute,
 ])

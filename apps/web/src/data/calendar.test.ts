@@ -145,3 +145,13 @@ describe('eventSchema', () => {
     expect(result.error?.issues[0]?.message).toBe('The end date cannot be before the start date.')
   })
 })
+
+describe('instagramHandle', async () => {
+  const { instagramHandle } = await import('@/data/profile-schema.ts')
+  it('takes a handle, an @handle or a profile link', () => {
+    expect(instagramHandle(' rider.one ')).toBe('rider.one')
+    expect(instagramHandle('@rider_one')).toBe('rider_one')
+    expect(instagramHandle('https://www.instagram.com/rider.one/?hl=de')).toBe('rider.one')
+    expect(instagramHandle('instagram.com/rider.one')).toBe('rider.one')
+  })
+})
