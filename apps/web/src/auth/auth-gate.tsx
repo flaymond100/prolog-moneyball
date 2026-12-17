@@ -5,7 +5,8 @@ import { ThemeToggle } from '@/components/theme-toggle.tsx'
 import { useAuth } from '@/auth/auth-context.ts'
 import prologLogo from '@/assets/prolog-logo.svg'
 
-// Every staff view sits behind this gate (TODO 4.1). Dev pages stay public.
+// Every staff view sits behind this gate (TODO 4.1); riders never reach the
+// staff shell (TODO 13.1). Dev pages stay public.
 export function AuthGate() {
   const { state } = useAuth()
   switch (state.status) {
@@ -23,6 +24,8 @@ export function AuthGate() {
       return <SignInPage />
     case 'no-access':
       return <NoAccessPage email={state.email} />
+    case 'rider':
+      return <RiderWelcomePage email={state.email} />
     case 'unconfigured':
       return (
         <Screen title="Not Configured">
@@ -87,8 +90,8 @@ function SignInPage() {
     return (
       <Screen title="Check Your Email">
         <p role="status">
-          If {email.trim()} belongs to a staff account, a sign-in link is on its way. Open it in
-          this browser.
+          If {email.trim()} has a PROLOG account, a sign-in link is on its way. Open it in this
+          browser.
         </p>
         <Button
           variant="outline"
@@ -105,7 +108,7 @@ function SignInPage() {
   return (
     <Screen title="Sign In">
       <p className="text-muted-foreground">
-        Staff only. Enter your email and we will send you a sign-in link.
+        For PROLOG staff and riders. Enter your email and we will send you a sign-in link.
       </p>
       <form className="flex flex-col gap-3" onSubmit={(e) => void submit(e)}>
         <label className="flex flex-col gap-1">
@@ -139,8 +142,25 @@ function NoAccessPage({ email }: { email: string | null }) {
   return (
     <Screen title="No Access">
       <p>
-        You are signed in{email ? ` as ${email}` : ''}, but this account is not on the staff list.
-        Ask the coach to add you.
+        You are signed in{email ? ` as ${email}` : ''}, but this account has no access yet. Ask the
+        coach to add you.
+      </p>
+      <Button variant="outline" onClick={() => void signOut()}>
+        Sign Out
+      </Button>
+    </Screen>
+  )
+}
+
+// The rider portal (Calendar and My Profile) arrives with TODO 13.5; until
+// then a rider who signs in learns her account works and sees nothing else.
+function RiderWelcomePage({ email }: { email: string | null }) {
+  const { signOut } = useAuth()
+  return (
+    <Screen title="Welcome to PROLOG">
+      <p>
+        Your rider account{email ? ` (${email})` : ''} is ready. The team calendar and your profile
+        will open here soon.
       </p>
       <Button variant="outline" onClick={() => void signOut()}>
         Sign Out

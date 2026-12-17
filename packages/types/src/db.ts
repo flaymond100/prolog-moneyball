@@ -1123,6 +1123,43 @@ export type Database = {
           },
         ]
       }
+      rider_accounts: {
+        Row: {
+          athlete_id: string
+          created_at: string
+          created_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          athlete_id: string
+          created_at?: string
+          created_by?: string | null
+          user_id: string
+        }
+        Update: {
+          athlete_id?: string
+          created_at?: string
+          created_by?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'rider_accounts_athlete_id_fkey'
+            columns: ['athlete_id']
+            isOneToOne: true
+            referencedRelation: 'athletes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'rider_accounts_athlete_id_fkey'
+            columns: ['athlete_id']
+            isOneToOne: true
+            referencedRelation: 'v_sync_health'
+            referencedColumns: ['athlete_id']
+          },
+        ]
+      }
       rider_ca_pa: {
         Row: {
           as_of: string
@@ -1939,6 +1976,7 @@ export type Database = {
           weight_kg: number
         }[]
       }
+      current_athlete_id: { Args: Record<PropertyKey, never>; Returns: string }
       durability_candidates: {
         Args: { p_after: string; p_limit: number }
         Returns: {
@@ -1967,6 +2005,7 @@ export type Database = {
         Returns: boolean
       }
       has_role: { Args: { required_role: string }; Returns: boolean }
+      is_rider: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_strictly_increasing: { Args: { vals: number[] }; Returns: boolean }
       power_profile: {
@@ -2002,6 +2041,18 @@ export type Database = {
           ride_date: string
           trainer: boolean
           watts: number
+        }[]
+      }
+      rider_access_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          account_created_at: string
+          active: boolean
+          athlete_id: string
+          email: string
+          last_sign_in_at: string
+          name: string
+          user_id: string
         }[]
       }
       seed_model_reference: { Args: Record<PropertyKey, never>; Returns: undefined }

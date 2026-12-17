@@ -12,6 +12,7 @@
     "compute-ca",
     "compute-durability",
     "refresh-derived",
+    "rider-access",
     "vitest.config.ts"
   ]
 }
