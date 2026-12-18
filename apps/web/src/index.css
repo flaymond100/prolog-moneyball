@@ -147,6 +147,71 @@
   --rating-band-4: #cc79a7;
 }
 
+/*
+ * Glass theme (requested by Kosta, 18 December 2026): the dark tokens with frosted, translucent
+ * panels over a deep espresso-to-blue backdrop that carries the PROLOG mark in champagne gold.
+ * `.glass` always comes with `.dark`, so every `dark:` style applies. Panels keep the dark
+ * theme's text colours; their dark tint and blur keep text at AA contrast over the backdrop.
+ */
+.glass {
+  --glass-gold: #e2bb7a;
+
+  --background: rgb(14 11 20 / 0.55);
+  --card: rgb(28 24 40 / 0.55);
+  --popover: rgb(30 26 42 / 0.94);
+  --muted: rgb(255 255 255 / 0.06);
+  --secondary: rgb(182 168 255 / 0.16);
+  --accent: rgb(255 255 255 / 0.08);
+  --border: rgb(255 255 255 / 0.13);
+  --input: rgb(255 255 255 / 0.2);
+  --sidebar: rgb(20 16 30 / 0.45);
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --chart-grid: rgb(255 255 255 / 0.1);
+  --radius: 0.9rem;
+
+  /* A light top edge and a soft drop: the "liquid" rim of each panel. */
+  --shadow-card:
+    inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 -1px 0 rgb(255 255 255 / 0.03),
+    0 12px 40px rgb(0 0 0 / 0.35);
+}
+
+.glass body {
+  background:
+    radial-gradient(ellipse 60% 50% at 12% 8%, rgb(98 80 214 / 0.3), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 92% 88%, rgb(226 187 122 / 0.2), transparent 70%),
+    linear-gradient(160deg, #241a12 0%, #130f1d 45%, #00284d 100%);
+  background-attachment: fixed;
+}
+
+/* The PROLOG mark, large and faint behind everything. */
+.glass body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(135deg, var(--glass-gold), rgb(226 187 122 / 0.3));
+  mask: url('./assets/prolog-mark.svg') no-repeat 88% 58% / min(64vw, 920px) auto;
+  opacity: 0.17;
+}
+
+/*
+ * Frosted glass on the surfaces themselves: exact class names, so hover and state classes
+ * (hover:bg-sidebar-accent, data-[state=active]:bg-background, …) do not blur twice.
+ */
+.glass :is(.bg-card, .bg-card\/90, .bg-sidebar, .bg-popover, .bg-background, .bg-background\/95) {
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    --card: #1c1828;
+    --sidebar: #17131f;
+    --background: #0e0b14;
+  }
+}
+
 @theme inline {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 

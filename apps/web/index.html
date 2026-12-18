@@ -9,10 +9,9 @@
     <script>
       // Apply the saved theme before the first paint. Keep the key in sync with theme-store.ts.
       try {
-        document.documentElement.classList.toggle(
-          'dark',
-          localStorage.getItem('prolog.theme.v1') === 'dark',
-        )
+        var theme = localStorage.getItem('prolog.theme.v1')
+        document.documentElement.classList.toggle('dark', theme === 'dark' || theme === 'glass')
+        document.documentElement.classList.toggle('glass', theme === 'glass')
       } catch {
         // Storage can be unavailable. The theme toggle still works for this visit.
       }

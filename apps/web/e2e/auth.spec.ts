@@ -72,8 +72,22 @@ test('staff: the top bar switches theme and remembers it after reload', async ({
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'light')
   await expect(diagram).toHaveAttribute('id', /-neutral$/)
 
+  // Glass: a dark theme with frosted panels, remembered too; pressing it again goes back to light.
+  const glass = page.getByRole('banner').getByRole('button', { name: 'Glass Theme' })
+  await glass.click()
+  await expect(glass).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('html')).toHaveClass(/\bglass\b/)
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
+  await expect(diagram).toHaveAttribute('id', /-dark$/)
+  await page.reload()
+  await expect(glass).toHaveAttribute('aria-pressed', 'true')
+  await glass.click()
+  await expect(page.locator('html')).not.toHaveClass(/\bglass\b/)
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light')
+
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(toggle).toBeInViewport({ ratio: 1 })
+  await expect(glass).toBeInViewport({ ratio: 1 })
 })
 
 test('staff: a rider profile shows the 60-day threshold card', async ({ page }) => {

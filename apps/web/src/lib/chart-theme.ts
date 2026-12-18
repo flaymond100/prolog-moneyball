@@ -1,4 +1,4 @@
-import { useDarkTheme } from '@/data/theme-store.ts'
+import { useTheme } from '@/data/theme-store.ts'
 
 export interface ChartTokens {
   series: [string, string, string, string, string]
@@ -30,7 +30,7 @@ const FALLBACK: ChartTokens = {
 
 /** Theme colours from the CSS tokens in index.css, so charts follow the design system. */
 export function useChartTokens(): ChartTokens {
-  useDarkTheme() // Re-read the CSS tokens when the theme changes.
+  useTheme() // Re-read the CSS tokens when the theme changes (glass included).
   const css = getComputedStyle(document.documentElement)
   const get = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback
   return {
@@ -62,7 +62,9 @@ export function tooltipStyle(t: ChartTokens) {
     borderWidth: 1,
     padding: [8, 12],
     textStyle: { color: t.text, fontSize: 12 },
-    extraCssText: 'border-radius: 10px; box-shadow: 0 4px 16px rgb(29 27 48 / 0.10);',
+    // The blur keeps a translucent tooltip readable in the glass theme.
+    extraCssText:
+      'border-radius: 10px; box-shadow: 0 4px 16px rgb(29 27 48 / 0.10); backdrop-filter: blur(16px) saturate(160%);',
   }
 }
 
