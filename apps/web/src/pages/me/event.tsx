@@ -23,6 +23,7 @@ import {
   EventLogistics,
   RosterList,
 } from '@/pages/calendar/event.tsx'
+import { useInEventDrawer } from '@/pages/calendar/event-drawer-context.ts'
 import { Panel } from '@/pages/rider/panels.tsx'
 
 // One event in the rider portal (TODO 13.5, KB §12): the same details as
@@ -42,16 +43,19 @@ export function RiderEventPage({ eventId }: { eventId: string }) {
   const event = events.data?.find((e) => e.id === eventId)
   const entries = (roster.data ?? []).filter((r) => r.eventId === eventId)
   const mine = entries.find((e) => e.athleteId === athleteId)
+  const inDrawer = useInEventDrawer()
 
   return (
     <section aria-labelledby="page-title" className="space-y-4">
-      <Link
-        to="/me/calendar"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        Calendar
-      </Link>
+      {!inDrawer && (
+        <Link
+          to="/me/calendar"
+          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          Calendar
+        </Link>
+      )}
       {events.isPending && (
         <p role="status" className="text-sm text-muted-foreground">
           Loading the event…

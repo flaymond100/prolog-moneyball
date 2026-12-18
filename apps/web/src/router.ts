@@ -16,9 +16,13 @@ import {
   NewEventRoute,
 } from '@/pages/calendar/routes.tsx'
 import { ComparePage } from '@/pages/compare.tsx'
-import { RiderCalendarPage } from '@/pages/me/calendar.tsx'
 import { MyProfilePage } from '@/pages/me/profile.tsx'
-import { RiderEditEventRoute, RiderEventRoute, RiderNewEventRoute } from '@/pages/me/routes.tsx'
+import {
+  RiderCalendarRoute,
+  RiderEditEventRoute,
+  RiderEventRoute,
+  RiderNewEventRoute,
+} from '@/pages/me/routes.tsx'
 import { FormPage } from '@/pages/form.tsx'
 import { GuidePage } from '@/pages/guide.tsx'
 import { LivePage } from '@/pages/live.tsx'
@@ -133,9 +137,10 @@ const newEventRoute = createRoute({
   component: NewEventRoute,
 })
 
+// An event opens as a panel over the calendar, which stays in place beneath.
 const eventRoute = createRoute({
-  getParentRoute: () => appRoute,
-  path: '/calendar/$eventId',
+  getParentRoute: () => calendarRoute,
+  path: '$eventId',
   beforeLoad: () => {
     notInDemo()
   },
@@ -165,12 +170,12 @@ const meRoute = createRoute({
 const meCalendarRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/me/calendar',
-  component: RiderCalendarPage,
+  component: RiderCalendarRoute,
 })
 
 const meEventRoute = createRoute({
-  getParentRoute: () => appRoute,
-  path: '/me/calendar/$eventId',
+  getParentRoute: () => meCalendarRoute,
+  path: '$eventId',
   component: RiderEventRoute,
 })
 
@@ -262,9 +267,8 @@ const routeTree = rootRoute.addChildren([
     compareRoute,
     scatterRoute,
     testsRoute,
-    calendarRoute,
+    calendarRoute.addChildren([eventRoute]),
     newEventRoute,
-    eventRoute,
     editEventRoute,
     settingsRoute,
     rosterRoute,
@@ -273,8 +277,7 @@ const routeTree = rootRoute.addChildren([
     docsRoute,
     docsPageRoute,
     meRoute,
-    meCalendarRoute,
-    meEventRoute,
+    meCalendarRoute.addChildren([meEventRoute]),
     meNewEventRoute,
     meEditEventRoute,
     meProfileRoute,
