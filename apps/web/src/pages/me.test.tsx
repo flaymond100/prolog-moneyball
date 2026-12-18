@@ -84,10 +84,11 @@ describe('Rider portal', () => {
     await user.type(screen.getByLabelText('End Date'), '2099-04-04')
     await user.click(screen.getByRole('button', { name: 'Propose Event' }))
 
-    expect(await screen.findByRole('heading', { name: 'Saturday Coffee Ride' })).toBeInTheDocument()
-    expect(screen.getByText('Athlete Event')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Edit' })).toBeInTheDocument()
-    const going = screen.getByRole('region', { name: /Who's Going/ })
+    const panel = await screen.findByRole('dialog', { name: 'Saturday Coffee Ride' })
+    expect(within(panel).getByRole('heading', { name: 'Saturday Coffee Ride' })).toBeInTheDocument()
+    expect(within(panel).getByText('Athlete Event')).toBeInTheDocument()
+    expect(within(panel).getByRole('link', { name: 'Edit' })).toBeInTheDocument()
+    const going = within(panel).getByRole('region', { name: /Who's Going/ })
     expect(within(going).getByText(me.name)).toBeInTheDocument()
   })
 

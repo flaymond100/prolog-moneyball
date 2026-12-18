@@ -160,9 +160,27 @@ describe('Calendar', () => {
     await user.type(screen.getByLabelText('Hotel'), 'Hotel Am Ring')
     await user.click(screen.getByRole('button', { name: 'Create Event' }))
 
-    expect(await screen.findByRole('heading', { name: 'Spring Classic' })).toBeInTheDocument()
-    expect(screen.getByText('12 April 2027')).toBeInTheDocument()
-    expect(screen.getByText('Hotel Am Ring')).toBeInTheDocument()
+    const panel = await screen.findByRole('dialog', { name: 'Spring Classic' })
+    expect(within(panel).getByRole('heading', { name: 'Spring Classic' })).toBeInTheDocument()
+    expect(within(panel).getByText('12 April 2027')).toBeInTheDocument()
+    expect(within(panel).getByText('Hotel Am Ring')).toBeInTheDocument()
+  })
+
+  it('opens an event in a panel over the calendar and closes it again', async () => {
+    const user = userEvent.setup()
+    const { router } = renderAt('/calendar')
+    await user.click(await screen.findByRole('link', { name: /Winter Camp \(Mock\)/ }))
+    const panel = await screen.findByRole('dialog', { name: 'Winter Camp (Mock)' })
+    expect(within(panel).getByRole('heading', { name: 'Winter Camp (Mock)' })).toBeVisible()
+    expect(within(panel).queryByRole('link', { name: 'Calendar' })).not.toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/calendar/mock-camp')
+
+    await user.click(within(panel).getByRole('button', { name: 'Close' }))
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/calendar')
+    })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Calendar', level: 1 })).toBeVisible()
   })
 
   it('turns sign-ups off for a meeting unless the coach chose otherwise', async () => {

@@ -23,6 +23,7 @@ import {
 import { useSquad } from '@/data/queries.ts'
 import { cn } from '@/lib/utils.ts'
 import { EventTags } from '@/pages/calendar.tsx'
+import { useInEventDrawer } from '@/pages/calendar/event-drawer-context.ts'
 import { Panel } from '@/pages/rider/panels.tsx'
 
 // One event (TODO 13.3, KB §12): the description, who is going with each
@@ -35,16 +36,19 @@ const control =
 export function EventPage({ eventId, canEdit }: { eventId: string; canEdit: boolean }) {
   const events = useEvents()
   const event = events.data?.find((e) => e.id === eventId)
+  const inDrawer = useInEventDrawer()
 
   return (
     <section aria-labelledby="page-title" className="space-y-4">
-      <Link
-        to="/calendar"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        Calendar
-      </Link>
+      {!inDrawer && (
+        <Link
+          to="/calendar"
+          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          Calendar
+        </Link>
+      )}
       {events.isPending && (
         <p role="status" className="text-sm text-muted-foreground">
           Loading the event…
@@ -63,7 +67,9 @@ export function EventPage({ eventId, canEdit }: { eventId: string; canEdit: bool
       {event && (
         <>
           <EventHeader event={event} actions={canEdit && <CoachActions event={event} />} />
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div
+            className={cn('grid gap-4', !inDrawer && 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]')}
+          >
             <div className="space-y-4">
               <EventDescription event={event} />
               <EventLogistics event={event} />

@@ -1,7 +1,9 @@
-import { getRouteApi } from '@tanstack/react-router'
+import { getRouteApi, Outlet } from '@tanstack/react-router'
 import { useAuth } from '@/auth/auth-context.ts'
 import { useMyProfile } from '@/data/rider-contact.ts'
+import { EventDrawer } from '@/pages/calendar/event-drawer.tsx'
 import { EventFormPage, type RiderAuthor } from '@/pages/calendar/event-form.tsx'
+import { RiderCalendarPage } from '@/pages/me/calendar.tsx'
 import { RiderEventPage } from '@/pages/me/event.tsx'
 
 // Rider portal routes with params (TODO 13.5, 13.8).
@@ -9,9 +11,22 @@ import { RiderEventPage } from '@/pages/me/event.tsx'
 const eventRoute = getRouteApi('/app/me/calendar/$eventId')
 const editRoute = getRouteApi('/app/me/calendar/$eventId/edit')
 
+export function RiderCalendarRoute() {
+  return (
+    <>
+      <RiderCalendarPage />
+      <Outlet />
+    </>
+  )
+}
+
 export function RiderEventRoute() {
   const { eventId } = eventRoute.useParams()
-  return <RiderEventPage eventId={eventId} />
+  return (
+    <EventDrawer key={eventId} eventId={eventId} backTo="/me/calendar">
+      <RiderEventPage eventId={eventId} />
+    </EventDrawer>
+  )
 }
 
 /** The signed-in rider, for her own athlete events. */
