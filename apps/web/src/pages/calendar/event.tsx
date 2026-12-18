@@ -82,6 +82,9 @@ export function EventHeader({ event, actions }: { event: CalendarEvent; actions?
           <Badge variant="outline">{EVENT_KIND_LABELS[event.kind]}</Badge>
           {event.raceCategory && <Badge variant="secondary">{event.raceCategory}</Badge>}
           {event.status === 'cancelled' && <Badge variant="destructive">Cancelled</Badge>}
+          {event.onWebsite && event.status !== 'cancelled' && (
+            <Badge variant="outline">On Website</Badge>
+          )}
         </div>
         <h1 id="page-title" className="text-2xl font-semibold">
           {event.title}

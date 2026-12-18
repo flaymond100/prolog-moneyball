@@ -683,7 +683,12 @@ export type Database = {
           id: string
           kind: Database['public']['Enums']['event_kind']
           location: string | null
+          on_website: boolean
           other_info: string | null
+          public_facts: string | null
+          public_note: string | null
+          public_slug: string | null
+          public_type: string | null
           race_category: string | null
           schedule: string | null
           start_date: string
@@ -705,7 +710,12 @@ export type Database = {
           id?: string
           kind: Database['public']['Enums']['event_kind']
           location?: string | null
+          on_website?: boolean
           other_info?: string | null
+          public_facts?: string | null
+          public_note?: string | null
+          public_slug?: string | null
+          public_type?: string | null
           race_category?: string | null
           schedule?: string | null
           start_date: string
@@ -726,7 +736,12 @@ export type Database = {
           id?: string
           kind?: Database['public']['Enums']['event_kind']
           location?: string | null
+          on_website?: boolean
           other_info?: string | null
+          public_facts?: string | null
+          public_note?: string | null
+          public_slug?: string | null
+          public_type?: string | null
           race_category?: string | null
           schedule?: string | null
           start_date?: string
@@ -2337,6 +2352,23 @@ export type Database = {
         }[]
       }
       sync_upsert_activity: { Args: { p_activity: Json; p_intervals: Json }; Returns: undefined }
+      website_races: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          country: string
+          end_date: string
+          facts: string
+          kind: Database['public']['Enums']['event_kind']
+          location: string
+          note: string
+          race_category: string
+          slug: string
+          start_date: string
+          title: string
+          type: string
+          website: string
+        }[]
+      }
     }
     Enums: {
       benchmark_method: 'z_score' | 'anchors'

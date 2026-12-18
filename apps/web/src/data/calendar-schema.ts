@@ -33,6 +33,18 @@ export const eventSchema = z
     travel: optionalText('Arrival and departure', 5000),
     schedule: optionalText('Schedule', 5000),
     otherInfo: optionalText('Other information', 5000),
+    onWebsite: z.boolean(),
+    publicSlug: optionalText('The web address', 80).refine(
+      (v) => v === null || /^[a-z0-9]+(-[a-z0-9]+)*$/.test(v),
+      { error: 'Use lower-case letters, digits and single hyphens, e.g. rad-am-ring.' },
+    ),
+    publicType: optionalText('The type', 60),
+    publicFacts: optionalText('The facts', 200),
+    publicNote: optionalText('The website text', 1000),
+  })
+  .refine((v) => !v.onWebsite || v.publicSlug !== null, {
+    error: 'An event on the website needs a web address.',
+    path: ['publicSlug'],
   })
   .refine((v) => v.endDate >= v.startDate, {
     error: 'The end date cannot be before the start date.',

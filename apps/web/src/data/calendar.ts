@@ -49,6 +49,12 @@ export interface EventInput {
   travel: string | null
   schedule: string | null
   otherInfo: string | null
+  /** Shown on the public team website (TODO 13.7, KB §11); needs a slug. */
+  onWebsite: boolean
+  publicSlug: string | null
+  publicType: string | null
+  publicFacts: string | null
+  publicNote: string | null
 }
 
 export interface CalendarEvent extends EventInput {
@@ -111,6 +117,11 @@ function mockEvent(id: string, input: Partial<EventInput> & Pick<EventInput, 'ki
     travel: null,
     schedule: null,
     otherInfo: null,
+    onWebsite: false,
+    publicSlug: null,
+    publicType: null,
+    publicFacts: null,
+    publicNote: null,
     endDate: startDate,
     ...input,
     startDate,
@@ -215,7 +226,7 @@ export function resetMockCalendar() {
 // Reading ------------------------------------------------------------------------
 
 const EVENT_COLUMNS =
-  'id, kind, title, start_date, end_date, location, country, race_category, website, status, description, takes_sign_ups, hotel, travel, schedule, other_info, updated_at'
+  'id, kind, title, start_date, end_date, location, country, race_category, website, status, description, takes_sign_ups, hotel, travel, schedule, other_info, on_website, public_slug, public_type, public_facts, public_note, updated_at'
 
 async function fetchEvents(): Promise<CalendarEvent[]> {
   if (!supabase) return structuredClone(mockEvents).sort(byStart)
@@ -238,6 +249,11 @@ async function fetchEvents(): Promise<CalendarEvent[]> {
     travel: r.travel,
     schedule: r.schedule,
     otherInfo: r.other_info,
+    onWebsite: r.on_website,
+    publicSlug: r.public_slug,
+    publicType: r.public_type,
+    publicFacts: r.public_facts,
+    publicNote: r.public_note,
     updatedAt: r.updated_at,
   }))
 }
@@ -287,13 +303,32 @@ function toRow(input: EventInput) {
     travel: input.travel,
     schedule: input.schedule,
     other_info: input.otherInfo,
+    on_website: input.onWebsite,
+    public_slug: input.publicSlug,
+    public_type: input.publicType,
+    public_facts: input.publicFacts,
+    public_note: input.publicNote,
   }
+}
+
+const DUPLICATE_SLUG = 'Another event already uses this web address. Choose a different one.'
+
+function saveError(error: { code?: string; message: string }): Error {
+  return new Error(
+    error.code === '23505' ? DUPLICATE_SLUG : `The event could not be saved: ${error.message}`,
+  )
 }
 
 /** Creates the event (no id) or updates it; returns its id. */
 async function saveEvent({ id, input }: { id?: string; input: EventInput }): Promise<string> {
   if (!supabase) {
     const saved = { ...input, raceCategory: input.kind === 'race' ? input.raceCategory : null }
+    if (
+      saved.publicSlug !== null &&
+      mockEvents.some((e) => e.id !== id && e.publicSlug === saved.publicSlug)
+    ) {
+      throw new Error(DUPLICATE_SLUG)
+    }
     if (id) {
       mockEvents = mockEvents.map((e) =>
         e.id === id ? { ...e, ...saved, updatedAt: new Date().toISOString() } : e,
@@ -306,12 +341,12 @@ async function saveEvent({ id, input }: { id?: string; input: EventInput }): Pro
   }
   if (id) {
     const { error } = await supabase.from('events').update(toRow(input)).eq('id', id)
-    if (error) throw new Error(`The event could not be saved: ${error.message}`)
+    if (error) throw saveError(error)
     return id
   }
   const newId = crypto.randomUUID()
   const { error } = await supabase.from('events').insert({ id: newId, ...toRow(input) })
-  if (error) throw new Error(`The event could not be saved: ${error.message}`)
+  if (error) throw saveError(error)
   return newId
 }
 
