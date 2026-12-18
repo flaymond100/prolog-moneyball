@@ -243,7 +243,7 @@
   z-index: -1;
   pointer-events: none;
   background: var(--glass-mark);
-  mask: url('./assets/prolog-mark.svg') no-repeat 88% 58% / min(64vw, 920px) auto;
+  mask: url('./assets/prolog-mark.svg') no-repeat center / min(72vw, 1100px, 110vh) auto;
   opacity: var(--glass-mark-opacity);
 }
 
