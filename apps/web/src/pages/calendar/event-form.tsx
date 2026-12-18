@@ -14,6 +14,7 @@ import {
   type EventKind,
 } from '@/data/calendar.ts'
 import { eventSchema } from '@/data/calendar-schema.ts'
+import { slugify } from '@/lib/slug.ts'
 import { cn } from '@/lib/utils.ts'
 import { Panel } from '@/pages/rider/panels.tsx'
 
@@ -23,7 +24,9 @@ import { Panel } from '@/pages/rider/panels.tsx'
 const control =
   'w-full rounded-md border bg-transparent px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive'
 
-type Draft = Omit<Record<keyof EventInput, string>, 'takesSignUps'> & { takesSignUps: boolean }
+type FlagKey = 'takesSignUps' | 'onWebsite'
+type TextKey = Exclude<keyof EventInput, FlagKey>
+type Draft = Record<TextKey, string> & Record<FlagKey, boolean>
 type Errors = Partial<Record<keyof EventInput, string>>
 
 function toDraft(event: CalendarEvent | undefined): Draft {
@@ -44,6 +47,11 @@ function toDraft(event: CalendarEvent | undefined): Draft {
     travel: event?.travel ?? '',
     schedule: event?.schedule ?? '',
     otherInfo: event?.otherInfo ?? '',
+    onWebsite: event?.onWebsite ?? false,
+    publicSlug: event?.publicSlug ?? '',
+    publicType: event?.publicType ?? '',
+    publicFacts: event?.publicFacts ?? '',
+    publicNote: event?.publicNote ?? '',
   }
 }
 
@@ -131,7 +139,7 @@ function EventForm({ event }: { event: CalendarEvent | undefined }) {
   const [signUpsTouched, setSignUpsTouched] = useState(event !== undefined)
   const [errors, setErrors] = useState<Errors>({})
 
-  const set = (key: Exclude<keyof Draft, 'takesSignUps'>, value: string) => {
+  const set = (key: TextKey, value: string) => {
     setDraft((d) => ({ ...d, [key]: value }))
   }
 
@@ -165,10 +173,11 @@ function EventForm({ event }: { event: CalendarEvent | undefined }) {
     )
   }
 
-  const input = (key: Exclude<keyof EventInput, 'takesSignUps'>, type = 'text') => (
+  const input = (key: TextKey, type = 'text', placeholder?: string) => (
     <input
       {...a11y(key)}
       type={type}
+      placeholder={placeholder}
       value={draft[key]}
       onChange={(e) => {
         set(key, e.target.value)
@@ -177,11 +186,7 @@ function EventForm({ event }: { event: CalendarEvent | undefined }) {
     />
   )
 
-  const textarea = (
-    key: Exclude<keyof EventInput, 'takesSignUps'>,
-    rows: number,
-    placeholder?: string,
-  ) => (
+  const textarea = (key: TextKey, rows: number, placeholder?: string) => (
     <textarea
       {...a11y(key)}
       rows={rows}
@@ -306,6 +311,60 @@ function EventForm({ event }: { event: CalendarEvent | undefined }) {
             </Field>
           ))}
         </div>
+      </Panel>
+
+      <Panel title="Website">
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={draft.onWebsite}
+            onChange={(e) => {
+              const onWebsite = e.target.checked
+              setDraft((d) => ({
+                ...d,
+                onWebsite,
+                publicSlug: onWebsite && d.publicSlug === '' ? slugify(d.title) : d.publicSlug,
+              }))
+            }}
+            className="size-4 accent-primary"
+          />
+          Show on the public website
+          <span className="text-xs text-muted-foreground">
+            (title, dates, place, category, the race website and the fields below; never the
+            description, logistics or who is going)
+          </span>
+        </label>
+        {draft.onWebsite && (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <Field
+              id="event-publicSlug"
+              label="Web Address"
+              error={errors.publicSlug}
+              hint="The race's address on the website, e.g. rad-am-ring"
+            >
+              {input('publicSlug')}
+            </Field>
+            <Field
+              id="event-publicType"
+              label="Type"
+              error={errors.publicType}
+              hint="As the website shows it; empty uses the race category"
+            >
+              {input('publicType', 'text', 'e.g. Criterium')}
+            </Field>
+            <Field id="event-publicFacts" label="Facts" error={errors.publicFacts}>
+              {input('publicFacts', 'text', 'e.g. 100 km, 1,700 m up')}
+            </Field>
+            <Field
+              id="event-publicNote"
+              label="Website Text"
+              error={errors.publicNote}
+              className="sm:col-span-2 lg:col-span-3"
+            >
+              {textarea('publicNote', 3, 'A sentence or two for fans and partners.')}
+            </Field>
+          </div>
+        )}
       </Panel>
 
       <div className="flex items-center gap-3">

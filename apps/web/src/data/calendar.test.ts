@@ -11,6 +11,7 @@ import {
 } from '@/data/calendar.ts'
 import { eventSchema } from '@/data/calendar-schema.ts'
 import { splitLinks } from '@/lib/links.ts'
+import { slugify } from '@/lib/slug.ts'
 
 const event = (over: Partial<CalendarEvent>): CalendarEvent => ({
   id: 'e1',
@@ -29,6 +30,11 @@ const event = (over: Partial<CalendarEvent>): CalendarEvent => ({
   travel: null,
   schedule: null,
   otherInfo: null,
+  onWebsite: false,
+  publicSlug: null,
+  publicType: null,
+  publicFacts: null,
+  publicNote: null,
   updatedAt: '2027-01-01T00:00:00Z',
   ...over,
 })
@@ -118,6 +124,11 @@ describe('eventSchema', () => {
     travel: '',
     schedule: '',
     otherInfo: '',
+    onWebsite: false,
+    publicSlug: '',
+    publicType: '',
+    publicFacts: '',
+    publicNote: '',
   }
   it('trims and turns empty text into null', () => {
     const parsed = eventSchema.parse(valid)
@@ -143,6 +154,26 @@ describe('eventSchema', () => {
   it('refuses an end before the start', () => {
     const result = eventSchema.safeParse({ ...valid, endDate: '2027-03-09' })
     expect(result.error?.issues[0]?.message).toBe('The end date cannot be before the start date.')
+  })
+  it('needs a web address for an event on the website', () => {
+    const missing = eventSchema.safeParse({ ...valid, onWebsite: true })
+    expect(missing.error?.issues[0]?.message).toBe('An event on the website needs a web address.')
+    const bad = eventSchema.safeParse({ ...valid, onWebsite: true, publicSlug: 'Rad am Ring' })
+    expect(bad.error?.issues[0]?.path).toEqual(['publicSlug'])
+    expect(
+      eventSchema.parse({ ...valid, onWebsite: true, publicSlug: 'rad-am-ring' }).publicSlug,
+    ).toBe('rad-am-ring')
+  })
+})
+
+describe('slugify', () => {
+  it('makes a web address name from a title', () => {
+    expect(slugify('Road Classics Ještěd')).toBe('road-classics-jested')
+    expect(slugify('12. straat1 Jedermann-Radrennen Schwerin')).toBe(
+      '12-straat1-jedermann-radrennen-schwerin',
+    )
+    expect(slugify('  Großer Preis!  ')).toBe('grosser-preis')
+    expect(slugify('Tour de Mátra')).toBe('tour-de-matra')
   })
 })
 

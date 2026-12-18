@@ -380,6 +380,7 @@ A link opened in another browser (for example from the mail app into a different
 - Riders sign up, edit their comment and withdraw until the day before the start (Leipzig time). After that only the coach changes the list: **Add Rider** and **Remove** on the event page.
 - To call an event off and keep its details and list, **Edit Event** → Status **Cancelled**. **Delete** removes the event with its sign-ups.
 - Other staff roles read the calendar but cannot change it.
+- **Public website** (prolog-cycling.com/races): **Edit Event** → Website → tick **Show on the public website**, check the web address (filled in from the title; changing it later breaks old links to the race), and write the type, facts and website text. The site reads the change when a visitor next opens it, no rebuild needed. It shows only the title, dates, place, race category, the race's own website and these fields: never the description, logistics or who is going. Cancelling the event or removing the tick takes it off the site. A race photo is added in the website repo (`prolog-cycling`, `src/data/races.ts`), matched by the web address.
 
 **Unsuitable photo or handle:** the coach can clear it in the database (`update public.rider_contact set avatar_path = null where athlete_id = '…'`, then delete the file in Storage → `avatars`); there is no button yet. The rider can replace it herself in My Profile.
 

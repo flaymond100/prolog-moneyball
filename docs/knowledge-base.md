@@ -155,7 +155,7 @@ Rules for this pattern:
 | `sync_runs` | new | run id | start, end, counts, errors, rate-limit remaining |
 | `rider_accounts` | new | `user_id` | links a rider's login to her `athlete_id` (one each); created by the coach's invite |
 | `rider_contact` | new | `athlete_id` | what the rider edits herself: location, Instagram handle, avatar path |
-| `events` | new | id | kind (race, training camp, meeting, other), title, start and end date, location, country, race category (races only), website, status, description, whether riders sign up; logistics written by the coach: hotel, arrival and departure, schedule, other information |
+| `events` | new | id | kind (race, training camp, meeting, other), title, start and end date, location, country, race category (races only), website, status, description, whether riders sign up; logistics written by the coach: hotel, arrival and departure, schedule, other information; for the public website: whether it is shown, web address (slug, unique), type, facts and a short text |
 | `event_entries` | new | (`event_id`, `athlete_id`) | who is going; the rider's own comment (e.g. a free seat in her car) |
 
 **RLS**
@@ -170,6 +170,7 @@ Rules for this pattern:
   - their own entry, on events that take sign-ups: sign up and withdraw until the event's start date, and edit their comment.
 - Teammates see each other's name and avatar only; location and Instagram are visible to the rider and staff.
 - `events`, descriptions and logistics: `coach` writes, all staff read. The coach can add or remove any rider's entry at any time.
+- Public website: anyone, signed in or not, reads `website_races()`, a security-definer function that returns only events ticked "Show on website" and not cancelled, with public fields only (title, dates, location, country, race category, race website, web address, type, facts, text). `events` itself stays closed to anon (agreed with Kosta, 18 December 2026).
 - Avatars: a private storage bucket, one folder per rider; she writes her own, staff and riders read.
 - Every policy has a pgTAP test.
 
@@ -462,6 +463,7 @@ Riders are PROLOG employees, so training and performance data are processed on t
 | Medical markers | ferritin, haemoglobin | Explicit voluntary consent | medical only |
 | Lab tests | INSCYD and step test results | Employment basis | coach, medical, analyst |
 | Rider portal | location, Instagram, avatar, event sign-ups and comments | Employment basis; Instagram and avatar voluntary; Art. 13 notice | the rider and staff; teammates see name, avatar, sign-ups and comments |
+| Public race calendar | events ticked for the website: title, dates, place, category, race website, type, facts, text; no personal data | Public by choice of the coach | anyone (`website_races()`, read by prolog-cycling.com) |
 
 **Controls the app must have**
 
@@ -493,7 +495,7 @@ The app copies the information architecture of the FM scouting tool — profile,
 | Stats table | **Squad table** | Column-group tabs (General, Power, Durability, Physiology, Training, Readiness); heatmap cells by rating or percentile; sort; pinned name column; min-data filter (rides in 84 days) instead of min minutes; column chooser; saved layouts; CSV export of visible columns; W/kg or W switch for power values (shown, sorted and exported, agreed with Kosta, 23 November 2026; in W, power ratings rank watts within the squad, agreed 30 November 2026) |
 | — | **Form board** | One card per rider: TSB, readiness light with reasons, ln rMSSD band chart, eFTP sparkline, next race with projected TSB |
 | — | **Tests** | Entry forms, per-rider timeline, slope charts, delta table, VO2max × VLamax quadrant |
-| — | **Calendar** | Team events (races, training camps, meetings, other) as a list by month, upcoming first, filterable by kind. Each event has a detail page: kind, title, date, place, race category, the description, who is going with each rider's comment, and the logistics sections (hotel, arrival and departure, schedule, other information). The coach creates and edits events, chooses whether riders sign up (on by default for races and camps), and adds or removes riders. Descriptions and logistics are plain text with line breaks and clickable links (requested by Kosta, 17 December 2026) |
+| — | **Calendar** | Team events (races, training camps, meetings, other) as a list by month, upcoming first, filterable by kind. Each event has a detail page: kind, title, date, place, race category, the description, who is going with each rider's comment, and the logistics sections (hotel, arrival and departure, schedule, other information). The coach creates and edits events, chooses whether riders sign up (on by default for races and camps), and adds or removes riders. Descriptions and logistics are plain text with line breaks and clickable links (requested by Kosta, 17 December 2026). The coach ticks "Show on the public website" per event and writes its website text there; prolog-cycling.com reads those events live (18 December 2026) |
 | — | **Settings** | Rider profiles, benchmark set, CA weights, PA priors (coach only), consents (medical only), typical error per lab metric, sync health; Rider Access (coach only): invite a rider by email, see who has signed in, revoke access |
 | — | **Metrics Guide** | What each metric means and how it is calculated (sections 4, 6–10), with the benchmark points, CA weights and priors read from the seed tables; PA priors shown to the coach only (requested by Kosta, 30 November 2026) |
 
