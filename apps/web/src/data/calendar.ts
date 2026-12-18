@@ -68,17 +68,40 @@ export interface CalendarEvent extends EventInput {
   updatedAt: string
 }
 
-/** The calendar filter: everything, the staff's team events, or riders' own events. */
-export type EventScope = 'all' | 'team' | 'athlete'
+/**
+ * The calendar's quick views (one tap each): everything, mandatory team
+ * events, the rider's own sign-ups (rider portal), team events, or events
+ * riders organise themselves (TODO 13.8).
+ */
+export type QuickView = 'all' | 'mandatory' | 'going' | 'team' | 'athlete'
 
-export const EVENT_SCOPE_LABELS: Record<EventScope, string> = {
-  all: 'All Events',
+export const QUICK_VIEW_LABELS: Record<QuickView, string> = {
+  all: 'All',
+  mandatory: 'Mandatory',
+  going: 'Going',
   team: 'Team Events',
   athlete: 'Athlete Events',
 }
 
-export function inScope(event: CalendarEvent, scope: EventScope): boolean {
-  return scope === 'all' || (scope === 'team') === event.teamEvent
+/** A planned mandatory team event: drawn in amber everywhere it appears. */
+export function isMandatory(event: CalendarEvent): boolean {
+  return event.mandatory && event.teamEvent && event.status !== 'cancelled'
+}
+
+/** Whether an event belongs in a quick view; `going` says whether she is signed up for it. */
+export function matchesView(event: CalendarEvent, view: QuickView, going = false): boolean {
+  switch (view) {
+    case 'all':
+      return true
+    case 'mandatory':
+      return isMandatory(event)
+    case 'going':
+      return going
+    case 'team':
+      return event.teamEvent
+    case 'athlete':
+      return !event.teamEvent
+  }
 }
 
 export interface EventEntry {

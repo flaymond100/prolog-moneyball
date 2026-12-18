@@ -10,6 +10,7 @@ const VIEWER: AuthState = { status: 'staff', email: null, role: 'viewer', mock: 
 describe('Calendar', () => {
   afterEach(() => {
     resetMockCalendar()
+    sessionStorage.clear()
     window.location.hash = ''
     vi.restoreAllMocks()
   })
@@ -28,11 +29,11 @@ describe('Calendar', () => {
     renderAt('/calendar')
     await screen.findByText('Winter Camp (Mock)')
 
-    await user.click(screen.getByRole('button', { name: 'Meetings' }))
+    await user.selectOptions(screen.getByLabelText('Kind'), 'meeting')
     expect(screen.getByText('Season Kick-Off (Mock)')).toBeInTheDocument()
     expect(screen.queryByText('Winter Camp (Mock)')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'All' }))
+    await user.selectOptions(screen.getByLabelText('Kind'), 'all')
     await user.click(screen.getByRole('button', { name: 'Past' }))
     expect(screen.getByText('Autumn Classic (Mock)')).toBeInTheDocument()
     expect(screen.queryByText('Winter Camp (Mock)')).not.toBeInTheDocument()
@@ -47,13 +48,39 @@ describe('Calendar', () => {
     expect(within(gravel).getByText('Athlete Event')).toBeInTheDocument()
     expect(await within(gravel).findByText(/Proposed by/)).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Athlete Events' }))
+    await user.click(screen.getByRole('button', { name: /^Athlete Events/ }))
     expect(screen.getByText('Gravel Weekend (Mock)')).toBeInTheDocument()
     expect(screen.queryByText('Leipzig Kriterium (Mock)')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Team Events' }))
+    await user.click(screen.getByRole('button', { name: /^Team Events/ }))
     expect(screen.getByText('Leipzig Kriterium (Mock)')).toBeInTheDocument()
     expect(screen.queryByText('Gravel Weekend (Mock)')).not.toBeInTheDocument()
+  })
+
+  it('counts each quick view, keeps the filters and offers a reset when empty', async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderAt('/calendar')
+    await screen.findByText('Winter Camp (Mock)')
+    // Upcoming mock events: kick-off, camp, gravel weekend (athlete), kriterium (mandatory).
+    expect(screen.getByRole('button', { name: 'All 4' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Mandatory 1' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Going/ })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Mandatory 1' }))
+    expect(screen.getByText('Leipzig Kriterium (Mock)')).toBeInTheDocument()
+    expect(screen.queryByText('Winter Camp (Mock)')).not.toBeInTheDocument()
+    unmount()
+
+    // Coming back keeps the view.
+    renderAt('/calendar')
+    expect(await screen.findByRole('button', { name: 'Mandatory 1' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await user.click(screen.getByRole('button', { name: 'Past' }))
+    expect(screen.getByText(/Nothing here in the past/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Show All' }))
+    expect(screen.getByText('Autumn Classic (Mock)')).toBeInTheDocument()
   })
 
   it('lets the coach make an athlete event a team event', async () => {

@@ -14,6 +14,7 @@ const RIDER: AuthState = { status: 'rider', email: 'rider@example.com', athleteI
 describe('Rider portal', () => {
   afterEach(() => {
     resetMockCalendar()
+    sessionStorage.clear()
     resetMockProfile()
     window.location.hash = ''
     vi.restoreAllMocks()
@@ -27,6 +28,14 @@ describe('Rider portal', () => {
     const race = screen.getByRole('link', { name: /Leipzig Kriterium \(Mock\)/ })
     expect(within(race).queryByText('Going')).not.toBeInTheDocument()
     expect(camp).toHaveAttribute('href', '/#/me/calendar/mock-camp')
+  })
+
+  it('shows only her events under Going', async () => {
+    const user = userEvent.setup()
+    renderAt('/me/calendar', RIDER)
+    await user.click(await screen.findByRole('button', { name: /^Going/ }))
+    expect(screen.getByText('Winter Camp (Mock)')).toBeInTheDocument()
+    expect(screen.queryByText('Leipzig Kriterium (Mock)')).not.toBeInTheDocument()
   })
 
   it('sends staff who open a rider link to their own Calendar', async () => {

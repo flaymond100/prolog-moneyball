@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   defaultTakesSignUps,
   formatDateRange,
-  inScope,
+  matchesView,
   isPast,
   leipzigToday,
   monthLabel,
@@ -171,13 +171,19 @@ describe('eventSchema', () => {
   })
 })
 
-describe('inScope', () => {
-  it('splits team events from athlete events', () => {
+describe('matchesView', () => {
+  it('sorts events into the quick views', () => {
     const team = event({})
+    const mandatory = event({ mandatory: true })
+    const cancelled = event({ mandatory: true, status: 'cancelled' })
     const athlete = event({ teamEvent: false, proposedBy: 'i1' })
-    expect([team, athlete].filter((e) => inScope(e, 'all'))).toHaveLength(2)
-    expect([team, athlete].filter((e) => inScope(e, 'team'))).toEqual([team])
-    expect([team, athlete].filter((e) => inScope(e, 'athlete'))).toEqual([athlete])
+    const all = [team, mandatory, cancelled, athlete]
+    expect(all.filter((e) => matchesView(e, 'all'))).toHaveLength(4)
+    expect(all.filter((e) => matchesView(e, 'mandatory'))).toEqual([mandatory])
+    expect(all.filter((e) => matchesView(e, 'team'))).toEqual([team, mandatory, cancelled])
+    expect(all.filter((e) => matchesView(e, 'athlete'))).toEqual([athlete])
+    expect(matchesView(team, 'going', true)).toBe(true)
+    expect(matchesView(team, 'going', false)).toBe(false)
   })
 })
 
