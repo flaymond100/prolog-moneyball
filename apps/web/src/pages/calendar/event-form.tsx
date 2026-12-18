@@ -329,11 +329,11 @@ function EventForm({ event }: { event: CalendarEvent | undefined }) {
             className="size-4 accent-primary"
           />
           Show on the public website
-          <span className="text-xs text-muted-foreground">
-            (title, dates, place, category, the race website and the fields below; never the
-            description, logistics or who is going)
-          </span>
         </label>
+        <p className="text-xs text-muted-foreground">
+          The website shows the event's title, dates, place, category, its website and the fields
+          below; never the description, logistics or who is going.
+        </p>
         {draft.onWebsite && (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <Field
