@@ -683,8 +683,10 @@ export type Database = {
           id: string
           kind: Database['public']['Enums']['event_kind']
           location: string | null
+          mandatory: boolean
           on_website: boolean
           other_info: string | null
+          proposed_by: string | null
           public_facts: string | null
           public_note: string | null
           public_slug: string | null
@@ -694,6 +696,7 @@ export type Database = {
           start_date: string
           status: Database['public']['Enums']['event_status']
           takes_sign_ups: boolean
+          team_event: boolean
           title: string
           travel: string | null
           updated_at: string
@@ -710,8 +713,10 @@ export type Database = {
           id?: string
           kind: Database['public']['Enums']['event_kind']
           location?: string | null
+          mandatory?: boolean
           on_website?: boolean
           other_info?: string | null
+          proposed_by?: string | null
           public_facts?: string | null
           public_note?: string | null
           public_slug?: string | null
@@ -721,6 +726,7 @@ export type Database = {
           start_date: string
           status?: Database['public']['Enums']['event_status']
           takes_sign_ups?: boolean
+          team_event?: boolean
           title: string
           travel?: string | null
           updated_at?: string
@@ -736,8 +742,10 @@ export type Database = {
           id?: string
           kind?: Database['public']['Enums']['event_kind']
           location?: string | null
+          mandatory?: boolean
           on_website?: boolean
           other_info?: string | null
+          proposed_by?: string | null
           public_facts?: string | null
           public_note?: string | null
           public_slug?: string | null
@@ -747,12 +755,28 @@ export type Database = {
           start_date?: string
           status?: Database['public']['Enums']['event_status']
           takes_sign_ups?: boolean
+          team_event?: boolean
           title?: string
           travel?: string | null
           updated_at?: string
           website?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: 'events_proposed_by_fkey'
+            columns: ['proposed_by']
+            isOneToOne: false
+            referencedRelation: 'athletes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'events_proposed_by_fkey'
+            columns: ['proposed_by']
+            isOneToOne: false
+            referencedRelation: 'v_sync_health'
+            referencedColumns: ['athlete_id']
+          },
+        ]
       }
       forecasts: {
         Row: {
@@ -2191,6 +2215,14 @@ export type Database = {
         }[]
       }
       event_open_for_riders: { Args: { p_event_id: string }; Returns: boolean }
+      event_proposers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          athlete_id: string
+          event_id: string
+          name: string
+        }[]
+      }
       event_roster: {
         Args: Record<PropertyKey, never>
         Returns: {

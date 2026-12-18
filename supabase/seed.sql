@@ -535,6 +535,15 @@ values
   ('5eed0000-0000-4000-8000-000000000005', 'race', 'Autumn Classic', current_date - 30, current_date - 30,
    'Halle', 'Germany', '1.2', null, null, true, null, null, null, null);
 
+-- A mandatory team race and an athlete event a rider proposed (TODO 13.8).
+update public.events set mandatory = true where id = '5eed0000-0000-4000-8000-000000000003';
+insert into public.events (id, kind, title, start_date, end_date, location, country, description,
+                           takes_sign_ups, team_event, proposed_by)
+values
+  ('5eed0000-0000-4000-8000-000000000006', 'other', 'Gravel Weekend', current_date + 25, current_date + 26,
+   'Harz', 'Germany', 'Two easy gravel days in the Harz. Who is in? I can take two bikes on the car.',
+   true, false, 'seed-02');
+
 insert into public.event_entries (event_id, athlete_id, comment)
 values
   ('5eed0000-0000-4000-8000-000000000002', 'seed-01', null),
@@ -543,4 +552,6 @@ values
   ('5eed0000-0000-4000-8000-000000000003', 'seed-02', null),
   ('5eed0000-0000-4000-8000-000000000003', 'seed-07', 'Coming by train from Dresden'),
   ('5eed0000-0000-4000-8000-000000000005', 'seed-01', null),
-  ('5eed0000-0000-4000-8000-000000000005', 'seed-03', null);
+  ('5eed0000-0000-4000-8000-000000000005', 'seed-03', null),
+  ('5eed0000-0000-4000-8000-000000000006', 'seed-02', 'Organising'),
+  ('5eed0000-0000-4000-8000-000000000006', 'seed-01', null);
