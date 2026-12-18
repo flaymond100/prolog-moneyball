@@ -218,7 +218,7 @@ function EventRow({
       className={cn(
         'flex flex-col gap-1 rounded-xl border bg-card p-4 shadow-card transition-colors hover:border-primary/50 sm:flex-row sm:items-center sm:gap-4',
         highlighted &&
-          'border-2 border-mandatory-border bg-mandatory-soft shadow-[inset_4px_0_0_var(--mandatory-border)] hover:border-mandatory',
+          'mandatory-card border-2 border-mandatory-border bg-mandatory-soft shadow-[inset_4px_0_0_var(--mandatory-border)] hover:border-mandatory',
         !event.teamEvent && 'border-dashed',
       )}
     >
