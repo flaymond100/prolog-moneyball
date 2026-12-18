@@ -15,6 +15,7 @@ describe('Rider portal', () => {
   afterEach(() => {
     resetMockCalendar()
     sessionStorage.clear()
+    localStorage.clear()
     resetMockProfile()
     window.location.hash = ''
     vi.restoreAllMocks()
@@ -121,7 +122,7 @@ describe('Rider portal', () => {
     expect(within(panel).queryByRole('button', { name: 'Withdraw' })).not.toBeInTheDocument()
   })
 
-  it('lets her edit location and Instagram, not her name or date of birth', async () => {
+  it('lets her edit her location, not her name or date of birth', async () => {
     const user = userEvent.setup()
     renderAt('/me/profile', RIDER)
     const details = await screen.findByRole('region', { name: 'Details' })
@@ -129,20 +130,42 @@ describe('Rider portal', () => {
     expect(
       within(details).getByText('To correct your name or date of birth, ask the coach.'),
     ).toBeVisible()
-    expect(within(details).getAllByRole('textbox')).toHaveLength(2)
+    expect(within(details).getAllByRole('textbox')).toHaveLength(1)
+    expect(within(details).queryByLabelText('Instagram')).not.toBeInTheDocument()
 
-    await user.type(within(details).getByLabelText('Instagram'), 'not a handle!')
+    await user.type(within(details).getByLabelText('Location'), 'x'.repeat(101))
     await user.click(within(details).getByRole('button', { name: 'Save Details' }))
-    expect(await within(details).findByText(/Use your Instagram handle/)).toBeInTheDocument()
+    expect(await within(details).findByText(/under 100 characters/)).toBeInTheDocument()
 
-    await user.clear(within(details).getByLabelText('Instagram'))
-    await user.type(within(details).getByLabelText('Instagram'), 'https://instagram.com/Rider.One/')
+    await user.clear(within(details).getByLabelText('Location'))
     await user.type(within(details).getByLabelText('Location'), 'Leipzig')
     await user.click(within(details).getByRole('button', { name: 'Save Details' }))
     expect(await within(details).findByText('Saved.')).toBeInTheDocument()
     await waitFor(() => {
-      expect(within(details).getByLabelText('Instagram')).toHaveValue('Rider.One')
+      expect(within(details).getByLabelText('Location')).toHaveValue('Leipzig')
     })
+  })
+
+  it('shows her avatar beside Sign Out, linking to My Profile', async () => {
+    renderAt('/me/calendar', RIDER)
+    const link = await screen.findByRole('link', { name: `My Profile (${me.name})` })
+    expect(link).toHaveAttribute('href', expect.stringMatching(/#\/me\/profile$/))
+  })
+
+  it('collapses her menu to icons and remembers it', async () => {
+    const user = userEvent.setup()
+    renderAt('/me/calendar', RIDER)
+    const menu = await screen.findByRole('navigation', { name: 'Rider' })
+    await user.click(within(menu).getByRole('button', { name: 'Collapse Menu' }))
+    expect(within(menu).getByRole('button', { name: 'Expand Menu' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+    expect(within(menu).getByRole('link', { name: 'Calendar' })).toHaveAttribute(
+      'title',
+      'Calendar',
+    )
+    expect(localStorage.getItem('prolog-moneyball-sidebar-collapsed')).toBe('1')
   })
 
   it('refuses a file that is not a photo before uploading', async () => {

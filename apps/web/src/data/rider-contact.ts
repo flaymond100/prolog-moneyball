@@ -2,14 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { MOCK_RIDERS } from '@/data/mock/riders.ts'
 import { supabase } from '@/lib/supabase.ts'
 
-// Rider profile basics (TODO 13.4, KB §12): location, Instagram and avatar,
+// Rider profile basics (TODO 13.4, KB §12): location and avatar,
 // which the rider edits herself, and her own name and date of birth, read
 // only. Avatars live in the private `avatars` bucket and are shown through
 // signed URLs. Without Supabase there are no avatars and an empty profile.
 
 export interface RiderContact {
   location: string | null
-  instagram: string | null
   avatarPath: string | null
 }
 
@@ -29,7 +28,6 @@ function initialMockProfile(): MyProfile | null {
     name: rider.name,
     dateOfBirth: rider.dateOfBirth ?? null,
     location: null,
-    instagram: null,
     avatarPath: null,
   }
 }
@@ -65,7 +63,7 @@ export function useAvatarUrls(paths: (string | null | undefined)[]) {
   })
 }
 
-/** A rider's location, Instagram and avatar, for staff pages. */
+/** A rider's location and avatar, for staff pages. */
 export function useRiderContact(athleteId: string) {
   return useQuery({
     queryKey: ['rider-contact', athleteId],
@@ -73,13 +71,11 @@ export function useRiderContact(athleteId: string) {
       if (!supabase) return null
       const { data, error } = await supabase
         .from('rider_contact')
-        .select('location, instagram, avatar_path')
+        .select('location, avatar_path')
         .eq('athlete_id', athleteId)
         .maybeSingle()
       if (error) throw new Error(`rider contact: ${error.message}`)
-      return data
-        ? { location: data.location, instagram: data.instagram, avatarPath: data.avatar_path }
-        : null
+      return data ? { location: data.location, avatarPath: data.avatar_path } : null
     },
   })
 }
@@ -99,7 +95,6 @@ export function useMyProfile() {
         name: row.name,
         dateOfBirth: row.date_of_birth,
         location: row.location,
-        instagram: row.instagram,
         avatarPath: row.avatar_path,
       }
     },
@@ -120,7 +115,6 @@ async function saveMyContact({
   const { error } = await supabase.from('rider_contact').upsert({
     athlete_id: athleteId,
     location: contact.location,
-    instagram: contact.instagram,
     avatar_path: contact.avatarPath,
   })
   if (error) throw new Error(`Your profile could not be saved: ${error.message}`)

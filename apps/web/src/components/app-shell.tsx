@@ -1,5 +1,4 @@
 import { Link, Outlet } from '@tanstack/react-router'
-import { useState } from 'react'
 import {
   Activity,
   CalendarDays,
@@ -31,6 +30,7 @@ import { supabase } from '@/lib/supabase.ts'
 import { useRatingMode } from '@/data/rating-mode-store.ts'
 import { ROLE_LABELS, setRole, useRole, type StaffRole } from '@/data/role-store.ts'
 import { formatDate } from '@/lib/format.ts'
+import { useSidebarCollapsed } from '@/lib/sidebar-collapsed.ts'
 import { cn } from '@/lib/utils.ts'
 
 interface NavItem {
@@ -74,38 +74,12 @@ const ALL_NAV: readonly NavItem[] = [
 
 const NAV = DEMO ? ALL_NAV.filter((item) => !DEMO_HIDDEN.has(item.to)) : ALL_NAV
 
-// The menu's collapsed state is a per-browser convenience; storage may be unavailable.
-const COLLAPSED_KEY = 'prolog-moneyball-sidebar-collapsed'
-
-function loadCollapsed(): boolean {
-  try {
-    return localStorage.getItem(COLLAPSED_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-function storeCollapsed(collapsed: boolean) {
-  try {
-    localStorage.setItem(COLLAPSED_KEY, collapsed ? '1' : '0')
-  } catch {
-    // Not remembered; the menu still works for this visit.
-  }
-}
-
 export function AppShell() {
   const role = useRole()
   const { state, signOut } = useAuth()
   const mock = state.status === 'staff' && state.mock
-  const [collapsed, setCollapsed] = useState(loadCollapsed)
+  const [collapsed, toggle] = useSidebarCollapsed()
   const ratingMode = useRatingMode()
-
-  function toggle() {
-    setCollapsed((c) => {
-      storeCollapsed(!c)
-      return !c
-    })
-  }
 
   return (
     <div className="flex min-h-screen">
