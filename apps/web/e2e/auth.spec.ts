@@ -57,33 +57,36 @@ test('staff: the top bar switches theme and remembers it after reload', async ({
   await page.goto('#/docs')
 
   const toggle = page.getByRole('banner').getByRole('button', { name: 'Dark Mode' })
-  const diagram = page.locator('.docs-prose svg[id^="mermaid-"]')
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
-  await expect(diagram).toHaveAttribute('id', /-neutral$/)
-  await toggle.press('Enter')
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
-  await expect(diagram).toHaveAttribute('id', /-dark$/)
-
-  await page.reload()
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
-  await expect(diagram).toHaveAttribute('id', /-dark$/)
-  await toggle.click()
-  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light')
-  await expect(diagram).toHaveAttribute('id', /-neutral$/)
-
-  // Glass: a dark theme with frosted panels, remembered too; pressing it again goes back to light.
   const glass = page.getByRole('banner').getByRole('button', { name: 'Glass Theme' })
-  await glass.click()
+  const html = page.locator('html')
+  const diagram = page.locator('.docs-prose svg[id^="mermaid-"]')
+
+  // The default: dark glass.
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
   await expect(glass).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('html')).toHaveClass(/\bglass\b/)
-  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
+  await expect(html).toHaveClass(/\bglass\b/)
+  await expect(html).toHaveCSS('color-scheme', 'dark')
   await expect(diagram).toHaveAttribute('id', /-dark$/)
+
+  // Light keeps the glass, and is remembered.
+  await toggle.press('Enter')
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await expect(html).toHaveCSS('color-scheme', 'light')
+  await expect(html).toHaveClass(/\bglass\b/)
+  await expect(diagram).toHaveAttribute('id', /-neutral$/)
   await page.reload()
-  await expect(glass).toHaveAttribute('aria-pressed', 'true')
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await expect(html).toHaveClass(/\bglass\b/)
+
+  // Glass off gives solid panels, also remembered; back on again.
   await glass.click()
-  await expect(page.locator('html')).not.toHaveClass(/\bglass\b/)
-  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light')
+  await expect(glass).toHaveAttribute('aria-pressed', 'false')
+  await expect(html).not.toHaveClass(/\bglass\b/)
+  await page.reload()
+  await expect(html).not.toHaveClass(/\bglass\b/)
+  await expect(html).toHaveCSS('color-scheme', 'light')
+  await glass.click()
+  await expect(html).toHaveClass(/\bglass\b/)
 
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(toggle).toBeInViewport({ ratio: 1 })
