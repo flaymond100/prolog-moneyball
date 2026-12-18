@@ -7,10 +7,11 @@ import {
   EVENT_KIND_LABELS,
   EVENT_KIND_PLURALS,
   EVENT_KINDS,
-  EVENT_SCOPE_LABELS,
-  inScope,
+  isMandatory,
+  matchesView,
+  QUICK_VIEW_LABELS,
   useEventProposers,
-  type EventScope,
+  type QuickView,
   formatDateRange,
   isPast,
   leipzigToday,
@@ -62,6 +63,41 @@ export interface EventHref {
   params: { eventId: string }
 }
 
+interface Filters {
+  view: QuickView
+  kind: EventKind | 'all'
+  when: When
+}
+
+const DEFAULT_FILTERS: Filters = { view: 'all', kind: 'all', when: 'upcoming' }
+const FILTERS_KEY = 'prolog.calendar.filters.v1'
+
+/** The filters, kept for the browser tab so they survive opening an event and coming back. */
+function useCalendarFilters() {
+  const [filters, setFilters] = useState<Filters>(() => {
+    try {
+      const saved = JSON.parse(
+        sessionStorage.getItem(FILTERS_KEY) ?? 'null',
+      ) as Partial<Filters> | null
+      return { ...DEFAULT_FILTERS, ...saved }
+    } catch {
+      return DEFAULT_FILTERS
+    }
+  })
+  const update = (patch: Partial<Filters>) => {
+    setFilters((prev) => {
+      const next = { ...prev, ...patch }
+      try {
+        sessionStorage.setItem(FILTERS_KEY, JSON.stringify(next))
+      } catch {
+        // The filters still work for this page if storage is unavailable.
+      }
+      return next
+    })
+  }
+  return [filters, update] as const
+}
+
 export function EventList({
   eventHref,
   ownAthleteId,
@@ -73,9 +109,7 @@ export function EventList({
   const events = useEvents()
   const roster = useEventRoster()
   const proposers = useEventProposers()
-  const [scope, setScope] = useState<EventScope>('all')
-  const [kind, setKind] = useState<EventKind | 'all'>('all')
-  const [when, setWhen] = useState<When>('upcoming')
+  const [filters, setFilters] = useCalendarFilters()
   const today = leipzigToday()
 
   if (events.isPending) {
@@ -93,12 +127,23 @@ export function EventList({
     )
   }
 
-  const shown = events.data
-    .filter((e) => inScope(e, scope))
-    .filter((e) => kind === 'all' || e.kind === kind)
-    .filter((e) => (when === 'past' ? isPast(e, today) : !isPast(e, today)))
+  const views: QuickView[] = ownAthleteId
+    ? ['all', 'mandatory', 'going', 'team', 'athlete']
+    : ['all', 'mandatory', 'team', 'athlete']
+  // "Going" exists only in the rider portal; a staff page falls back to All.
+  const view = views.includes(filters.view) ? filters.view : 'all'
+  const going = new Set(
+    (roster.data ?? []).filter((r) => r.athleteId === ownAthleteId).map((r) => r.eventId),
+  )
+
+  // Kind and time first; the quick views count within them.
+  const base = events.data
+    .filter((e) => filters.kind === 'all' || e.kind === filters.kind)
+    .filter((e) => (filters.when === 'past' ? isPast(e, today) : !isPast(e, today)))
+  const count = (v: QuickView) => base.filter((e) => matchesView(e, v, going.has(e.id))).length
+  const shown = base.filter((e) => matchesView(e, view, going.has(e.id)))
   // Upcoming soonest first; past most recent first.
-  if (when === 'past') shown.reverse()
+  if (filters.when === 'past') shown.reverse()
 
   const months = new Map<string, CalendarEvent[]>()
   for (const e of shown) {
@@ -106,71 +151,115 @@ export function EventList({
     months.set(label, [...(months.get(label) ?? []), e])
   }
 
+  const narrowed = view !== 'all' || filters.kind !== 'all'
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <div role="group" aria-label="When" className="flex rounded-md border p-0.5">
-          {(['upcoming', 'past'] as const).map((w) => (
-            <button
-              key={w}
-              type="button"
-              aria-pressed={when === w}
-              onClick={() => {
-                setWhen(w)
-              }}
-              className={cn(
-                'rounded px-3 py-1 text-sm',
-                when === w ? 'bg-primary text-primary-foreground' : 'text-muted-foreground',
-              )}
-            >
-              {w === 'upcoming' ? 'Upcoming' : 'Past'}
-            </button>
-          ))}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div
+          role="group"
+          aria-label="Quick view"
+          className="-mx-1 flex gap-1.5 overflow-x-auto px-1 py-0.5 [scrollbar-width:none]"
+        >
+          {views.map((v) => {
+            const active = view === v
+            return (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setFilters({ view: v })
+                }}
+                className={cn(
+                  'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors',
+                  active
+                    ? 'border-primary bg-primary text-primary-foreground shadow-sm'
+                    : 'bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground',
+                )}
+              >
+                {v === 'mandatory' && (
+                  <Star
+                    className={cn('size-3.5 fill-current', !active && 'text-mandatory-border')}
+                    aria-hidden="true"
+                  />
+                )}
+                {QUICK_VIEW_LABELS[v]}{' '}
+                <span
+                  className={cn(
+                    'rounded-full px-1.5 text-xs tabular-nums',
+                    active ? 'bg-primary-foreground/20' : 'bg-muted',
+                  )}
+                >
+                  {count(v)}
+                </span>
+              </button>
+            )
+          })}
         </div>
-        <div role="group" aria-label="Whose events" className="flex rounded-md border p-0.5">
-          {(['all', 'team', 'athlete'] as const).map((sc) => (
-            <button
-              key={sc}
-              type="button"
-              aria-pressed={scope === sc}
-              onClick={() => {
-                setScope(sc)
-              }}
-              className={cn(
-                'rounded px-3 py-1 text-sm',
-                scope === sc ? 'bg-primary text-primary-foreground' : 'text-muted-foreground',
-              )}
-            >
-              {EVENT_SCOPE_LABELS[sc]}
-            </button>
-          ))}
-        </div>
-        <div role="group" aria-label="Kind" className="flex flex-wrap gap-1.5">
-          {(['all', ...EVENT_KINDS] as const).map((k) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={kind === k}
-              onClick={() => {
-                setKind(k)
-              }}
-              className={cn(
-                'rounded-full border px-3 py-1 text-xs',
-                kind === k
-                  ? 'border-primary bg-primary/10 text-primary'
-                  : 'text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {k === 'all' ? 'All' : EVENT_KIND_PLURALS[k]}
-            </button>
-          ))}
+        <div className="flex shrink-0 items-center gap-2">
+          <label htmlFor="calendar-kind" className="sr-only">
+            Kind
+          </label>
+          <select
+            id="calendar-kind"
+            value={filters.kind}
+            onChange={(e) => {
+              setFilters({ kind: e.target.value as EventKind | 'all' })
+            }}
+            className="h-9 rounded-full border bg-card px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          >
+            <option value="all">All kinds</option>
+            {EVENT_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {EVENT_KIND_PLURALS[k]}
+              </option>
+            ))}
+          </select>
+          <div role="group" aria-label="When" className="flex rounded-full border bg-card p-0.5">
+            {(['upcoming', 'past'] as const).map((w) => (
+              <button
+                key={w}
+                type="button"
+                aria-pressed={filters.when === w}
+                onClick={() => {
+                  setFilters({ when: w })
+                }}
+                className={cn(
+                  'rounded-full px-3 py-1 text-sm',
+                  filters.when === w
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {w === 'upcoming' ? 'Upcoming' : 'Past'}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       {months.size === 0 && (
-        <p className="rounded-xl border bg-card p-5 text-sm text-muted-foreground shadow-card">
-          {when === 'upcoming' ? 'No upcoming events.' : 'No past events.'}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-5 text-sm text-muted-foreground shadow-card">
+          <span>
+            {narrowed
+              ? `Nothing here ${filters.when === 'upcoming' ? 'coming up' : 'in the past'} with these filters.`
+              : filters.when === 'upcoming'
+                ? 'No upcoming events.'
+                : 'No past events.'}
+          </span>
+          {narrowed && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setFilters({ view: 'all', kind: 'all' })
+              }}
+            >
+              Show All
+            </Button>
+          )}
+        </div>
       )}
 
       {[...months].map(([month, list]) => (
@@ -211,7 +300,7 @@ function EventRow({
   const going = ownAthleteId !== undefined && entries.some((e) => e.athleteId === ownAthleteId)
   const comments = entries.filter((e) => e.comment).length
   const place = [event.location, event.country].filter(Boolean).join(', ')
-  const highlighted = isHighlighted(event)
+  const highlighted = isMandatory(event)
   return (
     <Link
       {...href}
@@ -259,16 +348,11 @@ function EventRow({
   )
 }
 
-/** A planned mandatory team event: drawn in amber everywhere it appears. */
-function isHighlighted(event: CalendarEvent): boolean {
-  return event.mandatory && event.teamEvent && event.status !== 'cancelled'
-}
-
 /** Mandatory and Athlete Event tags, shared by the list and the event page. */
 export function EventTags({ event }: { event: CalendarEvent }) {
   return (
     <>
-      {isHighlighted(event) && (
+      {isMandatory(event) && (
         <Badge className="gap-1 border-mandatory-border bg-mandatory-soft text-mandatory">
           <Star className="size-3 fill-current" aria-hidden="true" />
           Mandatory
