@@ -7,15 +7,15 @@
     <meta name="robots" content="noindex, nofollow" />
     <title>PROLOG Team Dashboard</title>
     <script>
-      // Apply the saved theme before the first paint. Keep the key in sync with theme-store.ts.
+      // Glass is always on; apply the saved mode (dark by default) before the first paint.
+      // Keep the key in sync with theme-store.ts.
+      document.documentElement.classList.add('glass')
       try {
-        // "dark-glass" (the default), "light-glass", "dark" or "light".
-        var theme = localStorage.getItem('prolog.theme.v2') || 'dark-glass'
-        document.documentElement.classList.toggle('dark', theme.indexOf('dark') === 0)
-        document.documentElement.classList.toggle('glass', /-glass$/.test(theme))
+        var mode = localStorage.getItem('prolog.theme.v2') || 'dark-glass'
+        document.documentElement.classList.toggle('dark', mode.indexOf('light') !== 0)
       } catch {
-        // Storage can be unavailable: start from the default, dark glass.
-        document.documentElement.classList.add('dark', 'glass')
+        // Storage can be unavailable: start dark.
+        document.documentElement.classList.add('dark')
       }
     </script>
   </head>
