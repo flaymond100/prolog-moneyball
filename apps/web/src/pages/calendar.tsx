@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { MessageSquare, Plus, Users } from 'lucide-react'
+import { MessageSquare, Plus, Star, UserRound, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Badge } from '@/components/ui/badge.tsx'
 import { Button } from '@/components/ui/button.tsx'
@@ -7,6 +7,10 @@ import {
   EVENT_KIND_LABELS,
   EVENT_KIND_PLURALS,
   EVENT_KINDS,
+  EVENT_SCOPE_LABELS,
+  inScope,
+  useEventProposers,
+  type EventScope,
   formatDateRange,
   isPast,
   leipzigToday,
@@ -19,9 +23,11 @@ import {
 } from '@/data/calendar.ts'
 import { cn } from '@/lib/utils.ts'
 
-// Calendar (TODO 13.3, KB §12): team events by month, upcoming first, with a
-// kind filter. The rider portal (13.5) shows the same list through
-// `EventList`, linking to its own event pages and marking where she is going.
+// Calendar (TODO 13.3, KB §12): team events by month, upcoming first, with
+// filters for team or athlete events and for kind. Mandatory team events
+// stand out in amber; riders' own events carry an Athlete Event tag (13.8).
+// The rider portal (13.5) shows the same list through `EventList`, linking to
+// its own event pages and marking where she is going.
 
 type When = 'upcoming' | 'past'
 
@@ -34,7 +40,7 @@ export function CalendarPage({ canEdit }: { canEdit: boolean }) {
             Calendar
           </h1>
           <p className="text-sm text-muted-foreground">
-            Races, training camps, meetings and other team events.
+            Team events, the mandatory ones highlighted, and events riders organise themselves.
           </p>
         </div>
         {canEdit && (
@@ -66,6 +72,8 @@ export function EventList({
 }) {
   const events = useEvents()
   const roster = useEventRoster()
+  const proposers = useEventProposers()
+  const [scope, setScope] = useState<EventScope>('all')
   const [kind, setKind] = useState<EventKind | 'all'>('all')
   const [when, setWhen] = useState<When>('upcoming')
   const today = leipzigToday()
@@ -86,6 +94,7 @@ export function EventList({
   }
 
   const shown = events.data
+    .filter((e) => inScope(e, scope))
     .filter((e) => kind === 'all' || e.kind === kind)
     .filter((e) => (when === 'past' ? isPast(e, today) : !isPast(e, today)))
   // Upcoming soonest first; past most recent first.
@@ -115,6 +124,24 @@ export function EventList({
               )}
             >
               {w === 'upcoming' ? 'Upcoming' : 'Past'}
+            </button>
+          ))}
+        </div>
+        <div role="group" aria-label="Whose events" className="flex rounded-md border p-0.5">
+          {(['all', 'team', 'athlete'] as const).map((sc) => (
+            <button
+              key={sc}
+              type="button"
+              aria-pressed={scope === sc}
+              onClick={() => {
+                setScope(sc)
+              }}
+              className={cn(
+                'rounded px-3 py-1 text-sm',
+                scope === sc ? 'bg-primary text-primary-foreground' : 'text-muted-foreground',
+              )}
+            >
+              {EVENT_SCOPE_LABELS[sc]}
             </button>
           ))}
         </div>
@@ -157,6 +184,7 @@ export function EventList({
                   entries={(roster.data ?? []).filter((r) => r.eventId === event.id)}
                   href={eventHref(event.id)}
                   ownAthleteId={ownAthleteId}
+                  proposer={proposers.data?.get(event.id)}
                 />
               </li>
             ))}
@@ -172,19 +200,27 @@ function EventRow({
   entries,
   href,
   ownAthleteId,
+  proposer,
 }: {
   event: CalendarEvent
   entries: EventEntry[]
   href: EventHref
   ownAthleteId?: string
+  proposer?: string
 }) {
   const going = ownAthleteId !== undefined && entries.some((e) => e.athleteId === ownAthleteId)
   const comments = entries.filter((e) => e.comment).length
   const place = [event.location, event.country].filter(Boolean).join(', ')
+  const highlighted = isHighlighted(event)
   return (
     <Link
       {...href}
-      className="flex flex-col gap-1 rounded-xl border bg-card p-4 shadow-card transition-colors hover:border-primary/50 sm:flex-row sm:items-center sm:gap-4"
+      className={cn(
+        'flex flex-col gap-1 rounded-xl border bg-card p-4 shadow-card transition-colors hover:border-primary/50 sm:flex-row sm:items-center sm:gap-4',
+        highlighted &&
+          'border-2 border-mandatory-border bg-mandatory-soft shadow-[inset_4px_0_0_var(--mandatory-border)] hover:border-mandatory',
+        !event.teamEvent && 'border-dashed',
+      )}
     >
       <span className="shrink-0 text-sm text-muted-foreground tabular-nums sm:w-48">
         {formatDateRange(event.startDate, event.endDate)}
@@ -196,10 +232,14 @@ function EventRow({
           {event.title}
         </span>
         {place && <span className="block text-xs text-muted-foreground">{place}</span>}
+        {!event.teamEvent && proposer && (
+          <span className="block text-xs text-muted-foreground">Proposed by {proposer}</span>
+        )}
       </span>
       <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         {event.status === 'cancelled' && <Badge variant="destructive">Cancelled</Badge>}
         {going && <Badge>Going</Badge>}
+        <EventTags event={event} />
         <Badge variant="outline">{EVENT_KIND_LABELS[event.kind]}</Badge>
         {event.raceCategory && <Badge variant="secondary">{event.raceCategory}</Badge>}
         {event.takesSignUps && (
@@ -216,5 +256,30 @@ function EventRow({
         )}
       </span>
     </Link>
+  )
+}
+
+/** A planned mandatory team event: drawn in amber everywhere it appears. */
+function isHighlighted(event: CalendarEvent): boolean {
+  return event.mandatory && event.teamEvent && event.status !== 'cancelled'
+}
+
+/** Mandatory and Athlete Event tags, shared by the list and the event page. */
+export function EventTags({ event }: { event: CalendarEvent }) {
+  return (
+    <>
+      {isHighlighted(event) && (
+        <Badge className="gap-1 border-mandatory-border bg-mandatory-soft text-mandatory">
+          <Star className="size-3 fill-current" aria-hidden="true" />
+          Mandatory
+        </Badge>
+      )}
+      {!event.teamEvent && (
+        <Badge variant="secondary" className="gap-1">
+          <UserRound className="size-3" aria-hidden="true" />
+          Athlete Event
+        </Badge>
+      )}
+    </>
   )
 }

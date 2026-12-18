@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ArrowLeft, ExternalLink, Pencil, Trash2 } from 'lucide-react'
+import { ArrowLeft, ExternalLink, Pencil, Star, Trash2, Users } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Avatar } from '@/components/avatar.tsx'
 import { LinkedText } from '@/components/linked-text.tsx'
@@ -12,7 +12,9 @@ import {
   signUpNote,
   useAddEntry,
   useDeleteEvent,
+  useEventProposers,
   useEventRoster,
+  usePromoteEvent,
   useEvents,
   useRemoveEntry,
   type CalendarEvent,
@@ -20,6 +22,7 @@ import {
 } from '@/data/calendar.ts'
 import { useSquad } from '@/data/queries.ts'
 import { cn } from '@/lib/utils.ts'
+import { EventTags } from '@/pages/calendar.tsx'
 import { Panel } from '@/pages/rider/panels.tsx'
 
 // One event (TODO 13.3, KB §12): the description, who is going with each
@@ -75,10 +78,12 @@ export function EventPage({ eventId, canEdit }: { eventId: string; canEdit: bool
 
 export function EventHeader({ event, actions }: { event: CalendarEvent; actions?: ReactNode }) {
   const place = [event.location, event.country].filter(Boolean).join(', ')
+  const proposer = useEventProposers().data?.get(event.id)
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="space-y-1.5">
         <div className="flex flex-wrap gap-1.5">
+          <EventTags event={event} />
           <Badge variant="outline">{EVENT_KIND_LABELS[event.kind]}</Badge>
           {event.raceCategory && <Badge variant="secondary">{event.raceCategory}</Badge>}
           {event.status === 'cancelled' && <Badge variant="destructive">Cancelled</Badge>}
@@ -93,6 +98,22 @@ export function EventHeader({ event, actions }: { event: CalendarEvent; actions?
           {formatDateRange(event.startDate, event.endDate)}
           {place && ` · ${place}`}
         </p>
+        {proposer && (
+          <p className="text-sm text-muted-foreground">
+            {event.teamEvent ? `Proposed by ${proposer}` : `Organised by ${proposer}`}
+          </p>
+        )}
+        {event.mandatory && event.teamEvent && event.status !== 'cancelled' && (
+          <p className="flex items-center gap-1.5 rounded-md border border-mandatory-border bg-mandatory-soft px-3 py-1.5 text-sm text-mandatory">
+            <Star className="size-4 fill-current" aria-hidden="true" />
+            Mandatory team event: every rider is expected.
+          </p>
+        )}
+        {!event.teamEvent && (
+          <p className="text-sm text-muted-foreground">
+            An athlete event: riders organise it themselves. It is not on the website.
+          </p>
+        )}
         {event.website && (
           <a
             href={event.website}
@@ -112,10 +133,26 @@ export function EventHeader({ event, actions }: { event: CalendarEvent; actions?
 
 function CoachActions({ event }: { event: CalendarEvent }) {
   const remove = useDeleteEvent()
+  const promote = usePromoteEvent()
   const navigate = useNavigate()
+  const error = remove.error ?? promote.error
   return (
     <div className="flex flex-col items-end gap-2">
-      <div className="flex gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        {!event.teamEvent && (
+          <Button
+            disabled={promote.isPending}
+            onClick={() => {
+              const sure = window.confirm(
+                `Make ${event.title} a team event? Its sign-ups stay. The rider who proposed it can no longer edit it; you can then mark it mandatory or put it on the website.`,
+              )
+              if (sure) promote.mutate(event.id)
+            }}
+          >
+            <Users aria-hidden="true" />
+            Make Team Event
+          </Button>
+        )}
         <Button variant="outline" asChild>
           <Link to="/calendar/$eventId/edit" params={{ eventId: event.id }}>
             <Pencil aria-hidden="true" />
@@ -141,9 +178,9 @@ function CoachActions({ event }: { event: CalendarEvent }) {
           Delete
         </Button>
       </div>
-      {remove.error && (
+      {error && (
         <p role="alert" className="text-sm text-destructive">
-          {remove.error.message}
+          {error.message}
         </p>
       )}
     </div>
