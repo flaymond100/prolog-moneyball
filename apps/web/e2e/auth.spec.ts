@@ -57,40 +57,29 @@ test('staff: the top bar switches theme and remembers it after reload', async ({
   await page.goto('#/docs')
 
   const toggle = page.getByRole('banner').getByRole('button', { name: 'Dark Mode' })
-  const glass = page.getByRole('banner').getByRole('button', { name: 'Glass Theme' })
   const html = page.locator('html')
   const diagram = page.locator('.docs-prose svg[id^="mermaid-"]')
 
-  // The default: dark glass.
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
-  await expect(glass).toHaveAttribute('aria-pressed', 'true')
+  // Glass is always on; dark by default.
   await expect(html).toHaveClass(/\bglass\b/)
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
   await expect(html).toHaveCSS('color-scheme', 'dark')
   await expect(diagram).toHaveAttribute('id', /-dark$/)
+  await expect(page.getByRole('button', { name: 'Glass Theme' })).toHaveCount(0)
 
-  // Light keeps the glass, and is remembered.
+  // Light glass, remembered after a reload; then dark again.
   await toggle.press('Enter')
   await expect(toggle).toHaveAttribute('aria-pressed', 'false')
   await expect(html).toHaveCSS('color-scheme', 'light')
-  await expect(html).toHaveClass(/\bglass\b/)
   await expect(diagram).toHaveAttribute('id', /-neutral$/)
   await page.reload()
   await expect(toggle).toHaveAttribute('aria-pressed', 'false')
   await expect(html).toHaveClass(/\bglass\b/)
-
-  // Glass off gives solid panels, also remembered; back on again.
-  await glass.click()
-  await expect(glass).toHaveAttribute('aria-pressed', 'false')
-  await expect(html).not.toHaveClass(/\bglass\b/)
-  await page.reload()
-  await expect(html).not.toHaveClass(/\bglass\b/)
-  await expect(html).toHaveCSS('color-scheme', 'light')
-  await glass.click()
-  await expect(html).toHaveClass(/\bglass\b/)
+  await toggle.click()
+  await expect(html).toHaveCSS('color-scheme', 'dark')
 
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(toggle).toBeInViewport({ ratio: 1 })
-  await expect(glass).toBeInViewport({ ratio: 1 })
 })
 
 test('staff: a rider profile shows the 60-day threshold card', async ({ page }) => {

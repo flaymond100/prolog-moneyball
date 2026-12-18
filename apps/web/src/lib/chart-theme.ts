@@ -1,4 +1,4 @@
-import { useTheme } from '@/data/theme-store.ts'
+import { useMode } from '@/data/theme-store.ts'
 
 export interface ChartTokens {
   series: [string, string, string, string, string]
@@ -30,7 +30,7 @@ const FALLBACK: ChartTokens = {
 
 /** Theme colours from the CSS tokens in index.css, so charts follow the design system. */
 export function useChartTokens(): ChartTokens {
-  useTheme() // Re-read the CSS tokens when the theme changes (glass included).
+  useMode() // Re-read the CSS tokens when the mode changes.
   const css = getComputedStyle(document.documentElement)
   const get = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback
   return {
