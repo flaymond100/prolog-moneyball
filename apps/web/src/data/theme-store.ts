@@ -1,12 +1,18 @@
 import { useSyncExternalStore } from 'react'
 
-// Three themes: light (default), dark, and glass: dark tokens with frosted,
-// translucent panels over a backdrop with the PROLOG mark (index.css).
-// index.html applies the saved theme before React mounts.
+// Two independent choices from the top bar: light or dark, and glass on or
+// off. Glass (frosted, translucent panels over a backdrop with the PROLOG
+// mark, index.css) is on by default, in dark (agreed with Kosta, 18 December
+// 2026). index.html applies the saved theme before React mounts.
 
-export type Theme = 'light' | 'dark' | 'glass'
+export type Mode = 'light' | 'dark'
+export interface Theme {
+  mode: Mode
+  glass: boolean
+}
 
-const KEY = 'prolog.theme.v1'
+/** v2: Glass became the default, so earlier saved choices start again from it. */
+const KEY = 'prolog.theme.v2'
 const listeners = new Set<() => void>()
 
 function subscribe(listener: () => void) {
@@ -14,39 +20,48 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener)
 }
 
-function currentTheme(): Theme {
+/** A string snapshot, so React compares it by value: "dark-glass", "light", … */
+function snapshot(): string {
   const classes = document.documentElement.classList
-  if (classes.contains('glass')) return 'glass'
-  return classes.contains('dark') ? 'dark' : 'light'
+  const mode = classes.contains('dark') ? 'dark' : 'light'
+  return classes.contains('glass') ? `${mode}-glass` : mode
 }
 
 export function useTheme(): Theme {
-  return useSyncExternalStore(subscribe, currentTheme)
+  const value = useSyncExternalStore(subscribe, snapshot)
+  return { mode: value.startsWith('dark') ? 'dark' : 'light', glass: value.endsWith('-glass') }
 }
 
-/** Glass is a dark theme: `dark:` styles, charts and diagrams treat it as dark. */
+/** Dark styles, charts and diagrams follow the mode; glass on or off does not matter to them. */
 export function useDarkTheme() {
-  return useTheme() !== 'light'
+  return useTheme().mode === 'dark'
 }
 
-export function setTheme(theme: Theme) {
+function apply(theme: Theme) {
   const classes = document.documentElement.classList
-  classes.toggle('dark', theme !== 'light')
-  classes.toggle('glass', theme === 'glass')
+  classes.toggle('dark', theme.mode === 'dark')
+  classes.toggle('glass', theme.glass)
   try {
-    localStorage.setItem(KEY, theme)
+    localStorage.setItem(KEY, theme.glass ? `${theme.mode}-glass` : theme.mode)
   } catch {
     // Keep the new theme for this visit if storage is unavailable.
   }
   for (const listener of listeners) listener()
 }
 
-/** The Dark Mode button: light ↔ dark (from glass, back to light). */
-export function toggleTheme() {
-  setTheme(currentTheme() === 'light' ? 'dark' : 'light')
+function current(): Theme {
+  const classes = document.documentElement.classList
+  return { mode: classes.contains('dark') ? 'dark' : 'light', glass: classes.contains('glass') }
 }
 
-/** The Glass button: glass on, or back to light. */
+/** The Dark Mode button: light ↔ dark, keeping glass as it is. */
+export function toggleTheme() {
+  const theme = current()
+  apply({ ...theme, mode: theme.mode === 'dark' ? 'light' : 'dark' })
+}
+
+/** The Glass button: frosted panels on or off, keeping light or dark. */
 export function toggleGlass() {
-  setTheme(currentTheme() === 'glass' ? 'light' : 'glass')
+  const theme = current()
+  apply({ ...theme, glass: !theme.glass })
 }

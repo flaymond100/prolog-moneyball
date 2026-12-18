@@ -148,14 +148,14 @@
 }
 
 /*
- * Glass theme (requested by Kosta, 18 December 2026): the dark tokens with frosted, translucent
- * panels over a deep espresso-to-blue backdrop that carries the PROLOG mark in champagne gold.
- * `.glass` always comes with `.dark`, so every `dark:` style applies. Panels keep the dark
- * theme's text colours; their dark tint and blur keep text at AA contrast over the backdrop.
+ * Glass (requested by Kosta, 18 December 2026; the default since then): frosted, translucent
+ * panels over a backdrop that carries the PROLOG mark, in light or dark. `.glass` sits beside
+ * `.dark` or not; light and dark keep their own text colours, and each panel's tint and blur
+ * keep text at AA contrast over the backdrop.
  *
- * The optical settings below follow the reference glass parameters Kosta shared (blur 22 px,
+ * The optical settings follow the reference glass parameters Kosta shared (blur 22 px,
  * saturation 190 %, card 58 %, sidebar 42 %, background 22 %, specular rim 75 %, breathing
- * glow on). Change one value here to tune the whole theme.
+ * glow on). Change one value here to tune both.
  */
 .glass {
   --glass-blur: 22px;
@@ -168,7 +168,11 @@
   /* The breathing glow on mandatory events; `none` turns it off. */
   --glass-pulse: glass-breathe;
   --glass-gold: #e2bb7a;
+  --radius: 0.9rem;
+}
 
+/* Dark glass: espresso to deep blue, the mark in champagne gold. */
+.glass.dark {
   --background: rgb(14 11 20 / var(--glass-bg-opacity));
   --card: rgb(28 24 40 / var(--glass-card-opacity));
   --popover: rgb(30 26 42 / 0.94);
@@ -180,7 +184,8 @@
   --sidebar: rgb(20 16 30 / var(--glass-sidebar-opacity));
   --sidebar-border: rgb(255 255 255 / 0.1);
   --chart-grid: rgb(255 255 255 / 0.1);
-  --radius: 0.9rem;
+  --glass-mark: linear-gradient(135deg, var(--glass-gold), rgb(226 187 122 / 0.3));
+  --glass-mark-opacity: 0.17;
 
   /* The specular rim: a bright top edge, a faint sheen under it, a soft drop below the panel. */
   --shadow-card:
@@ -190,11 +195,43 @@
     0 12px 40px rgb(0 0 0 / 0.35);
 }
 
-.glass body {
+/* Light glass: cream to lavender and pale blue, the mark in violet and gold. */
+.glass:not(.dark) {
+  --background: rgb(255 255 255 / var(--glass-bg-opacity));
+  --card: rgb(255 255 255 / var(--glass-card-opacity));
+  --popover: rgb(255 255 255 / 0.96);
+  --muted: rgb(29 27 48 / 0.045);
+  --secondary: rgb(98 80 214 / 0.12);
+  --accent: rgb(98 80 214 / 0.08);
+  --border: rgb(29 27 48 / 0.1);
+  --input: rgb(29 27 48 / 0.16);
+  --sidebar: rgb(255 255 255 / var(--glass-sidebar-opacity));
+  --sidebar-border: rgb(29 27 48 / 0.08);
+  --chart-grid: rgb(29 27 48 / 0.08);
+  --glass-mark: linear-gradient(135deg, #6250d6, var(--glass-gold));
+  --glass-mark-opacity: 0.1;
+
+  --shadow-card:
+    inset 0 1px 0 rgb(255 255 255 / calc(1 * var(--glass-specular))),
+    inset 1px 0 0 rgb(255 255 255 / calc(0.5 * var(--glass-specular))),
+    inset 0 18px 28px -22px rgb(255 255 255 / calc(0.7 * var(--glass-specular))),
+    0 10px 36px rgb(29 27 48 / 0.08);
+}
+
+.glass.dark body {
   background:
     radial-gradient(ellipse 60% 50% at 12% 8%, rgb(98 80 214 / 0.3), transparent 70%),
     radial-gradient(ellipse 50% 45% at 92% 88%, rgb(226 187 122 / 0.2), transparent 70%),
     linear-gradient(160deg, #241a12 0%, #130f1d 45%, #00284d 100%);
+  background-attachment: fixed;
+}
+
+.glass:not(.dark) body {
+  background:
+    radial-gradient(ellipse 60% 50% at 10% 6%, rgb(98 80 214 / 0.22), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 92% 90%, rgb(226 187 122 / 0.35), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 70% 20%, rgb(0 40 77 / 0.1), transparent 70%),
+    linear-gradient(160deg, #f6f1e7 0%, #efedfb 50%, #e4ecf6 100%);
   background-attachment: fixed;
 }
 
@@ -205,9 +242,9 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(135deg, var(--glass-gold), rgb(226 187 122 / 0.3));
+  background: var(--glass-mark);
   mask: url('./assets/prolog-mark.svg') no-repeat 88% 58% / min(64vw, 920px) auto;
-  opacity: 0.17;
+  opacity: var(--glass-mark-opacity);
 }
 
 /*
@@ -220,8 +257,13 @@
 }
 
 /* Fresnel edge: panels catch more light along the top. */
-.glass .shadow-card {
+.glass.dark .shadow-card {
   border-top-color: rgb(255 255 255 / calc(0.14 + 0.2 * var(--glass-specular)));
+}
+
+.glass:not(.dark) .shadow-card {
+  border-color: rgb(255 255 255 / calc(0.35 + 0.4 * var(--glass-specular)));
+  border-bottom-color: rgb(29 27 48 / 0.08);
 }
 
 /* Mandatory events breathe a slow amber glow (TODO 13.8). */
@@ -234,12 +276,12 @@
   100% {
     box-shadow:
       inset 4px 0 0 var(--mandatory-border),
-      0 0 0 0 rgb(247 196 88 / 0);
+      0 0 0 0 rgb(237 161 0 / 0);
   }
   50% {
     box-shadow:
       inset 4px 0 0 var(--mandatory-border),
-      0 0 24px 2px rgb(247 196 88 / 0.28);
+      0 0 24px 2px rgb(237 161 0 / 0.28);
   }
 }
 
@@ -250,10 +292,16 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .glass {
+  .glass.dark {
     --card: #1c1828;
     --sidebar: #17131f;
     --background: #0e0b14;
+  }
+
+  .glass:not(.dark) {
+    --card: #ffffff;
+    --sidebar: #ffffff;
+    --background: #f5f4fb;
   }
 }
 
