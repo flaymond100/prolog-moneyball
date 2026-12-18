@@ -1,5 +1,5 @@
-import { Link } from '@tanstack/react-router'
-import { ArrowLeft, Check } from 'lucide-react'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { ArrowLeft, Check, Pencil, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '@/auth/auth-context.ts'
 import { LinkedText } from '@/components/linked-text.tsx'
@@ -8,6 +8,7 @@ import {
   openForRiders,
   signUpNote,
   useAddEntry,
+  useDeleteEvent,
   useEventRoster,
   useEvents,
   useRemoveEntry,
@@ -68,7 +69,13 @@ export function RiderEventPage({ eventId }: { eventId: string }) {
       )}
       {event && athleteId && (
         <>
-          <EventHeader event={event} />
+          <EventHeader
+            event={event}
+            actions={
+              !event.teamEvent &&
+              event.proposedBy === athleteId && <OwnEventActions event={event} />
+            }
+          />
           {event.takesSignUps && roster.data && (
             <SignUpPanel event={event} athleteId={athleteId} mine={mine} />
           )}
@@ -85,6 +92,47 @@ export function RiderEventPage({ eventId }: { eventId: string }) {
         </>
       )}
     </section>
+  )
+}
+
+/** Her own athlete event: she edits or deletes it (TODO 13.8). */
+function OwnEventActions({ event }: { event: CalendarEvent }) {
+  const remove = useDeleteEvent()
+  const navigate = useNavigate()
+  return (
+    <div className="flex flex-col items-end gap-2">
+      <div className="flex gap-2">
+        <Button variant="outline" asChild>
+          <Link to="/me/calendar/$eventId/edit" params={{ eventId: event.id }}>
+            <Pencil aria-hidden="true" />
+            Edit
+          </Link>
+        </Button>
+        <Button
+          variant="outline"
+          disabled={remove.isPending}
+          onClick={() => {
+            const sure = window.confirm(
+              `Delete ${event.title}? Teammates' sign-ups and comments are deleted too. To keep them, set it to Cancelled instead.`,
+            )
+            if (!sure) return
+            remove.mutate(event.id, {
+              onSuccess: () => {
+                void navigate({ to: '/me/calendar' })
+              },
+            })
+          }}
+        >
+          <Trash2 aria-hidden="true" />
+          Delete
+        </Button>
+      </div>
+      {remove.error && (
+        <p role="alert" className="text-sm text-destructive">
+          {remove.error.message}
+        </p>
+      )}
+    </div>
   )
 }
 

@@ -41,6 +41,7 @@ export const eventSchema = z
     publicType: optionalText('The type', 60),
     publicFacts: optionalText('The facts', 200),
     publicNote: optionalText('The website text', 1000),
+    mandatory: z.boolean(),
   })
   .refine((v) => !v.onWebsite || v.publicSlug !== null, {
     error: 'An event on the website needs a web address.',

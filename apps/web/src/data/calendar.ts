@@ -55,11 +55,30 @@ export interface EventInput {
   publicType: string | null
   publicFacts: string | null
   publicNote: string | null
+  /** A team event every rider is expected at; highlighted (team events only). */
+  mandatory: boolean
 }
 
 export interface CalendarEvent extends EventInput {
   id: string
+  /** False for an athlete event a rider proposed (TODO 13.8). */
+  teamEvent: boolean
+  /** The rider who proposed it; kept after the coach makes it a team event. */
+  proposedBy: string | null
   updatedAt: string
+}
+
+/** The calendar filter: everything, the staff's team events, or riders' own events. */
+export type EventScope = 'all' | 'team' | 'athlete'
+
+export const EVENT_SCOPE_LABELS: Record<EventScope, string> = {
+  all: 'All Events',
+  team: 'Team Events',
+  athlete: 'Athlete Events',
+}
+
+export function inScope(event: CalendarEvent, scope: EventScope): boolean {
+  return scope === 'all' || (scope === 'team') === event.teamEvent
 }
 
 export interface EventEntry {
@@ -103,7 +122,10 @@ function inDays(days: number): string {
   return d.toISOString().slice(0, 10)
 }
 
-function mockEvent(id: string, input: Partial<EventInput> & Pick<EventInput, 'kind' | 'title'>) {
+function mockEvent(
+  id: string,
+  input: Partial<Omit<CalendarEvent, 'id' | 'updatedAt'>> & Pick<EventInput, 'kind' | 'title'>,
+) {
   const startDate = input.startDate ?? inDays(14)
   return {
     location: null,
@@ -122,6 +144,9 @@ function mockEvent(id: string, input: Partial<EventInput> & Pick<EventInput, 'ki
     publicType: null,
     publicFacts: null,
     publicNote: null,
+    mandatory: false,
+    teamEvent: true,
+    proposedBy: null,
     endDate: startDate,
     ...input,
     startDate,
@@ -153,6 +178,7 @@ function initialMockEvents(): CalendarEvent[] {
       location: 'Leipzig',
       country: 'Germany',
       raceCategory: '1.2',
+      mandatory: true,
       website: 'https://example.com/race',
       description:
         'Flat 1.2 kilometre circuit, 40 laps. Team meeting at the bus 90 minutes before.',
@@ -164,6 +190,17 @@ function initialMockEvents(): CalendarEvent[] {
       startDate: inDays(7),
       location: 'Service course, Leipzig',
       description: 'Kit fitting, photos and the season plan. Everyone attends.',
+    }),
+    mockEvent('mock-athlete', {
+      kind: 'other',
+      title: 'Gravel Weekend (Mock)',
+      startDate: inDays(25),
+      endDate: inDays(26),
+      location: 'Harz',
+      country: 'Germany',
+      teamEvent: false,
+      proposedBy: MOCK_RIDERS[1]?.id ?? null,
+      description: 'Two easy gravel days in the Harz. Who is in? I can take two bikes on the car.',
     }),
     mockEvent('mock-past', {
       kind: 'race',
@@ -208,6 +245,14 @@ function initialMockEntries(): EventEntry[] {
       comment: '1 free seat in my car to the airport',
       createdAt: now,
     })
+    entries.push({
+      eventId: 'mock-athlete',
+      athleteId: second.id,
+      name: second.name,
+      avatarPath: null,
+      comment: 'Organising',
+      createdAt: now,
+    })
   }
   return entries
 }
@@ -226,7 +271,7 @@ export function resetMockCalendar() {
 // Reading ------------------------------------------------------------------------
 
 const EVENT_COLUMNS =
-  'id, kind, title, start_date, end_date, location, country, race_category, website, status, description, takes_sign_ups, hotel, travel, schedule, other_info, on_website, public_slug, public_type, public_facts, public_note, updated_at'
+  'id, kind, title, start_date, end_date, location, country, race_category, website, status, description, takes_sign_ups, hotel, travel, schedule, other_info, on_website, public_slug, public_type, public_facts, public_note, mandatory, team_event, proposed_by, updated_at'
 
 async function fetchEvents(): Promise<CalendarEvent[]> {
   if (!supabase) return structuredClone(mockEvents).sort(byStart)
@@ -254,6 +299,9 @@ async function fetchEvents(): Promise<CalendarEvent[]> {
     publicType: r.public_type,
     publicFacts: r.public_facts,
     publicNote: r.public_note,
+    mandatory: r.mandatory,
+    teamEvent: r.team_event,
+    proposedBy: r.proposed_by,
     updatedAt: r.updated_at,
   }))
 }
@@ -284,6 +332,26 @@ export function useEventRoster() {
   return useQuery({ queryKey: ['calendar', 'roster'], queryFn: fetchRoster })
 }
 
+/** Who proposed each event, by event id (riders cannot read athletes). */
+async function fetchProposers(): Promise<Map<string, string>> {
+  if (!supabase) {
+    const names = new Map(MOCK_RIDERS.map((r) => [r.id, r.name]))
+    return new Map(
+      mockEvents.flatMap((e) => {
+        const name = e.proposedBy ? names.get(e.proposedBy) : undefined
+        return name ? [[e.id, name] as const] : []
+      }),
+    )
+  }
+  const { data, error } = await supabase.rpc('event_proposers')
+  if (error) throw new Error(`event proposers: ${error.message}`)
+  return new Map(data.map((r) => [r.event_id, r.name]))
+}
+
+export function useEventProposers() {
+  return useQuery({ queryKey: ['calendar', 'proposers'], queryFn: fetchProposers })
+}
+
 // Writing ------------------------------------------------------------------------
 
 function toRow(input: EventInput) {
@@ -308,6 +376,7 @@ function toRow(input: EventInput) {
     public_type: input.publicType,
     public_facts: input.publicFacts,
     public_note: input.publicNote,
+    mandatory: input.mandatory,
   }
 }
 
@@ -319,8 +388,21 @@ function saveError(error: { code?: string; message: string }): Error {
   )
 }
 
-/** Creates the event (no id) or updates it; returns its id. */
-async function saveEvent({ id, input }: { id?: string; input: EventInput }): Promise<string> {
+const NOT_YOURS = 'You can only change events you proposed, and only while they are athlete events.'
+
+export interface SaveEventArgs {
+  id?: string
+  input: EventInput
+  /** A rider proposing an athlete event: her athlete id and name (TODO 13.8). */
+  proposer?: { athleteId: string; name: string }
+}
+
+/**
+ * Creates the event (no id) or updates it; returns its id. A rider's new
+ * event is an athlete event, and she is signed up for it when it takes
+ * sign-ups.
+ */
+async function saveEvent({ id, input, proposer }: SaveEventArgs): Promise<string> {
   if (!supabase) {
     const saved = { ...input, raceCategory: input.kind === 'race' ? input.raceCategory : null }
     if (
@@ -336,18 +418,57 @@ async function saveEvent({ id, input }: { id?: string; input: EventInput }): Pro
       return id
     }
     const newId = `mock-new-${String(mockNextId++)}`
-    mockEvents.push({ ...saved, id: newId, updatedAt: new Date().toISOString() })
+    mockEvents.push({
+      ...saved,
+      id: newId,
+      teamEvent: !proposer,
+      proposedBy: proposer?.athleteId ?? null,
+      updatedAt: new Date().toISOString(),
+    })
+    if (proposer && input.takesSignUps) {
+      mockEntries.push({
+        eventId: newId,
+        athleteId: proposer.athleteId,
+        name: proposer.name,
+        avatarPath: null,
+        comment: null,
+        createdAt: new Date().toISOString(),
+      })
+    }
     return newId
   }
   if (id) {
-    const { error } = await supabase.from('events').update(toRow(input)).eq('id', id)
+    const { error, count } = await supabase
+      .from('events')
+      .update(toRow(input), { count: 'exact' })
+      .eq('id', id)
     if (error) throw saveError(error)
+    // RLS hides events a rider may not change: nothing is updated.
+    if (count === 0) throw new Error(NOT_YOURS)
     return id
   }
   const newId = crypto.randomUUID()
-  const { error } = await supabase.from('events').insert({ id: newId, ...toRow(input) })
+  const { error } = await supabase.from('events').insert({
+    id: newId,
+    ...toRow(input),
+    ...(proposer ? { team_event: false, proposed_by: proposer.athleteId } : {}),
+  })
   if (error) throw saveError(error)
+  if (proposer && input.takesSignUps) {
+    // Best effort: refused when the event starts today or earlier.
+    await supabase.from('event_entries').insert({ event_id: newId, athlete_id: proposer.athleteId })
+  }
   return newId
+}
+
+/** The coach makes an athlete event a team event; its sign-ups stay. */
+async function promoteEvent(id: string): Promise<void> {
+  if (!supabase) {
+    mockEvents = mockEvents.map((e) => (e.id === id ? { ...e, teamEvent: true } : e))
+    return
+  }
+  const { error } = await supabase.from('events').update({ team_event: true }).eq('id', id)
+  if (error) throw new Error(`The event could not be made a team event: ${error.message}`)
 }
 
 async function deleteEvent(id: string): Promise<void> {
@@ -356,8 +477,9 @@ async function deleteEvent(id: string): Promise<void> {
     mockEntries = mockEntries.filter((e) => e.eventId !== id)
     return
   }
-  const { error } = await supabase.from('events').delete().eq('id', id)
+  const { error, count } = await supabase.from('events').delete({ count: 'exact' }).eq('id', id)
   if (error) throw new Error(`The event could not be deleted: ${error.message}`)
+  if (count === 0) throw new Error(NOT_YOURS)
 }
 
 export interface EntryKey {
@@ -446,6 +568,7 @@ function useCalendarMutation<T, R>(fn: (arg: T) => Promise<R>) {
 
 export const useSaveEvent = () => useCalendarMutation(saveEvent)
 export const useDeleteEvent = () => useCalendarMutation(deleteEvent)
+export const usePromoteEvent = () => useCalendarMutation(promoteEvent)
 export const useAddEntry = () => useCalendarMutation(addEntry)
 export const useRemoveEntry = () => useCalendarMutation(removeEntry)
 export const useUpdateComment = () => useCalendarMutation(updateComment)

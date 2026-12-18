@@ -38,6 +38,35 @@ describe('Calendar', () => {
     expect(screen.queryByText('Winter Camp (Mock)')).not.toBeInTheDocument()
   })
 
+  it('highlights mandatory events and filters athlete events', async () => {
+    const user = userEvent.setup()
+    renderAt('/calendar')
+    const race = await screen.findByRole('link', { name: /Leipzig Kriterium \(Mock\)/ })
+    expect(within(race).getByText('Mandatory')).toBeInTheDocument()
+    const gravel = screen.getByRole('link', { name: /Gravel Weekend \(Mock\)/ })
+    expect(within(gravel).getByText('Athlete Event')).toBeInTheDocument()
+    expect(await within(gravel).findByText(/Proposed by/)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Athlete Events' }))
+    expect(screen.getByText('Gravel Weekend (Mock)')).toBeInTheDocument()
+    expect(screen.queryByText('Leipzig Kriterium (Mock)')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Team Events' }))
+    expect(screen.getByText('Leipzig Kriterium (Mock)')).toBeInTheDocument()
+    expect(screen.queryByText('Gravel Weekend (Mock)')).not.toBeInTheDocument()
+  })
+
+  it('lets the coach make an athlete event a team event', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    renderAt('/calendar/mock-athlete')
+    await user.click(await screen.findByRole('button', { name: 'Make Team Event' }))
+    await waitFor(() => {
+      expect(screen.queryByText('Athlete Event')).not.toBeInTheDocument()
+    })
+    expect(screen.queryByRole('button', { name: 'Make Team Event' })).not.toBeInTheDocument()
+  })
+
   it('offers New Event to the coach only', async () => {
     const { unmount } = renderAt('/calendar')
     expect(await screen.findByRole('link', { name: 'New Event' })).toBeInTheDocument()

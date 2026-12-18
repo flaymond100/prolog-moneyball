@@ -18,13 +18,15 @@ import { slugify } from '@/lib/slug.ts'
 import { cn } from '@/lib/utils.ts'
 import { Panel } from '@/pages/rider/panels.tsx'
 
-// Create or edit an event (TODO 13.3, KB §12). Coach only; the database
-// refuses anyone else too. The limits match the `events` table.
+// Create or edit an event (TODO 13.3, KB §12). The coach writes team
+// events; a rider proposes and edits her own athlete events (13.8), without
+// the website or mandatory fields. The database enforces the same rules. The
+// limits match the `events` table.
 
 const control =
   'w-full rounded-md border bg-transparent px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive'
 
-type FlagKey = 'takesSignUps' | 'onWebsite'
+type FlagKey = 'takesSignUps' | 'onWebsite' | 'mandatory'
 type TextKey = Exclude<keyof EventInput, FlagKey>
 type Draft = Record<TextKey, string> & Record<FlagKey, boolean>
 type Errors = Partial<Record<keyof EventInput, string>>
@@ -52,16 +54,36 @@ function toDraft(event: CalendarEvent | undefined): Draft {
     publicType: event?.publicType ?? '',
     publicFacts: event?.publicFacts ?? '',
     publicNote: event?.publicNote ?? '',
+    mandatory: event?.mandatory ?? false,
   }
 }
 
-export function EventFormPage({ eventId, canEdit }: { eventId?: string; canEdit: boolean }) {
+/** The rider proposing or editing her own athlete event. */
+export interface RiderAuthor {
+  athleteId: string
+  name: string
+}
+
+export function EventFormPage({
+  eventId,
+  canEdit,
+  rider,
+}: {
+  eventId?: string
+  canEdit: boolean
+  /** In the rider portal: she proposes (or edits her own) athlete event. */
+  rider?: RiderAuthor
+}) {
   const events = useEvents()
   const event = eventId ? events.data?.find((e) => e.id === eventId) : undefined
+  const notHers =
+    rider !== undefined &&
+    event !== undefined &&
+    (event.teamEvent || event.proposedBy !== rider.athleteId)
 
   const back = eventId ? (
     <Link
-      to="/calendar/$eventId"
+      to={rider ? '/me/calendar/$eventId' : '/calendar/$eventId'}
       params={{ eventId }}
       className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
     >
@@ -70,7 +92,7 @@ export function EventFormPage({ eventId, canEdit }: { eventId?: string; canEdit:
     </Link>
   ) : (
     <Link
-      to="/calendar"
+      to={rider ? '/me/calendar' : '/calendar'}
       className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
     >
       <ArrowLeft className="size-4" aria-hidden="true" />
@@ -82,10 +104,21 @@ export function EventFormPage({ eventId, canEdit }: { eventId?: string; canEdit:
     <section aria-labelledby="page-title" className="space-y-4">
       {back}
       <h1 id="page-title" className="text-2xl font-semibold">
-        {eventId ? 'Edit Event' : 'New Event'}
+        {eventId ? 'Edit Event' : rider ? 'Propose an Event' : 'New Event'}
       </h1>
+      {rider && !eventId && (
+        <p className="text-sm text-muted-foreground">
+          Your event shows in everyone&apos;s calendar as an Athlete Event, and you are signed up
+          for it. Teammates can sign up and comment. It is not on the website; the coach can make it
+          a team event if enough riders are interested.
+        </p>
+      )}
       {!canEdit ? (
         <p className="text-sm text-muted-foreground">Only the coach can create and edit events.</p>
+      ) : notHers ? (
+        <p className="text-sm text-muted-foreground">
+          You can only edit events you proposed, while they are athlete events.
+        </p>
       ) : eventId && events.isPending ? (
         <p role="status" className="text-sm text-muted-foreground">
           Loading the event…
@@ -95,7 +128,7 @@ export function EventFormPage({ eventId, canEdit }: { eventId?: string; canEdit:
           This event does not exist any more. It may have been deleted.
         </p>
       ) : (
-        <EventForm key={event?.id ?? 'new'} event={event} />
+        <EventForm key={event?.id ?? 'new'} event={event} rider={rider} />
       )}
     </section>
   )
@@ -132,7 +165,9 @@ function Field({
   )
 }
 
-function EventForm({ event }: { event: CalendarEvent | undefined }) {
+function EventForm({ event, rider }: { event: CalendarEvent | undefined; rider?: RiderAuthor }) {
+  // Mandatory and the website are for team events, set by the coach.
+  const teamFields = !rider && (event?.teamEvent ?? true)
   const save = useSaveEvent()
   const navigate = useNavigate()
   const [draft, setDraft] = useState<Draft>(() => toDraft(event))
@@ -163,11 +198,25 @@ function EventForm({ event }: { event: CalendarEvent | undefined }) {
       return
     }
     setErrors({})
+    const input = teamFields
+      ? parsed.data
+      : {
+          ...parsed.data,
+          mandatory: false,
+          onWebsite: false,
+          publicSlug: null,
+          publicType: null,
+          publicFacts: null,
+          publicNote: null,
+        }
     save.mutate(
-      { id: event?.id, input: parsed.data },
+      { id: event?.id, input, proposer: event ? undefined : rider },
       {
         onSuccess: (id) => {
-          void navigate({ to: '/calendar/$eventId', params: { eventId: id } })
+          void navigate({
+            to: rider ? '/me/calendar/$eventId' : '/calendar/$eventId',
+            params: { eventId: id },
+          })
         },
       },
     )
@@ -288,6 +337,20 @@ function EventForm({ event }: { event: CalendarEvent | undefined }) {
             (until the day before it starts; leave off when everyone attends)
           </span>
         </label>
+        {teamFields && (
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={draft.mandatory}
+              onChange={(e) => {
+                setDraft((d) => ({ ...d, mandatory: e.target.checked }))
+              }}
+              className="size-4 accent-primary"
+            />
+            Mandatory for the team
+            <span className="text-xs text-muted-foreground">(highlighted in the calendar)</span>
+          </label>
+        )}
       </Panel>
 
       <Panel title="Description">
@@ -313,63 +376,79 @@ function EventForm({ event }: { event: CalendarEvent | undefined }) {
         </div>
       </Panel>
 
-      <Panel title="Website">
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={draft.onWebsite}
-            onChange={(e) => {
-              const onWebsite = e.target.checked
-              setDraft((d) => ({
-                ...d,
-                onWebsite,
-                publicSlug: onWebsite && d.publicSlug === '' ? slugify(d.title) : d.publicSlug,
-              }))
-            }}
-            className="size-4 accent-primary"
-          />
-          Show on the public website
-        </label>
-        <p className="text-xs text-muted-foreground">
-          The website shows the event's title, dates, place, category, its website and the fields
-          below; never the description, logistics or who is going.
-        </p>
-        {draft.onWebsite && (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <Field
-              id="event-publicSlug"
-              label="Web Address"
-              error={errors.publicSlug}
-              hint="The race's address on the website, e.g. rad-am-ring"
-            >
-              {input('publicSlug')}
-            </Field>
-            <Field
-              id="event-publicType"
-              label="Type"
-              error={errors.publicType}
-              hint="As the website shows it; empty uses the race category"
-            >
-              {input('publicType', 'text', 'e.g. Criterium')}
-            </Field>
-            <Field id="event-publicFacts" label="Facts" error={errors.publicFacts}>
-              {input('publicFacts', 'text', 'e.g. 100 km, 1,700 m up')}
-            </Field>
-            <Field
-              id="event-publicNote"
-              label="Website Text"
-              error={errors.publicNote}
-              className="sm:col-span-2 lg:col-span-3"
-            >
-              {textarea('publicNote', 3, 'A sentence or two for fans and partners.')}
-            </Field>
-          </div>
-        )}
-      </Panel>
+      {!teamFields && !rider && (
+        <Panel title="Website">
+          <p className="text-sm text-muted-foreground">
+            An athlete event cannot be mandatory or on the website. Make it a team event on its page
+            first.
+          </p>
+        </Panel>
+      )}
+      {teamFields && (
+        <Panel title="Website">
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={draft.onWebsite}
+              onChange={(e) => {
+                const onWebsite = e.target.checked
+                setDraft((d) => ({
+                  ...d,
+                  onWebsite,
+                  publicSlug: onWebsite && d.publicSlug === '' ? slugify(d.title) : d.publicSlug,
+                }))
+              }}
+              className="size-4 accent-primary"
+            />
+            Show on the public website
+          </label>
+          <p className="text-xs text-muted-foreground">
+            The website shows the event's title, dates, place, category, its website and the fields
+            below; never the description, logistics or who is going.
+          </p>
+          {draft.onWebsite && (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <Field
+                id="event-publicSlug"
+                label="Web Address"
+                error={errors.publicSlug}
+                hint="The race's address on the website, e.g. rad-am-ring"
+              >
+                {input('publicSlug')}
+              </Field>
+              <Field
+                id="event-publicType"
+                label="Type"
+                error={errors.publicType}
+                hint="As the website shows it; empty uses the race category"
+              >
+                {input('publicType', 'text', 'e.g. Criterium')}
+              </Field>
+              <Field id="event-publicFacts" label="Facts" error={errors.publicFacts}>
+                {input('publicFacts', 'text', 'e.g. 100 km, 1,700 m up')}
+              </Field>
+              <Field
+                id="event-publicNote"
+                label="Website Text"
+                error={errors.publicNote}
+                className="sm:col-span-2 lg:col-span-3"
+              >
+                {textarea('publicNote', 3, 'A sentence or two for fans and partners.')}
+              </Field>
+            </div>
+          )}
+        </Panel>
+      )}
 
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={save.isPending}>
-          {save.isPending ? 'Saving…' : event ? 'Save Changes' : 'Create Event'}
+          {save.isPending
+            ? 'Saving…'
+            : event
+              ? 'Save Changes'
+              : rider
+                ? 'Propose Event'
+                : 'Create Event'}
         </Button>
         {Object.keys(errors).length > 0 && (
           <p role="alert" className="text-sm text-destructive">

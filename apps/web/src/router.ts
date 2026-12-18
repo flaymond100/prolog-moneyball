@@ -18,7 +18,7 @@ import {
 import { ComparePage } from '@/pages/compare.tsx'
 import { RiderCalendarPage } from '@/pages/me/calendar.tsx'
 import { MyProfilePage } from '@/pages/me/profile.tsx'
-import { RiderEventRoute } from '@/pages/me/routes.tsx'
+import { RiderEditEventRoute, RiderEventRoute, RiderNewEventRoute } from '@/pages/me/routes.tsx'
 import { FormPage } from '@/pages/form.tsx'
 import { GuidePage } from '@/pages/guide.tsx'
 import { LivePage } from '@/pages/live.tsx'
@@ -174,6 +174,19 @@ const meEventRoute = createRoute({
   component: RiderEventRoute,
 })
 
+// A rider proposes and edits her own athlete events (TODO 13.8).
+const meNewEventRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/me/calendar/new',
+  component: RiderNewEventRoute,
+})
+
+const meEditEventRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/me/calendar/$eventId/edit',
+  component: RiderEditEventRoute,
+})
+
 const meProfileRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/me/profile',
@@ -262,6 +275,8 @@ const routeTree = rootRoute.addChildren([
     meRoute,
     meCalendarRoute,
     meEventRoute,
+    meNewEventRoute,
+    meEditEventRoute,
     meProfileRoute,
   ]),
   paletteRoute,

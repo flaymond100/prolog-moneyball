@@ -57,6 +57,10 @@
 
   /* CA stars: decorative, the label carries the value. */
   --star: #eda100;
+  /* Mandatory team events in the calendar (TODO 13.8): amber border and tint; the ink keeps 5:1 on white. */
+  --mandatory: #a15c00;
+  --mandatory-border: #eda100;
+  --mandatory-soft: #fff7e6;
 
   /*
    * Chart series (power windows, durability, rider types in RIDER_TYPES order): the dataviz
@@ -114,6 +118,9 @@
   --rider-c: #58d8a4;
   --rider-d: #f7c458;
   --star: var(--rider-d);
+  --mandatory: #f7c458;
+  --mandatory-border: #f7c458;
+  --mandatory-soft: rgba(247, 196, 88, 0.1);
 
   --chart-1: var(--rider-a);
   --chart-2: var(--rider-b);
@@ -178,6 +185,9 @@
   --color-rider-c: var(--rider-c);
   --color-rider-d: var(--rider-d);
   --color-star: var(--star);
+  --color-mandatory: var(--mandatory);
+  --color-mandatory-border: var(--mandatory-border);
+  --color-mandatory-soft: var(--mandatory-soft);
 
   --color-rating-band-1: var(--rating-band-1);
   --color-rating-band-2: var(--rating-band-2);

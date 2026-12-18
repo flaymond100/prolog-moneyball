@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   defaultTakesSignUps,
   formatDateRange,
+  inScope,
   isPast,
   leipzigToday,
   monthLabel,
@@ -35,6 +36,9 @@ const event = (over: Partial<CalendarEvent>): CalendarEvent => ({
   publicType: null,
   publicFacts: null,
   publicNote: null,
+  mandatory: false,
+  teamEvent: true,
+  proposedBy: null,
   updatedAt: '2027-01-01T00:00:00Z',
   ...over,
 })
@@ -129,6 +133,7 @@ describe('eventSchema', () => {
     publicType: '',
     publicFacts: '',
     publicNote: '',
+    mandatory: false,
   }
   it('trims and turns empty text into null', () => {
     const parsed = eventSchema.parse(valid)
@@ -163,6 +168,16 @@ describe('eventSchema', () => {
     expect(
       eventSchema.parse({ ...valid, onWebsite: true, publicSlug: 'rad-am-ring' }).publicSlug,
     ).toBe('rad-am-ring')
+  })
+})
+
+describe('inScope', () => {
+  it('splits team events from athlete events', () => {
+    const team = event({})
+    const athlete = event({ teamEvent: false, proposedBy: 'i1' })
+    expect([team, athlete].filter((e) => inScope(e, 'all'))).toHaveLength(2)
+    expect([team, athlete].filter((e) => inScope(e, 'team'))).toEqual([team])
+    expect([team, athlete].filter((e) => inScope(e, 'athlete'))).toEqual([athlete])
   })
 })
 

@@ -61,6 +61,34 @@ describe('Rider portal', () => {
     expect(within(panel).getByRole('button', { name: 'Sign Up' })).toBeInTheDocument()
   })
 
+  it('proposes her own athlete event, goes to it and may edit it', async () => {
+    const user = userEvent.setup()
+    renderAt('/me/calendar', RIDER)
+    await user.click(await screen.findByRole('link', { name: 'Propose Event' }))
+    expect(await screen.findByRole('heading', { name: 'Propose an Event' })).toBeInTheDocument()
+    expect(screen.queryByText('Show on the public website')).not.toBeInTheDocument()
+    expect(screen.queryByText('Mandatory for the team')).not.toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('Title'), 'Saturday Coffee Ride')
+    await user.type(screen.getByLabelText('Start Date'), '2099-04-04')
+    await user.type(screen.getByLabelText('End Date'), '2099-04-04')
+    await user.click(screen.getByRole('button', { name: 'Propose Event' }))
+
+    expect(await screen.findByRole('heading', { name: 'Saturday Coffee Ride' })).toBeInTheDocument()
+    expect(screen.getByText('Athlete Event')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Edit' })).toBeInTheDocument()
+    const going = screen.getByRole('region', { name: /Who's Going/ })
+    expect(within(going).getByText(me.name)).toBeInTheDocument()
+  })
+
+  it("cannot edit a teammate's athlete event", async () => {
+    renderAt('/me/calendar/mock-athlete', RIDER)
+    expect(
+      await screen.findByRole('heading', { name: 'Gravel Weekend (Mock)' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
+  })
+
   it('shows the logistics, with no staff controls', async () => {
     renderAt('/me/calendar/mock-camp', RIDER)
     const logistics = await screen.findByRole('region', { name: 'Logistics' })
