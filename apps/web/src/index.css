@@ -152,26 +152,41 @@
  * panels over a deep espresso-to-blue backdrop that carries the PROLOG mark in champagne gold.
  * `.glass` always comes with `.dark`, so every `dark:` style applies. Panels keep the dark
  * theme's text colours; their dark tint and blur keep text at AA contrast over the backdrop.
+ *
+ * The optical settings below follow the reference glass parameters Kosta shared (blur 22 px,
+ * saturation 190 %, card 58 %, sidebar 42 %, background 22 %, specular rim 75 %, breathing
+ * glow on). Change one value here to tune the whole theme.
  */
 .glass {
+  --glass-blur: 22px;
+  --glass-saturation: 190%;
+  --glass-card-opacity: 58%;
+  --glass-sidebar-opacity: 42%;
+  --glass-bg-opacity: 22%;
+  /* 0–1: the light rim and top-edge refraction line on every panel. */
+  --glass-specular: 0.75;
+  /* The breathing glow on mandatory events; `none` turns it off. */
+  --glass-pulse: glass-breathe;
   --glass-gold: #e2bb7a;
 
-  --background: rgb(14 11 20 / 0.55);
-  --card: rgb(28 24 40 / 0.55);
+  --background: rgb(14 11 20 / var(--glass-bg-opacity));
+  --card: rgb(28 24 40 / var(--glass-card-opacity));
   --popover: rgb(30 26 42 / 0.94);
   --muted: rgb(255 255 255 / 0.06);
   --secondary: rgb(182 168 255 / 0.16);
   --accent: rgb(255 255 255 / 0.08);
   --border: rgb(255 255 255 / 0.13);
   --input: rgb(255 255 255 / 0.2);
-  --sidebar: rgb(20 16 30 / 0.45);
+  --sidebar: rgb(20 16 30 / var(--glass-sidebar-opacity));
   --sidebar-border: rgb(255 255 255 / 0.1);
   --chart-grid: rgb(255 255 255 / 0.1);
   --radius: 0.9rem;
 
-  /* A light top edge and a soft drop: the "liquid" rim of each panel. */
+  /* The specular rim: a bright top edge, a faint sheen under it, a soft drop below the panel. */
   --shadow-card:
-    inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 -1px 0 rgb(255 255 255 / 0.03),
+    inset 0 1px 0 rgb(255 255 255 / calc(0.32 * var(--glass-specular))),
+    inset 1px 0 0 rgb(255 255 255 / calc(0.08 * var(--glass-specular))),
+    inset 0 18px 28px -22px rgb(255 255 255 / calc(0.16 * var(--glass-specular))),
     0 12px 40px rgb(0 0 0 / 0.35);
 }
 
@@ -200,8 +215,38 @@
  * (hover:bg-sidebar-accent, data-[state=active]:bg-background, …) do not blur twice.
  */
 .glass :is(.bg-card, .bg-card\/90, .bg-sidebar, .bg-popover, .bg-background, .bg-background\/95) {
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+}
+
+/* Fresnel edge: panels catch more light along the top. */
+.glass .shadow-card {
+  border-top-color: rgb(255 255 255 / calc(0.14 + 0.2 * var(--glass-specular)));
+}
+
+/* Mandatory events breathe a slow amber glow (TODO 13.8). */
+.glass .mandatory-card {
+  animation: var(--glass-pulse) 4s ease-in-out infinite;
+}
+
+@keyframes glass-breathe {
+  0%,
+  100% {
+    box-shadow:
+      inset 4px 0 0 var(--mandatory-border),
+      0 0 0 0 rgb(247 196 88 / 0);
+  }
+  50% {
+    box-shadow:
+      inset 4px 0 0 var(--mandatory-border),
+      0 0 24px 2px rgb(247 196 88 / 0.28);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass {
+    --glass-pulse: none;
+  }
 }
 
 @media (prefers-reduced-transparency: reduce) {
