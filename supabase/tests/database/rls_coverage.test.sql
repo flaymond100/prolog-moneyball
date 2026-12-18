@@ -56,7 +56,8 @@ select policies_are('public', 'event_entries', array[
   'Riders sign themselves up', 'Riders edit their own comment', 'Riders withdraw themselves']);
 select policies_are('public', 'events', array[
   'Staff read events', 'Riders read events',
-  'Coach inserts events', 'Coach updates events', 'Coach deletes events']);
+  'Coach inserts events', 'Coach updates events', 'Coach deletes events',
+  'Riders propose athlete events', 'Riders edit their own athlete events', 'Riders delete their own athlete events']);
 select policies_are('public', 'forecasts', array['Staff read forecasts']);
 select policies_are('public', 'lab_tests', array[
   'Coach, analyst and medical read lab tests', 'Coach inserts lab tests',
