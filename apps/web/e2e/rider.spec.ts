@@ -46,7 +46,6 @@ test.beforeEach(async ({ page }) => {
           name: 'Alma Kessler',
           date_of_birth: '2001-05-04',
           location: 'Leipzig',
-          instagram: 'alma.k',
           avatar_path: null,
         },
       ],
@@ -108,6 +107,8 @@ test('rider: My Profile shows her details on a phone', async ({ page }) => {
 
   await expect(page.getByRole('heading', { name: 'My Profile', level: 1 })).toBeVisible()
   await expect(page.getByText('4 May 2001')).toBeVisible()
-  await expect(page.getByLabel('Instagram')).toHaveValue('alma.k')
+  await expect(page.getByLabel('Location')).toHaveValue('Leipzig')
+  await expect(page.getByLabel('Instagram')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'My Profile (Alma Kessler)' })).toBeInViewport()
   await expect(page.getByRole('button', { name: 'Add Photo' })).toBeInViewport()
 })

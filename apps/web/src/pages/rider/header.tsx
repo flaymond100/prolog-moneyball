@@ -1,5 +1,5 @@
 import { caOnFmScale } from '@prolog/metrics'
-import { AtSign, MapPin } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 import { Avatar } from '@/components/avatar.tsx'
 import { CaStars } from '@/components/ca-stars.tsx'
 import { PaBand } from '@/components/pa-band.tsx'
@@ -48,27 +48,11 @@ export function ProfileHeader({ rider }: { rider: Rider }) {
             <span aria-hidden="true">·</span>
             <span>{COHORT_LABELS[rider.cohort]}</span>
           </div>
-          {(contact?.location ?? contact?.instagram) && (
-            <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-              {contact.location && (
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="size-3.5" aria-hidden="true" />
-                  {contact.location}
-                </span>
-              )}
-              {contact.instagram && (
-                <a
-                  href={`https://www.instagram.com/${contact.instagram}/`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-primary underline-offset-2 hover:underline"
-                >
-                  <AtSign className="size-3.5" aria-hidden="true" />
-                  <span className="sr-only">Instagram</span>
-                  {contact.instagram}
-                </a>
-              )}
-            </div>
+          {contact?.location && (
+            <p className="inline-flex items-center gap-1 text-sm text-muted-foreground">
+              <MapPin className="size-3.5" aria-hidden="true" />
+              {contact.location}
+            </p>
           )}
           {rider.background && <p className="max-w-prose text-sm">{rider.background}</p>}
         </div>

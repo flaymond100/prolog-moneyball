@@ -154,7 +154,7 @@ Rules for this pattern:
 | `saved_layouts`, `saved_filters` | new | per staff user | UI state |
 | `sync_runs` | new | run id | start, end, counts, errors, rate-limit remaining |
 | `rider_accounts` | new | `user_id` | links a rider's login to her `athlete_id` (one each); created by the coach's invite |
-| `rider_contact` | new | `athlete_id` | what the rider edits herself: location, Instagram handle, avatar path |
+| `rider_contact` | new | `athlete_id` | what the rider edits herself: location, avatar path; the old `instagram` column is no longer shown or edited (18 December 2026) |
 | `events` | new | id | kind (race, training camp, meeting, other), title, start and end date, location, country, race category (races only), website, status, description, whether riders sign up; logistics written by the coach: hotel, arrival and departure, schedule, other information; for the public website: whether it is shown, web address (slug, unique), type, facts and a short text; team event or athlete event, the rider who proposed it, and whether it is mandatory (team events only) |
 | `event_entries` | new | (`event_id`, `athlete_id`) | who is going; the rider's own comment (e.g. a free seat in her car) |
 
@@ -169,7 +169,7 @@ Rules for this pattern:
   - every event with its description and logistics, and every rider's entry with name, avatar and comment;
   - their own entry, on events that take sign-ups: sign up and withdraw until the event's start date, and edit their comment;
   - their own athlete events: propose (any kind, all details but the website fields), edit and delete them while they are athlete events (agreed with Kosta, 18 December 2026).
-- Teammates see each other's name and avatar only; location and Instagram are visible to the rider and staff.
+- Teammates see each other's name and avatar only; location is visible to the rider and staff.
 - `events`, descriptions and logistics: `coach` writes, all staff read. The coach can add or remove any rider's entry at any time, and edit, delete or make a team event of any athlete event. Only team events can be mandatory or on the website (check constraints); `event_proposers()` gives staff and riders the proposer's name.
 - Public website: anyone, signed in or not, reads `website_races()`, a security-definer function that returns only events ticked "Show on website" and not cancelled, with public fields only (title, dates, location, country, race category, race website, web address, type, facts, text). `events` itself stays closed to anon (agreed with Kosta, 18 December 2026).
 - Avatars: a private storage bucket, one folder per rider; she writes her own, staff and riders read.
@@ -463,7 +463,7 @@ Riders are PROLOG employees, so training and performance data are processed on t
 | Cycle data | menstrual phase | Explicit voluntary consent, "no disadvantage" statement | medical only, rider's own charts only |
 | Medical markers | ferritin, haemoglobin | Explicit voluntary consent | medical only |
 | Lab tests | INSCYD and step test results | Employment basis | coach, medical, analyst |
-| Rider portal | location, Instagram, avatar, event sign-ups and comments | Employment basis; Instagram and avatar voluntary; Art. 13 notice | the rider and staff; teammates see name, avatar, sign-ups and comments |
+| Rider portal | location, avatar, event sign-ups and comments | Employment basis; avatar voluntary; Art. 13 notice | the rider and staff; teammates see name, avatar, sign-ups and comments |
 | Public race calendar | events ticked for the website: title, dates, place, category, race website, type, facts, text; no personal data | Public by choice of the coach | anyone (`website_races()`, read by prolog-cycling.com) |
 
 **Controls the app must have**
@@ -500,11 +500,11 @@ The app copies the information architecture of the FM scouting tool — profile,
 | — | **Settings** | Rider profiles, benchmark set, CA weights, PA priors (coach only), consents (medical only), typical error per lab metric, sync health; Rider Access (coach only): invite a rider by email, see who has signed in, revoke access |
 | — | **Metrics Guide** | What each metric means and how it is calculated (sections 4, 6–10), with the benchmark points, CA weights and priors read from the seed tables; PA priors shown to the coach only (requested by Kosta, 30 November 2026) |
 
-**Rider portal** (agreed with Kosta, 17 December 2026). A rider who signs in sees only two pages, built for a phone first:
+**Rider portal** (agreed with Kosta, 17 December 2026). A rider who signs in sees only two pages, built for a phone first. On a wider screen the portal is laid out like the staff app: a collapsible menu on the left (Calendar, My Profile), a top bar with the Dark Mode button, her avatar (a link to My Profile) and Sign Out, and the page at about 80% of the width; on a phone the two views sit as tabs at the bottom (agreed with Kosta, 18 December 2026):
 
 - **Calendar:** the same events, detail pages and logistics as staff see. On events that take sign-ups she signs up with one tap, with no approval step, and can withdraw until the event's start date. She can add a short comment to her own entry, e.g. "1 free seat in my car from Leipzig".
 - **Athlete events** (agreed with Kosta, 18 December 2026): she can propose her own event (Propose Event), so the squad organises itself in the one calendar. It is tagged Athlete Event with her name, she is signed up for it, teammates sign up and comment as usual, and she edits or deletes it. It is never mandatory or on the website. When enough riders are interested, the coach can make it a team event (Make Team Event); its sign-ups stay and she can no longer edit it.
-- **My Profile:** her name and date of birth (read only), and her location, Instagram handle and avatar, which she edits.
+- **My Profile:** her name and date of birth (read only), and her location and avatar, which she edits. Instagram was removed (Kosta, 18 December 2026).
 
 No ratings, CA/PA, tests, training data, notes or other staff pages. Riders get accounts only by the coach's invite; sign-ups stay off. Notifications and the public demo come later.
 

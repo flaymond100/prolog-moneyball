@@ -13,9 +13,9 @@ import {
 import { formatDate } from '@/lib/format.ts'
 import { Panel } from '@/pages/rider/panels.tsx'
 
-// My Profile in the rider portal (TODO 13.5, KB §12): her photo, location and
-// Instagram, which she edits; her name and date of birth, which the coach
-// owns.
+// My Profile in the rider portal (TODO 13.5, KB §12): her photo and location,
+// which she edits; her name and date of birth, which the coach owns. It keeps
+// a readable width inside the full-width portal.
 
 const control =
   'h-10 w-full rounded-md border bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive'
@@ -23,7 +23,7 @@ const control =
 export function MyProfilePage() {
   const profile = useMyProfile()
   return (
-    <section aria-labelledby="page-title" className="space-y-4">
+    <section aria-labelledby="page-title" className="max-w-3xl space-y-4">
       <h1 id="page-title" className="text-2xl font-semibold">
         My Profile
       </h1>
@@ -117,25 +117,23 @@ function PhotoPanel({ profile }: { profile: MyProfile }) {
 function DetailsPanel({ profile }: { profile: MyProfile }) {
   const save = useSaveMyContact()
   const [location, setLocation] = useState(profile.location ?? '')
-  const [instagram, setInstagram] = useState(profile.instagram ?? '')
-  const [errors, setErrors] = useState<{ location?: string; instagram?: string }>({})
+  const [errors, setErrors] = useState<{ location?: string }>({})
   const [saved, setSaved] = useState(false)
 
   function submit(e: FormEvent) {
     e.preventDefault()
     setSaved(false)
-    const parsed = profileSchema.safeParse({ location, instagram })
+    const parsed = profileSchema.safeParse({ location })
     if (!parsed.success) {
       const next: typeof errors = {}
       for (const issue of parsed.error.issues) {
         const key = issue.path[0]
-        if ((key === 'location' || key === 'instagram') && !next[key]) next[key] = issue.message
+        if (key === 'location' && !next[key]) next[key] = issue.message
       }
       setErrors(next)
       return
     }
     setErrors({})
-    setInstagram(parsed.data.instagram ?? '')
     save.mutate(
       {
         athleteId: profile.athleteId,
@@ -188,38 +186,7 @@ function DetailsPanel({ profile }: { profile: MyProfile }) {
             </p>
           )}
         </div>
-        <div className="space-y-1">
-          <label htmlFor="profile-instagram" className="text-xs text-muted-foreground">
-            Instagram
-          </label>
-          <div className="flex items-center gap-1">
-            <span className="text-sm text-muted-foreground" aria-hidden="true">
-              @
-            </span>
-            <input
-              id="profile-instagram"
-              value={instagram}
-              placeholder="your.handle"
-              autoCapitalize="none"
-              autoCorrect="off"
-              aria-invalid={errors.instagram ? true : undefined}
-              aria-describedby={errors.instagram ? 'profile-instagram-error' : undefined}
-              onChange={(e) => {
-                setSaved(false)
-                setInstagram(e.target.value)
-              }}
-              className={control}
-            />
-          </div>
-          {errors.instagram && (
-            <p id="profile-instagram-error" className="text-xs text-destructive">
-              {errors.instagram}
-            </p>
-          )}
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Staff see your location and Instagram; teammates do not.
-        </p>
+        <p className="text-xs text-muted-foreground">Staff see your location; teammates do not.</p>
         <div className="flex items-center gap-3">
           <Button type="submit" disabled={save.isPending}>
             {save.isPending ? 'Saving…' : 'Save Details'}
