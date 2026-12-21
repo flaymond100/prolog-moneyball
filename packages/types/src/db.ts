@@ -625,6 +625,43 @@ export type Database = {
         }
         Relationships: []
       }
+      event_changes: {
+        Row: {
+          action: Database['public']['Enums']['event_change_action']
+          after: Json | null
+          before: Json | null
+          changed_at: string
+          changed_by: string | null
+          event_id: string
+          id: number
+          outcome: string | null
+          sent_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: Database['public']['Enums']['event_change_action']
+          after?: Json | null
+          before?: Json | null
+          changed_at?: string
+          changed_by?: string | null
+          event_id: string
+          id?: never
+          outcome?: string | null
+          sent_at?: string | null
+        }
+        Update: {
+          action?: Database['public']['Enums']['event_change_action']
+          after?: Json | null
+          before?: Json | null
+          changed_at?: string
+          changed_by?: string | null
+          event_id?: string
+          id?: never
+          outcome?: string | null
+          sent_at?: string | null
+        }
+        Relationships: []
+      }
       event_entries: {
         Row: {
           athlete_id: string
@@ -701,8 +738,9 @@ export type Database = {
           travel: string | null
           updated_at: string
           website: string | null
+          event_key_details: Json | null
         }
-        ComputedFields: never
+        ComputedFields: 'event_key_details'
         Insert: {
           country?: string | null
           created_at?: string
@@ -1059,6 +1097,25 @@ export type Database = {
           new_row?: Json | null
           old_row?: Json | null
           operation?: string
+        }
+        Relationships: []
+      }
+      notification_preferences: {
+        Row: {
+          calendar_emails: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          calendar_emails?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          calendar_emails?: boolean
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -2190,6 +2247,15 @@ export type Database = {
           weight_kg: number
         }[]
       }
+      calendar_email_recipients: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          calendar_emails: boolean
+          email: string
+          is_rider: boolean
+          user_id: string
+        }[]
+      }
       current_athlete_id: { Args: Record<PropertyKey, never>; Returns: string }
       durability_candidates: {
         Args: { p_after: string; p_limit: number }
@@ -2213,6 +2279,35 @@ export type Database = {
           kj_kg_bucket: number
           retained_pct: number
         }[]
+      }
+      event_changes_ready: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          action: Database['public']['Enums']['event_change_action']
+          after: Json | null
+          before: Json | null
+          changed_at: string
+          changed_by: string | null
+          event_id: string
+          id: number
+          outcome: string | null
+          sent_at: string | null
+        }[]
+        SetofOptions: {
+          from: '*'
+          to: 'event_changes'
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      event_key_details: {
+        Args: {
+          e: Omit<
+            Database['public']['Tables']['events']['Row'],
+            Database['public']['Tables']['events']['ComputedFields']
+          >
+        }
+        Returns: Json
       }
       event_open_for_riders: { Args: { p_event_id: string }; Returns: boolean }
       event_proposers: {
@@ -2407,6 +2502,7 @@ export type Database = {
       consent_scope: 'cycle_data' | 'medical_markers' | 'recruitment_assessment'
       cp_estimate_confidence: 'high' | 'medium' | 'low'
       cp_estimate_status: 'ok' | 'needs_review' | 'fallback' | 'stale' | 'none'
+      event_change_action: 'created' | 'updated' | 'deleted'
       event_kind: 'race' | 'training_camp' | 'meeting' | 'other'
       event_status: 'planned' | 'cancelled'
       evidence_status: 'source' | 'prior'
@@ -2536,6 +2632,7 @@ export const Constants = {
       consent_scope: ['cycle_data', 'medical_markers', 'recruitment_assessment'],
       cp_estimate_confidence: ['high', 'medium', 'low'],
       cp_estimate_status: ['ok', 'needs_review', 'fallback', 'stale', 'none'],
+      event_change_action: ['created', 'updated', 'deleted'],
       event_kind: ['race', 'training_camp', 'meeting', 'other'],
       event_status: ['planned', 'cancelled'],
       evidence_status: ['source', 'prior'],

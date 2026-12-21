@@ -8,14 +8,14 @@ truncate public.athletes, public.sync_runs, public.edit_history cascade;
 delete from auth.users where email in ('coach@example.com', 'viewer@example.com');
 create extension if not exists pgtap with schema extensions;
 
-select plan(67);
+select plan(69);
 
 -- Inventory -------------------------------------------------------------------
 
 select tables_are('public', array[
   'activities', 'activity_intervals', 'activity_power_curves', 'anthropometrics', 'app_settings', 'athletes', 'benchmark_points',
-  'benchmark_sets', 'ca_weights', 'consents', 'cycle_data', 'durability_efforts', 'edit_history', 'event_entries', 'events',
-  'forecasts', 'lab_tests', 'medical_markers', 'model_priors', 'model_priors_history',
+  'benchmark_sets', 'ca_weights', 'consents', 'cycle_data', 'durability_efforts', 'edit_history', 'event_changes', 'event_entries', 'events',
+  'forecasts', 'lab_tests', 'medical_markers', 'model_priors', 'model_priors_history', 'notification_preferences',
   'planned_events', 'power_curves', 'power_test_detections', 'power_tests', 'rider_accounts', 'rider_ca_pa', 'rider_contact', 'rider_cp_estimates', 'rider_profiles', 'rider_ratings', 'roster_entries',
   'saved_filters', 'saved_layouts', 'staff', 'sync_runs', 'wellness'
 ], 'public tables are exactly the known set; add a new table here with its tests');
@@ -50,6 +50,7 @@ select policies_are('public', 'consents', array[
 select policies_are('public', 'cycle_data', array['Medical reads consented cycle data']);
 select policies_are('public', 'durability_efforts', array['Staff read durability efforts']);
 select policies_are('public', 'edit_history', array['Coach and medical read edit history']);
+select policies_are('public', 'event_changes', array['Coach reads event changes']);
 select policies_are('public', 'event_entries', array[
   'Staff read event entries', 'Riders read event entries',
   'Coach inserts event entries', 'Coach updates event entries', 'Coach deletes event entries',
@@ -68,6 +69,9 @@ select policies_are('public', 'medical_markers', array[
 select policies_are('public', 'model_priors', array['Staff read model priors', 'Coach updates model priors']);
 select policies_are('public', 'model_priors_history', array['Staff read model priors history']);
 select policies_are('public', 'activity_power_curves', array['Staff read activity power curves']);
+select policies_are('public', 'notification_preferences', array[
+  'Staff and riders read own notification preferences', 'Staff and riders add own notification preferences',
+  'Staff and riders update own notification preferences']);
 select policies_are('public', 'planned_events', array['Staff read planned events']);
 select policies_are('public', 'power_tests', array[
   'Staff read power tests', 'Coach inserts power tests',

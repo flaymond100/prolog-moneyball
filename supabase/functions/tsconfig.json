@@ -13,6 +13,7 @@
     "compute-durability",
     "refresh-derived",
     "rider-access",
+    "send-event-emails",
     "vitest.config.ts"
   ]
 }

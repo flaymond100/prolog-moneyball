@@ -157,6 +157,8 @@ Rules for this pattern:
 | `rider_contact` | new | `athlete_id` | what the rider edits herself: location, avatar path; the old `instagram` column is no longer shown or edited (18 December 2026) |
 | `events` | new | id | kind (race, training camp, meeting, other), title, start and end date, location, country, race category (races only), website, status, description, whether riders sign up; logistics written by the coach: hotel, arrival and departure, schedule, other information; for the public website: whether it is shown, web address (slug, unique), type, facts and a short text; team event or athlete event, the rider who proposed it, and whether it is mandatory (team events only) |
 | `event_entries` | new | (`event_id`, `athlete_id`) | who is going; the rider's own comment (e.g. a free seat in her car) |
+| `event_changes` | new | id | calendar email queue: each create, key-detail edit and delete of a team event, with the key details before and after, who made it, when, and when its email went out (section 12) |
+| `notification_preferences` | new | `user_id` | per login: whether calendar change emails are on (default on) |
 
 **RLS**
 
@@ -168,7 +170,9 @@ Rules for this pattern:
   - their own `rider_contact` (read and write) and their own name and date of birth (read only; date of birth feeds the PA age and stays coach-owned);
   - every event with its description and logistics, and every rider's entry with name, avatar and comment;
   - their own entry, on events that take sign-ups: sign up and withdraw until the event's start date, and edit their comment;
-  - their own athlete events: propose (any kind, all details but the website fields), edit and delete them while they are athlete events (agreed with Kosta, 18 December 2026).
+  - their own athlete events: propose (any kind, all details but the website fields), edit and delete them while they are athlete events (agreed with Kosta, 18 December 2026);
+  - their own `notification_preferences` row (read and write).
+- Calendar emails: a trigger on `events` fills `event_changes`; only the coach reads it, and nobody writes it from the app. Staff read and write their own `notification_preferences` row too. Email addresses come from `calendar_email_recipients()`, run by the server only (21 December 2026).
 - Teammates see each other's name and avatar only; location is visible to the rider and staff.
 - `events`, descriptions and logistics: `coach` writes, all staff read. The coach can add or remove any rider's entry at any time, and edit, delete or make a team event of any athlete event. Only team events can be mandatory or on the website (check constraints); `event_proposers()` gives staff and riders the proposer's name.
 - Public website: anyone, signed in or not, reads `website_races()`, a security-definer function that returns only events ticked "Show on website" and not cancelled, with public fields only (title, dates, location, country, race category, race website, web address, type, facts, text). `events` itself stays closed to anon (agreed with Kosta, 18 December 2026).
@@ -465,6 +469,7 @@ Riders are PROLOG employees, so training and performance data are processed on t
 | Lab tests | INSCYD and step test results | Employment basis | coach, medical, analyst |
 | Rider portal | location, avatar, event sign-ups and comments | Employment basis; avatar voluntary; Art. 13 notice | the rider and staff; teammates see name, avatar, sign-ups and comments |
 | Public race calendar | events ticked for the website: title, dates, place, category, race website, type, facts, text; no personal data | Public by choice of the coach | anyone (`website_races()`, read by prolog-cycling.com) |
+| Calendar emails | each login's email address and email switch; event details already visible in the calendar | Employment basis; Resend (EU region) as processor, already used for sign-in links | the person themselves; addresses only on the server, one email per person, never shared with others |
 
 **Controls the app must have**
 
@@ -506,7 +511,21 @@ The app copies the information architecture of the FM scouting tool — profile,
 - **Athlete events** (agreed with Kosta, 18 December 2026): she can propose her own event (Propose Event), so the squad organises itself in the one calendar. It is tagged Athlete Event with her name, she is signed up for it, teammates sign up and comment as usual, and she edits or deletes it. It is never mandatory or on the website. When enough riders are interested, the coach can make it a team event (Make Team Event); its sign-ups stay and she can no longer edit it.
 - **My Profile:** her name and date of birth (read only), and her location and avatar, which she edits. Instagram was removed (Kosta, 18 December 2026).
 
-No ratings, CA/PA, tests, training data, notes or other staff pages. Riders get accounts only by the coach's invite; sign-ups stay off. Notifications and the public demo come later.
+No ratings, CA/PA, tests, training data, notes or other staff pages. Riders get accounts only by the coach's invite; sign-ups stay off. The public demo comes later.
+
+**Calendar emails** (agreed with Kosta, 21 December 2026). Everyone with a login, riders and staff, gets an email when a team event is created, deleted or changed in a key detail. The key details are title, kind, dates, location and country, status (e.g. cancelled), mandatory, the description, and the logistics: hotel, arrival and departure, schedule, other information.
+
+- **No email for:**
+  - athlete events (but when the coach makes one a team event, that counts as created);
+  - the website fields, the sign-up switch and the race category;
+  - sign-ups and comments;
+  - events whose end date had passed when the change was made (Leipzig time).
+- **Timing:** an email goes about 10 minutes after the last change to that event.
+  - Edits made in the meantime become one email: short fields show old → new; the description and logistics say added, updated or removed.
+  - An event created and deleted in the meantime sends nothing.
+  - The person who made the change gets no email.
+- **Switch:** each person can switch the emails off (Email Me Calendar Changes: My Profile for riders, Settings for staff). Changes to mandatory events, mandatory before or after the change, reach everyone even with the switch off.
+- **Sending:** through Resend from no-reply@prolog-cycling.com, one email per person so addresses are never shared, with a link to the event (or to the calendar for a deleted event). Resend's free plan allows 100 emails a day; a change that cannot be sent waits for the next run.
 
 **Look and feel:** light theme for readability (agreed with Kosta, 19 November 2026; replaces the dark Espresso / Deep Blue / Champagne Gold theme): white cards on a soft lavender page, near-black ink text, Inter, one violet accent (#6250D6) for actions, selection and rider A, orange (#EB6834) for rider B, green (#1BAF7A) for rider C and yellow (#EDA100) for rider D in Compare (with legends, as yellow is below 3:1 on white); text keeps at least 5:1 contrast; chart series from the validated dataviz light palette (tokens in `apps/web/src/index.css`); rating colours from section 6. **Glass** is the default (agreed with Kosta, 18 December 2026): frosted, translucent panels (backdrop blur) over a backdrop carrying the PROLOG mark, in dark (espresso to deep blue, the mark in champagne gold; the default) or light (cream to lavender, the mark in violet and gold). Glass is always on, with no switch to turn it off; the top bar's Dark Mode button switches light and dark glass, remembered per browser (agreed with Kosta, 18 December 2026). The solid light theme described above is now only what a reduced-transparency system setting falls back to. A reduced-transparency system setting makes the panels opaque. The optical settings (blur 22 px, saturation 190 %, card 58 %, sidebar 42 %, background 22 %, specular rim 75 %, a slow amber glow on mandatory events, off with reduced motion) follow the glass reference Kosta shared and sit as `--glass-*` variables at the top of the theme in `index.css`.
 

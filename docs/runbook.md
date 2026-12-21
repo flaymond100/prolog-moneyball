@@ -387,3 +387,14 @@ A link opened in another browser (for example from the mail app into a different
 **Unsuitable photo or handle:** the coach can clear it in the database (`update public.rider_contact set avatar_path = null where athlete_id = '…'`, then delete the file in Storage → `avatars`); there is no button yet. The rider can replace it herself in My Profile.
 
 **Privacy:** location, Instagram, photos and sign-ups are ordinary employee data (KB §11). Staff see location and Instagram; teammates see only names, photos, sign-ups and comments. Before the first invites, check whether the Art. 13 notice must mention the portal (open item in `docs/TODO.md`).
+
+## 19. Calendar Emails (Resend)
+
+Riders and staff get an email about 10 minutes after a team event is created, deleted or changed in a key detail (KB §12, TODO 13.9). pg_cron checks every 5 minutes and calls the `send-event-emails` Edge Function only when an event's last change is at least 10 minutes old.
+
+- **One-time setup (Kosta, a secret):** in Resend → API Keys, create a key named `calendar-emails` with **Sending access** to `prolog-cycling.com` only. Then, from the repo, run `supabase secrets set RESEND_API_KEY=<key> --project-ref pweoamcptqpfelpcyxyp` (or Dashboard → Edge Functions → Secrets). The key lives only there, never in the repo. Until it is set, the function answers 503 and changes wait in the queue; once it is set, the next run sends them. To rotate it, create a new key, set it the same way, then delete the old one in Resend.
+- **Sender:** `PROLOG Cycling Team <no-reply@prolog-cycling.com>`, one email per person. Links point to `https://app.prolog-cycling.com/`; set the `APP_URL` secret to change that.
+- **Limits:** Resend's free plan sends 100 emails a day and 3,000 a month. With about 15 people that is roughly 6 event changes a day. Edits to the same event within 10 minutes count once. When the quota runs out, the rest waits and goes out the next day.
+- **What was sent:** the coach can read `event_changes` (`select event_id, action, changed_at, sent_at, outcome from event_changes order by id desc limit 20`). `outcome` says `sent to N`, or why nothing was sent (no net change, nobody to email). Resend → Emails shows each delivery.
+- **An email does not arrive:** check spam, then Resend → Emails. Then check `event_changes` for a row with no `sent_at` (still waiting or failing), then the function's logs (Dashboard → Edge Functions → send-event-emails → Logs, one `send_event_emails` line per run). `select status_code, content from net._http_response order by created desc limit 5` shows recent replies to pg_cron's calls.
+- **Who gets it:** every staff login and every rider with an account, except whoever made all the changes. Anyone who switched Email Me Calendar Changes off gets no email, except for mandatory events. Deleting a login removes it from the list.
