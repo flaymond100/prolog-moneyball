@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AuthState } from '@/auth/auth-context.ts'
 import { resetMockCalendar } from '@/data/calendar.ts'
 import { MOCK_RIDERS } from '@/data/mock/riders.ts'
+import { resetMockCalendarEmails } from '@/data/notification-preferences.ts'
 import { resetMockProfile } from '@/data/rider-contact.ts'
 import { renderAt } from '@/test/render-app.tsx'
 
@@ -17,6 +18,7 @@ describe('Rider portal', () => {
     sessionStorage.clear()
     localStorage.clear()
     resetMockProfile()
+    resetMockCalendarEmails()
     window.location.hash = ''
     vi.restoreAllMocks()
   })
@@ -144,6 +146,25 @@ describe('Rider portal', () => {
     expect(await within(details).findByText('Saved.')).toBeInTheDocument()
     await waitFor(() => {
       expect(within(details).getByLabelText('Location')).toHaveValue('Leipzig')
+    })
+  })
+
+  it('lets her switch calendar emails off and on in My Profile', async () => {
+    const user = userEvent.setup()
+    renderAt('/me/profile', RIDER)
+    const panel = await screen.findByRole('region', { name: 'Email Notifications' })
+    const toggle = within(panel).getByRole('switch', { name: 'Email Me Calendar Changes' })
+    await waitFor(() => {
+      expect(toggle).toHaveAttribute('aria-checked', 'true')
+    })
+    expect(toggle).toHaveAccessibleDescription(/mandatory events are always sent/)
+    await user.click(toggle)
+    await waitFor(() => {
+      expect(toggle).toHaveAttribute('aria-checked', 'false')
+    })
+    await user.click(toggle)
+    await waitFor(() => {
+      expect(toggle).toHaveAttribute('aria-checked', 'true')
     })
   })
 

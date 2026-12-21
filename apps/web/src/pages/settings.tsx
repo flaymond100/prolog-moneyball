@@ -1,3 +1,4 @@
+import { CalendarEmailsPanel } from '@/components/calendar-emails-panel.tsx'
 import { useSquad } from '@/data/queries.ts'
 import { ROLE_LABELS, useRole } from '@/data/role-store.ts'
 import {
@@ -37,6 +38,7 @@ export function SettingsPage() {
       {role === 'coach' && <PaPriorsSection />}
       <TypicalErrorSection role={role} />
       {role === 'medical' && <ConsentsSection riders={riders} />}
+      <CalendarEmailsPanel />
     </section>
   )
 }
