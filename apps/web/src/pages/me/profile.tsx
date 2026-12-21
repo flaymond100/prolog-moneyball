@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Avatar } from '@/components/avatar.tsx'
+import { CalendarEmailsPanel } from '@/components/calendar-emails-panel.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { profileSchema } from '@/data/profile-schema.ts'
 import {
@@ -14,7 +15,8 @@ import { formatDate } from '@/lib/format.ts'
 import { Panel } from '@/pages/rider/panels.tsx'
 
 // My Profile in the rider portal (TODO 13.5, KB §12): her photo and location,
-// which she edits; her name and date of birth, which the coach owns. It keeps
+// which she edits; her name and date of birth, which the coach owns; her
+// calendar email switch (TODO 13.10). It keeps
 // a readable width inside the full-width portal.
 
 const control =
@@ -46,6 +48,7 @@ export function MyProfilePage() {
         <>
           <PhotoPanel profile={profile.data} />
           <DetailsPanel key={profile.data.athleteId} profile={profile.data} />
+          <CalendarEmailsPanel />
         </>
       )}
     </section>
