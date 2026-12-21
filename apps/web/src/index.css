@@ -61,6 +61,19 @@
   --mandatory: #a15c00;
   --mandatory-border: #eda100;
   --mandatory-soft: #fff7e6;
+  /*
+   * Calendar season strip (21 December 2026): the amber date tile of a mandatory event (dark
+   * text on it in both themes), the strip's event dots, and the dark chip of a selected month
+   * or filter.
+   */
+  --mandatory-tile: #ffc24b;
+  --mandatory-tile-foreground: #1d1b30;
+  --mandatory-tile-ink: #4d3500;
+  --dot-mandatory: #ffb629;
+  --dot-optional: #7a6de0;
+  --dot-optional-selected: #b3a9f5;
+  --selected: var(--ink);
+  --selected-foreground: #ffffff;
 
   /*
    * Chart series (power windows, durability, rider types in RIDER_TYPES order): the dataviz
@@ -121,6 +134,12 @@
   --mandatory: #f7c458;
   --mandatory-border: #f7c458;
   --mandatory-soft: rgba(247, 196, 88, 0.1);
+  --mandatory-tile: #f7c458;
+  --mandatory-tile-ink: #3d2a00;
+  --dot-mandatory: #f7c458;
+  --dot-optional: var(--violet);
+  --dot-optional-selected: #5b4bcb;
+  --selected-foreground: #1d1b30;
 
   --chart-1: var(--rider-a);
   --chart-2: var(--rider-b);
@@ -154,8 +173,9 @@
  * keep text at AA contrast over the backdrop.
  *
  * The optical settings follow the reference glass parameters Kosta shared (blur 22 px,
- * saturation 190 %, card 58 %, sidebar 42 %, background 22 %, specular rim 75 %, breathing
- * glow on). Change one value here to tune both.
+ * saturation 190 %, card 58 %, sidebar 42 %, background 22 %, specular rim 75 %). The
+ * amber glow on mandatory events went with the calendar redesign (21 December 2026). Change one
+ * value here to tune both.
  */
 .glass {
   --glass-blur: 22px;
@@ -165,8 +185,6 @@
   --glass-bg-opacity: 22%;
   /* 0–1: the light rim and top-edge refraction line on every panel. */
   --glass-specular: 0.75;
-  /* The breathing glow on mandatory events; `none` turns it off. */
-  --glass-pulse: glass-breathe;
   --glass-gold: #e2bb7a;
   --radius: 0.9rem;
 }
@@ -294,31 +312,6 @@
     24px 0 64px rgb(29 27 48 / 0.18);
 }
 
-/* Mandatory events breathe a slow amber glow (TODO 13.8). */
-.glass .mandatory-card {
-  animation: var(--glass-pulse) 4s ease-in-out infinite;
-}
-
-@keyframes glass-breathe {
-  0%,
-  100% {
-    box-shadow:
-      inset 4px 0 0 var(--mandatory-border),
-      0 0 0 0 rgb(237 161 0 / 0);
-  }
-  50% {
-    box-shadow:
-      inset 4px 0 0 var(--mandatory-border),
-      0 0 24px 2px rgb(237 161 0 / 0.28);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .glass {
-    --glass-pulse: none;
-  }
-}
-
 @media (prefers-reduced-transparency: reduce) {
   .glass.dark {
     --card: #1c1828;
@@ -376,6 +369,14 @@
   --color-mandatory: var(--mandatory);
   --color-mandatory-border: var(--mandatory-border);
   --color-mandatory-soft: var(--mandatory-soft);
+  --color-mandatory-tile: var(--mandatory-tile);
+  --color-mandatory-tile-foreground: var(--mandatory-tile-foreground);
+  --color-mandatory-tile-ink: var(--mandatory-tile-ink);
+  --color-dot-mandatory: var(--dot-mandatory);
+  --color-dot-optional: var(--dot-optional);
+  --color-dot-optional-selected: var(--dot-optional-selected);
+  --color-selected: var(--selected);
+  --color-selected-foreground: var(--selected-foreground);
 
   --color-rating-band-1: var(--rating-band-1);
   --color-rating-band-2: var(--rating-band-2);
@@ -418,6 +419,37 @@
 
   h1 {
     @apply tracking-tight;
+  }
+}
+
+/*
+ * Calendar (variant C, 21 December 2026): one grid that moves Upcoming/Past below the filters
+ * under 960 px of content width, so each control exists once.
+ */
+.calendar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'title action'
+    'strip strip'
+    'filters filters'
+    'when count'
+    'list list';
+  column-gap: 0.75rem;
+  row-gap: 1rem;
+  align-items: center;
+}
+
+@container (min-width: 960px) {
+  .calendar-layout {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'title when . action'
+      'strip strip strip strip'
+      'filters filters filters count'
+      'list list list list';
+    column-gap: 1.25rem;
+    row-gap: 1.25rem;
   }
 }
 

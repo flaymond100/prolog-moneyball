@@ -68,40 +68,9 @@ export interface CalendarEvent extends EventInput {
   updatedAt: string
 }
 
-/**
- * The calendar's quick views (one tap each): everything, mandatory team
- * events, the rider's own sign-ups (rider portal), team events, or events
- * riders organise themselves (TODO 13.8).
- */
-export type QuickView = 'all' | 'mandatory' | 'going' | 'team' | 'athlete'
-
-export const QUICK_VIEW_LABELS: Record<QuickView, string> = {
-  all: 'All',
-  mandatory: 'Mandatory',
-  going: 'Going',
-  team: 'Team Events',
-  athlete: 'Athlete Events',
-}
-
 /** A planned mandatory team event: drawn in amber everywhere it appears. */
 export function isMandatory(event: CalendarEvent): boolean {
   return event.mandatory && event.teamEvent && event.status !== 'cancelled'
-}
-
-/** Whether an event belongs in a quick view; `going` says whether she is signed up for it. */
-export function matchesView(event: CalendarEvent, view: QuickView, going = false): boolean {
-  switch (view) {
-    case 'all':
-      return true
-    case 'mandatory':
-      return isMandatory(event)
-    case 'going':
-      return going
-    case 'team':
-      return event.teamEvent
-    case 'athlete':
-      return !event.teamEvent
-  }
 }
 
 export interface EventEntry {
@@ -626,12 +595,6 @@ export function formatDateRange(start: string, end: string): string {
   if (a.year === b.year && a.month === b.month) return `${a.day}–${b.day} ${b.month} ${b.year}`
   if (a.year === b.year) return `${a.day} ${a.month} – ${b.day} ${b.month} ${b.year}`
   return `${a.day} ${a.month} ${a.year} – ${b.day} ${b.month} ${b.year}`
-}
-
-/** "March 2027", the month heading an event sits under. */
-export function monthLabel(iso: string): string {
-  const p = parts(iso)
-  return `${p.month} ${p.year}`
 }
 
 // Logistics and sign-up wording ------------------------------------------------------

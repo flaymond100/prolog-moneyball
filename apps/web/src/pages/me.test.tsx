@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AuthState } from '@/auth/auth-context.ts'
 import { resetMockCalendar } from '@/data/calendar.ts'
 import { MOCK_RIDERS } from '@/data/mock/riders.ts'
@@ -13,7 +13,14 @@ if (!me) throw new Error('no mock rider')
 const RIDER: AuthState = { status: 'rider', email: 'rider@example.com', athleteId: me.id }
 
 describe('Rider portal', () => {
+  // The mock calendar sits around "today": pin it so every upcoming mock event falls in 2027.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-03-01T10:00:00Z') })
+    resetMockCalendar()
+  })
+
   afterEach(() => {
+    vi.useRealTimers()
     resetMockCalendar()
     sessionStorage.clear()
     localStorage.clear()
@@ -25,20 +32,49 @@ describe('Rider portal', () => {
 
   it('lands a rider on her calendar with her events marked Going', async () => {
     renderAt('/', RIDER)
-    expect(await screen.findByRole('heading', { name: 'Calendar', level: 1 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /^Calendar/, level: 1 })).toBeInTheDocument()
     const camp = await screen.findByRole('link', { name: /Winter Camp \(Mock\)/ })
-    expect(within(camp).getByText('Going')).toBeInTheDocument()
-    const race = screen.getByRole('link', { name: /Leipzig Kriterium \(Mock\)/ })
-    expect(within(race).queryByText('Going')).not.toBeInTheDocument()
     expect(camp).toHaveAttribute('href', '/#/me/calendar/mock-camp')
+    expect(
+      await screen.findByRole('button', { name: 'Going to Winter Camp (Mock)' }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Join Leipzig Kriterium (Mock)' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    // A meeting takes no sign-ups: no button.
+    expect(screen.queryByRole('button', { name: /Season Kick-Off/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Propose Event' })).toBeInTheDocument()
   })
 
   it('shows only her events under Going', async () => {
     const user = userEvent.setup()
     renderAt('/me/calendar', RIDER)
-    await user.click(await screen.findByRole('button', { name: /^Going/ }))
+    await user.click(await screen.findByRole('button', { name: 'Going 1' }))
     expect(screen.getByText('Winter Camp (Mock)')).toBeInTheDocument()
     expect(screen.queryByText('Leipzig Kriterium (Mock)')).not.toBeInTheDocument()
+  })
+
+  it('joins an event from the list and withdraws again, without opening it', async () => {
+    const user = userEvent.setup()
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const { router } = renderAt('/me/calendar', RIDER)
+    const join = await screen.findByRole('button', { name: 'Join Leipzig Kriterium (Mock)' })
+    await user.click(join)
+    const going = await screen.findByRole('button', { name: 'Going to Leipzig Kriterium (Mock)' })
+    expect(going).toHaveAttribute('aria-pressed', 'true')
+    expect(router.state.location.pathname).toBe('/me/calendar')
+    const row = going.closest('li')
+    if (!row) throw new Error('no row')
+    await waitFor(() => {
+      expect(within(row).getAllByText(/1 going/).length).toBeGreaterThan(0)
+    })
+
+    await user.click(going)
+    expect(confirm).toHaveBeenCalledWith('Withdraw from Leipzig Kriterium (Mock)?')
+    expect(
+      await screen.findByRole('button', { name: 'Join Leipzig Kriterium (Mock)' }),
+    ).toHaveAttribute('aria-pressed', 'false')
   })
 
   it('sends staff who open a rider link to their own Calendar', async () => {

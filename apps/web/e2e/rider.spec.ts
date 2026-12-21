@@ -96,6 +96,24 @@ test('rider: a staff link lands on her calendar; she signs up for a race', async
   )
 })
 
+test('rider: Join in the list rolls back when the database refuses it', async ({ page }) => {
+  await asRider(page)
+  await page.route('**/rest/v1/event_entries**', (route) =>
+    route.fulfill({
+      status: 403,
+      json: { code: '42501', message: 'new row violates row-level security policy' },
+    }),
+  )
+  await page.goto('#/me/calendar')
+  const join = page.getByRole('button', { name: 'Join Leipzig Kriterium' })
+  await join.click()
+  await expect(page.getByRole('alert')).toHaveText('Sign-ups for this event are closed.')
+  await expect(join).toHaveAttribute('aria-pressed', 'false')
+  await expect(join).toHaveText(/^Join/)
+  // The row did not open.
+  await expect(page).toHaveURL(/#\/me\/calendar$/)
+})
+
 test('rider: My Profile shows her details on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await asRider(page)
