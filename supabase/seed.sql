@@ -555,3 +555,7 @@ values
   ('5eed0000-0000-4000-8000-000000000005', 'seed-03', null),
   ('5eed0000-0000-4000-8000-000000000006', 'seed-02', 'Organising'),
   ('5eed0000-0000-4000-8000-000000000006', 'seed-01', null);
+
+-- The seeded events queued calendar emails (TODO 13.9); mark them done so a
+-- local stack never tries to send them.
+update public.event_changes set sent_at = now(), outcome = 'seed' where sent_at is null;

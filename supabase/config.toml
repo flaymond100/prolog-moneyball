@@ -447,3 +447,8 @@ verify_jwt = false
 # asymmetric JWT signing keys too.
 [functions.rider-access]
 verify_jwt = false
+
+# pg_cron calls this every five minutes, when calendar changes are ready, with
+# x-cron-secret (TODO 13.9).
+[functions.send-event-emails]
+verify_jwt = false
