@@ -8,6 +8,7 @@ import {
   pieceRows,
   productSchema,
   supplierCsv,
+  validIban,
 } from '@/data/kit-overview.ts'
 
 const product = (id: string, sortOrder: number, more: Partial<KitProduct> = {}): KitProduct => ({
@@ -33,6 +34,7 @@ const line = (productId: string, size: string, more: Partial<KitLine> = {}): Kit
   legCm: 0,
   quantity: 1,
   unitPriceCents: 0,
+  cancelled: false,
   ...more,
 })
 const order = (participantId: string, ...lines: KitLine[]): KitOrder => ({
@@ -97,8 +99,33 @@ describe('kit overview', () => {
     ])
   })
 
+  it('leaves cancelled lines out of the pieces and both exports', () => {
+    const orders = [
+      order('p1', line('Jersey', 'M'), line('Jersey', 'S', { ...EXTRA, cancelled: true })),
+    ]
+    expect(pieceRows(PRODUCTS, orders)).toHaveLength(1)
+    expect(supplierCsv(PRODUCTS, orders)).toBe('Product,Size,Leg Length,Pieces\nJersey,M,,1\n')
+    expect(packingCsv(PRODUCTS, orders, PEOPLE).trim().split('\n')).toHaveLength(2)
+  })
+
+  it('checks an IBAN by its check digits', () => {
+    // The published example IBANs of Germany and the United Kingdom.
+    expect(validIban('DE89370400440532013000')).toBe(true)
+    expect(validIban('GB82WEST12345698765432')).toBe(true)
+    expect(validIban('DE89370400440532013001')).toBe(false)
+    expect(validIban('DE98370400440532013000')).toBe(false)
+    expect(validIban('89370400440532013000')).toBe(false)
+  })
+
   it('labels the minimum check', () => {
-    const total = { productId: 'x', teamPieces: 0, extraPieces: 3, pieces: 3 }
+    const total = {
+      productId: 'x',
+      teamPieces: 0,
+      extraPieces: 3,
+      pieces: 3,
+      cancelledPieces: 0,
+      choice: null,
+    }
     expect(minimumLabel({ ...total, shortBy: 2 })).toBe('Short by 2')
     expect(minimumLabel({ ...total, shortBy: 0 })).toBe('OK')
     expect(minimumLabel({ ...total, shortBy: null })).toBe('No minimum set')

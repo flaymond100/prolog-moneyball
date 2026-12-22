@@ -1,7 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { mockKit } from '@/data/kit-mock.ts'
-import type { KitLine, KitOrder } from '@/data/kit-order.ts'
-import type { KitParticipant, KitProductTotal, ProductInput } from '@/data/kit-overview.ts'
+import { mockKit, settleMockOrders } from '@/data/kit-mock.ts'
+import type { KitLine, KitOrder, PaymentDetails } from '@/data/kit-order.ts'
+import type {
+  KitMinimumChoice,
+  KitParticipant,
+  KitProductTotal,
+  ProductInput,
+} from '@/data/kit-overview.ts'
 import { kitError } from '@/data/kit.ts'
 import { MOCK_RIDERS } from '@/data/mock/riders.ts'
 import { supabase } from '@/lib/supabase.ts'
@@ -29,7 +34,9 @@ function mockTotals(): KitProductTotal[] {
     const pieces = teamPieces + extraPieces
     if (pieces === 0) return []
     const shortBy = p.minPieces === null ? null : Math.max(p.minPieces - pieces, 0)
-    return [{ productId: p.id, teamPieces, extraPieces, pieces, shortBy }]
+    const choice = mockKit.choices[p.id] ?? null
+    const cancelledPieces = choice === 'cancel_extra' ? extraPieces : 0
+    return [{ productId: p.id, teamPieces, extraPieces, cancelledPieces, pieces, shortBy, choice }]
   })
 }
 
@@ -52,10 +59,12 @@ async function fetchOverview(roundId: string): Promise<KitOverview> {
       .eq('round_id', roundId),
     supabase
       .from('kit_order_lines')
-      .select('order_id, product_id, team_kit, size, leg_cm, quantity, unit_price_cents'),
+      .select(
+        'order_id, product_id, team_kit, size, leg_cm, quantity, unit_price_cents, cancelled',
+      ),
     supabase
       .from('v_kit_product_totals')
-      .select('product_id, team_pieces, extra_pieces, pieces, short_by')
+      .select('product_id, team_pieces, extra_pieces, cancelled_pieces, pieces, short_by, choice')
       .eq('round_id', roundId),
   ])
   const error = participants.error ?? orders.error ?? lines.error ?? totals.error
@@ -71,6 +80,7 @@ async function fetchOverview(roundId: string): Promise<KitOverview> {
       legCm: l.leg_cm,
       quantity: l.quantity,
       unitPriceCents: l.unit_price_cents,
+      cancelled: l.cancelled,
     })
     linesByOrder.set(l.order_id, list)
   }
@@ -104,8 +114,10 @@ async function fetchOverview(roundId: string): Promise<KitOverview> {
               productId: t.product_id,
               teamPieces: t.team_pieces ?? 0,
               extraPieces: t.extra_pieces ?? 0,
+              cancelledPieces: t.cancelled_pieces ?? 0,
               pieces: t.pieces ?? 0,
               shortBy: t.short_by,
+              choice: t.choice,
             },
           ]
         : [],
@@ -227,6 +239,8 @@ export const useSetClosingTime = () =>
         closesAt: closesAt.toISOString(),
         status: closesAt.getTime() > Date.now() ? 'open' : 'closed',
       }
+      if (mockKit.round.status === 'open') mockKit.choices = {}
+      settleMockOrders()
       return
     }
     const { error } = await supabase.rpc('set_kit_closing_time', {
@@ -234,4 +248,74 @@ export const useSetClosingTime = () =>
       p_last_minute: lastMinute,
     })
     if (error) throw kitError(error)
+  })
+
+// Confirm and pay (TODO 15.3) ---------------------------------------------------------
+
+export const useChooseKitMinimum = () =>
+  useKitMutation(async (arg: { roundId: string; productId: string; choice: KitMinimumChoice }) => {
+    if (!supabase) {
+      mockKit.choices = { ...mockKit.choices, [arg.productId]: arg.choice }
+      settleMockOrders()
+      return
+    }
+    const { error } = await supabase.rpc('choose_kit_minimum', {
+      p_round_id: arg.roundId,
+      p_product_id: arg.productId,
+      p_choice: arg.choice,
+    })
+    if (error) throw kitError(error)
+  })
+
+export const useConfirmKitRound = () =>
+  useKitMutation(async (roundId: string) => {
+    if (!supabase) {
+      if (!mockKit.paymentDetails && mockKit.orders.some((o) => o.amountDueCents > 0)) {
+        throw new Error('Enter the account holder and IBAN first: someone has an amount due.')
+      }
+      mockKit.round = { ...mockKit.round, status: 'confirmed' }
+      settleMockOrders()
+      return
+    }
+    const { error } = await supabase.rpc('confirm_kit_round', { p_round_id: roundId })
+    if (error) throw kitError(error)
+  })
+
+export const useMarkKitOrdered = () =>
+  useKitMutation(async (roundId: string) => {
+    if (!supabase) {
+      mockKit.round = { ...mockKit.round, status: 'ordered' }
+      return
+    }
+    const { error } = await supabase.rpc('mark_kit_round_ordered', { p_round_id: roundId })
+    if (error) throw kitError(error)
+  })
+
+export const useSetKitPaid = () =>
+  useKitMutation(async ({ orderId, paid }: { orderId: string; paid: boolean }) => {
+    if (!supabase) {
+      mockKit.orders = mockKit.orders.map((o) =>
+        o.id === orderId ? { ...o, paymentStatus: paid ? 'paid' : 'to_pay' } : o,
+      )
+      return
+    }
+    const { error } = await supabase.rpc('set_kit_order_paid', {
+      p_order_id: orderId,
+      p_paid: paid,
+    })
+    if (error) throw kitError(error)
+  })
+
+export const useSavePaymentDetails = () =>
+  useKitMutation(async ({ roundId, details }: { roundId: string; details: PaymentDetails }) => {
+    if (!supabase) {
+      mockKit.paymentDetails = details
+      return
+    }
+    const { error } = await supabase.from('kit_payment_details').upsert({
+      round_id: roundId,
+      account_holder: details.accountHolder,
+      iban: details.iban,
+    })
+    if (error) throw new Error(`The payment details could not be saved: ${error.message}`)
   })

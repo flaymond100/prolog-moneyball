@@ -1,6 +1,7 @@
-import { z } from 'zod'
+import type { Enums } from '@prolog/types'
 import type { KitOrder, KitProduct } from '@/data/kit-order.ts'
 import { toCsv } from '@/lib/csv.ts'
+import { z } from 'zod'
 
 // The coach's kit overview (TODO 15.2, KB §12): pure rules for pieces, the two
 // exports and the product form.
@@ -12,14 +13,20 @@ export interface KitParticipant {
   name: string
 }
 
+/** What the coach decides for a product below its minimum. */
+export type KitMinimumChoice = Enums<'kit_minimum_choice'>
+
 /** One product somebody ordered, from v_kit_product_totals. */
 export interface KitProductTotal {
   productId: string
   teamPieces: number
   extraPieces: number
+  /** Cancelled extra pieces, still counted in the three numbers above and below. */
+  cancelledPieces: number
   pieces: number
   /** Pieces missing to the minimum; 0 when reached, null without a minimum. */
   shortBy: number | null
+  choice: KitMinimumChoice | null
 }
 
 export function minimumLabel(total: KitProductTotal | undefined): string {
@@ -36,10 +43,10 @@ export interface PieceRow {
   extra: number
 }
 
-/** Pieces per product, size and leg length, in catalogue and size order. */
+/** Pieces to order per product, size and leg length, without cancelled ones. */
 export function pieceRows(products: readonly KitProduct[], orders: readonly KitOrder[]) {
   const rows = new Map<string, PieceRow>()
-  for (const line of orders.flatMap((o) => o.lines)) {
+  for (const line of orders.flatMap((o) => o.lines).filter((l) => !l.cancelled)) {
     const product = products.find((p) => p.id === line.productId)
     if (!product) continue
     const key = [line.productId, line.size, line.legCm].join('|')
@@ -92,7 +99,7 @@ export function packingCsv(
     (orders.find((o) => o.participantId === person.id)?.lines ?? [])
       .flatMap((line) => {
         const product = products.find((p) => p.id === line.productId)
-        return product ? [{ ...line, product }] : []
+        return product && !line.cancelled ? [{ ...line, product }] : []
       })
       .sort((a, b) => Number(b.teamKit) - Number(a.teamKit) || byProductAndSize(a, b))
       .map((line) => [
@@ -120,6 +127,31 @@ const leipzigMinute = new Intl.DateTimeFormat('sv-SE', {
 export function closingInputValue(closesAt: string): string {
   return leipzigMinute.format(new Date(Date.parse(closesAt) - 60_000)).replace(' ', 'T')
 }
+
+// Payment details -------------------------------------------------------------------
+
+/** The IBAN check digits (ISO 7064 mod 97): catches a mistyped account. */
+export function validIban(iban: string): boolean {
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban)) return false
+  let rest = 0
+  for (const ch of iban.slice(4) + iban.slice(0, 4)) {
+    const value = parseInt(ch, 36)
+    rest = (rest * (value > 9 ? 100 : 10) + value) % 97
+  }
+  return rest === 1
+}
+
+export const paymentDetailsSchema = z.object({
+  accountHolder: z
+    .string()
+    .trim()
+    .min(1, { error: 'Enter the account holder.' })
+    .max(100, { error: 'The account holder can be at most 100 characters.' }),
+  iban: z
+    .string()
+    .transform((v) => v.replace(/\s/g, '').toUpperCase())
+    .refine(validIban, { error: 'This is not a valid IBAN. Check it for typing errors.' }),
+})
 
 // The product form ------------------------------------------------------------------
 

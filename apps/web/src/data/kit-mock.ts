@@ -1,5 +1,5 @@
-import type { KitLine, KitOrder, KitProduct, KitRound } from '@/data/kit-order.ts'
-import type { KitParticipant } from '@/data/kit-overview.ts'
+import type { KitLine, KitOrder, KitProduct, KitRound, PaymentDetails } from '@/data/kit-order.ts'
+import type { KitMinimumChoice, KitParticipant } from '@/data/kit-overview.ts'
 import { MOCK_RIDERS } from '@/data/mock/riders.ts'
 
 // Kit orders without Supabase (dev build, unit tests): one round in memory for
@@ -11,6 +11,9 @@ export interface MockKit {
   products: KitProduct[]
   participants: KitParticipant[]
   orders: KitOrder[]
+  /** By product id. */
+  choices: Record<string, KitMinimumChoice>
+  paymentDetails: PaymentDetails | null
 }
 
 function product(
@@ -44,6 +47,7 @@ function initialKit(): MockKit {
       name: 'Kit 2027',
       closesAt: '2026-12-29T23:00:00Z',
       paymentDueOn: '2027-01-12',
+      paymentCode: 'KIT27',
       status: 'open',
     },
     products: [
@@ -69,6 +73,8 @@ function initialKit(): MockKit {
       r ? [{ id: `mock-participant-${r.id}`, athleteId: r.id, name: r.name }] : [],
     ),
     orders: [],
+    choices: {},
+    paymentDetails: null,
   }
 }
 
@@ -86,7 +92,7 @@ export function myMockParticipant(): KitParticipant | undefined {
 
 export function saveMockOrder(
   participantId: string,
-  lines: readonly Omit<KitLine, 'unitPriceCents'>[],
+  lines: readonly Omit<KitLine, 'unitPriceCents' | 'cancelled'>[],
 ) {
   const merged = new Map<string, KitLine>()
   for (const line of lines) {
@@ -95,20 +101,41 @@ export function saveMockOrder(
     if (found) found.quantity += line.quantity
     else {
       const price = mockKit.products.find((p) => p.id === line.productId)?.priceCents ?? 0
-      merged.set(key, { ...line, unitPriceCents: line.teamKit ? 0 : price })
+      merged.set(key, { ...line, unitPriceCents: line.teamKit ? 0 : price, cancelled: false })
     }
   }
-  const saved = [...merged.values()]
-  const amountDueCents = saved.reduce((sum, l) => sum + l.quantity * l.unitPriceCents, 0)
   mockKit.orders = [
     ...mockKit.orders.filter((o) => o.participantId !== participantId),
     {
       id: `mock-order-${participantId}`,
       participantId,
       savedAt: new Date().toISOString(),
-      amountDueCents,
-      paymentStatus: amountDueCents === 0 ? 'nothing_to_pay' : 'not_final',
-      lines: saved,
+      amountDueCents: 0,
+      paymentStatus: 'not_final',
+      lines: [...merged.values()],
     },
   ]
+  settleMockOrders()
+}
+
+/** Works out cancelled lines, amounts and payment statuses again, as the database does. */
+export function settleMockOrders() {
+  const final = mockKit.round.status === 'confirmed' || mockKit.round.status === 'ordered'
+  mockKit.orders = mockKit.orders.map((order) => {
+    const lines = order.lines.map((l) => ({
+      ...l,
+      cancelled: !l.teamKit && mockKit.choices[l.productId] === 'cancel_extra',
+    }))
+    const amountDueCents = lines
+      .filter((l) => !l.cancelled)
+      .reduce((sum, l) => sum + l.quantity * l.unitPriceCents, 0)
+    const paid = order.paymentStatus === 'paid' && order.amountDueCents === amountDueCents
+    return {
+      ...order,
+      lines,
+      amountDueCents,
+      paymentStatus:
+        amountDueCents === 0 ? 'nothing_to_pay' : !final ? 'not_final' : paid ? 'paid' : 'to_pay',
+    }
+  })
 }

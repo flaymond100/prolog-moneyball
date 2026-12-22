@@ -8,14 +8,14 @@ truncate public.athletes, public.sync_runs, public.edit_history cascade;
 delete from auth.users where email in ('coach@example.com', 'viewer@example.com');
 create extension if not exists pgtap with schema extensions;
 
-select plan(75);
+select plan(76);
 
 -- Inventory -------------------------------------------------------------------
 
 select tables_are('public', array[
   'activities', 'activity_intervals', 'activity_power_curves', 'anthropometrics', 'app_settings', 'athletes', 'benchmark_points',
   'benchmark_sets', 'ca_weights', 'consents', 'cycle_data', 'durability_efforts', 'edit_history', 'event_changes', 'event_entries', 'events',
-  'forecasts', 'kit_order_lines', 'kit_orders', 'kit_participants', 'kit_payment_details', 'kit_products', 'kit_rounds', 'lab_tests', 'medical_markers', 'model_priors', 'model_priors_history', 'notification_preferences',
+  'forecasts', 'kit_minimum_choices', 'kit_order_lines', 'kit_orders', 'kit_participants', 'kit_payment_details', 'kit_products', 'kit_rounds', 'lab_tests', 'medical_markers', 'model_priors', 'model_priors_history', 'notification_preferences',
   'planned_events', 'power_curves', 'power_test_detections', 'power_tests', 'rider_accounts', 'rider_ca_pa', 'rider_contact', 'rider_cp_estimates', 'rider_profiles', 'rider_ratings', 'roster_entries',
   'saved_filters', 'saved_layouts', 'staff', 'sync_runs', 'wellness'
 ], 'public tables are exactly the known set; add a new table here with its tests');
@@ -60,12 +60,15 @@ select policies_are('public', 'events', array[
   'Coach inserts events', 'Coach updates events', 'Coach deletes events',
   'Riders propose athlete events', 'Riders edit their own athlete events', 'Riders delete their own athlete events']);
 select policies_are('public', 'forecasts', array['Staff read forecasts']);
+select policies_are('public', 'kit_minimum_choices', array['Coach reads kit minimum choices']);
 select policies_are('public', 'kit_order_lines', array['Coach reads kit order lines', 'Riders read their own kit order lines']);
 select policies_are('public', 'kit_orders', array['Coach reads kit orders', 'Riders read their own kit order']);
 select policies_are('public', 'kit_participants', array[
   'Coach reads kit participants', 'Coach adds kit participants', 'Coach removes kit participants without an order',
   'Riders read their own kit participation']);
-select policies_are('public', 'kit_payment_details', array['Coach reads kit payment details']);
+select policies_are('public', 'kit_payment_details', array[
+  'Coach reads kit payment details', 'Coach adds kit payment details', 'Coach updates kit payment details',
+  'Riders who owe read kit payment details']);
 select policies_are('public', 'kit_products', array[
   'Coach reads kit products', 'Coach adds kit products', 'Coach updates kit products',
   'Riders read active kit products and their own']);

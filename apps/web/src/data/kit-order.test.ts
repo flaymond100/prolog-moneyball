@@ -49,6 +49,7 @@ const line = (productId: string, more: Partial<KitLine> = {}): KitLine => ({
   legCm: 0,
   quantity: 1,
   unitPriceCents: 4000,
+  cancelled: false,
   ...more,
 })
 const order = (...lines: KitLine[]): KitOrder => ({

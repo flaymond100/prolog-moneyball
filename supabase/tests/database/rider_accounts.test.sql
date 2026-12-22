@@ -52,6 +52,9 @@ insert into public.kit_orders (id, participant_id)
 values ('40000000-0000-0000-0000-000000000002', '30000000-0000-0000-0000-000000000002');
 insert into public.kit_order_lines (order_id, product_id, team_kit, size, quantity, unit_price_cents)
 values ('40000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000001', false, 'S', 1, 4000);
+insert into public.kit_minimum_choices (round_id, product_id, choice)
+values ('10000000-0000-0000-0000-000000000000', '20000000-0000-0000-0000-000000000001', 'order_anyway');
+update public.kit_rounds set confirmed_at = now() where name = 'Test Round';
 
 insert into public.rider_accounts (user_id, athlete_id, created_by) values
   ('00000000-0000-0000-0000-000000000006', 'i1', '00000000-0000-0000-0000-000000000001'),
@@ -98,8 +101,8 @@ grant execute on function public.test_rows_visible() to authenticated;
 
 -- The sweep finds data when there is data to find.
 select ok(cardinality(public.test_rows_visible()) >= 10, 'postgres: the sweep sees the fixtures');
-select is((select count(*)::int from unnest(public.test_rows_visible()) seen where seen like '%kit%'), 6,
-  'postgres: and the kit participants, orders, lines, both order views and payment details among them');
+select is((select count(*)::int from unnest(public.test_rows_visible()) seen where seen like '%kit%'), 7,
+  'postgres: and the kit participants, orders, lines, both order views, choices and payment details among them');
 
 -- Schema --------------------------------------------------------------------------
 

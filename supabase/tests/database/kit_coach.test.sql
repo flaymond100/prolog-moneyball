@@ -34,7 +34,7 @@ $$;
 -- The coach orders team kit for a participant, plus pieces of one extra product.
 create function public.test_order(p_participant uuid, p_n integer default 1, p_quantity integer default 0)
 returns uuid language sql as $$
-  select public.save_kit_order(
+  select order_id from public.save_kit_order(
     '[{"product_id": "20000000-0000-0000-0000-000000000001", "size": "S"},
       {"product_id": "20000000-0000-0000-0000-000000000002", "size": "M"}]',
     case when p_quantity = 0 then '[]' else jsonb_build_array(jsonb_build_object(

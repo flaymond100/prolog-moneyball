@@ -164,6 +164,7 @@ Rules for this pattern:
 | `kit_products` | new | id | name, short description, sizes, price in cents, minimum pieces, product link, leg length allowed, team kit item, active, sort order. No supplier purchase prices |
 | `kit_participants` | new | id | who takes part in a round: a rider linked to `athletes`, or a person entered by name only |
 | `kit_orders`, `kit_order_lines` | new | id; one order per participant per round | team kit and extra lines: product, size, leg length, quantity and the unit price in cents at the time of saving; who marked the order paid, and when |
+| `kit_minimum_choices` | new | (`round_id`, `product_id`) | Order Anyway or Cancel Extra Pieces, for a product below its minimum |
 
 **RLS**
 
@@ -556,9 +557,9 @@ No ratings, CA/PA, tests, training data, notes or other staff pages. Riders get 
   - *Closed:* starts by itself when the closing time passes, compared with the server clock on every write. Orders close on 29 December 2026 at 23:59 Leipzig time (the time is a *default*).
   - *Confirmed:* the coach has checked the minimums. Totals are final and payment details appear.
   - *Ordered:* the coach has placed the order with the suppliers. Only the payment status still changes.
-  - The coach can move the closing time while the round is open or closed; moving a closed round to a later time reopens it.
+  - The coach can move the closing time while the round is open or closed; moving a closed round to a later time reopens it and clears the choices for products below their minimum, so the coach decides again after closing (agreed with Kosta, 22 December 2026).
 - **Products.** Prices are fixed per piece, entered by the coach, and exactly what the rider pays: the app adds nothing and shows no VAT line. Money is whole cents, shown as €40.00. An inactive product cannot be added; orders that already contain it keep it. Supplier purchase prices are never stored.
-- **Participants.** The coach decides who takes part (14 people); not every athlete does. A participant is a rider, or a person entered by name only. Anyone else sees "You are not part of this kit order. Ask the coach." The coach enters orders for people without a login, and can enter or correct any order until the round is ordered.
+- **Participants.** The coach decides who takes part (14 people); not every athlete does. A participant is a rider, or a person entered by name only. Someone with a saved order cannot be removed (agreed with Kosta, 22 December 2026). Anyone else sees "You are not part of this kit order. Ask the coach." The coach enters orders for people without a login, and can enter or correct any order until the round is ordered.
 - **An order.** One per participant per round, in two parts:
   - *Team kit:* free, exactly one of each: Reactive jersey, Vest Plus, X Print bibs, Vortex Dusk socks, Limar Air Atlas UAP helmet. She chooses the sizes, all of them before she can save.
   - *Extra kit:* optional, any active product including the team kit items, 1 to 10 pieces a line. Lines with the same product, size and leg length are merged.

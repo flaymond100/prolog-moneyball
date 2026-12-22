@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { mockKit, myMockParticipant, saveMockOrder } from '@/data/kit-mock.ts'
-import type { KitDraft, KitOrder, KitProduct, KitRound } from '@/data/kit-order.ts'
+import type { KitDraft, KitOrder, KitProduct, KitRound, PaymentDetails } from '@/data/kit-order.ts'
 import { supabase } from '@/lib/supabase.ts'
 
 // Kit orders (TODO 15.1, KB §5, §12): reading and saving. RLS gives a rider
@@ -11,7 +11,7 @@ async function fetchRound(): Promise<KitRound | null> {
   // The newest round, as current_kit_round_id() picks it.
   const { data, error } = await supabase
     .from('v_kit_rounds')
-    .select('id, name, closes_at, payment_due_on, status')
+    .select('id, name, closes_at, payment_due_on, payment_code, status')
     .order('created_at', { ascending: false })
     .order('id')
     .limit(1)
@@ -26,6 +26,7 @@ async function fetchRound(): Promise<KitRound | null> {
     name: data.name,
     closesAt: data.closes_at,
     paymentDueOn: data.payment_due_on,
+    paymentCode: data.payment_code,
     status: data.status,
   }
 }
@@ -91,7 +92,7 @@ async function fetchMyKit(roundId: string): Promise<MyKit> {
   }
   const lines = await supabase
     .from('kit_order_lines')
-    .select('product_id, team_kit, size, leg_cm, quantity, unit_price_cents')
+    .select('product_id, team_kit, size, leg_cm, quantity, unit_price_cents, cancelled')
     .eq('order_id', o.id)
   if (lines.error) throw new Error(`kit order lines: ${lines.error.message}`)
   return {
@@ -109,6 +110,7 @@ async function fetchMyKit(roundId: string): Promise<MyKit> {
         legCm: l.leg_cm,
         quantity: l.quantity,
         unitPriceCents: l.unit_price_cents,
+        cancelled: l.cancelled,
       })),
     },
   }
@@ -138,11 +140,17 @@ export interface SaveKitOrderArgs {
   participantId?: string
 }
 
-async function saveOrder({ draft, participantId }: SaveKitOrderArgs): Promise<void> {
+export interface SavedKitOrder {
+  /** A correction changed the amount of a paid order, so it is unpaid again. */
+  paidMarkCleared: boolean
+}
+
+async function saveOrder({ draft, participantId }: SaveKitOrderArgs): Promise<SavedKitOrder> {
   const team = Object.entries(draft.team).map(([productId, t]) => ({ productId, ...t }))
   if (!supabase) {
     const id = participantId ?? myMockParticipant()?.id
     if (!id) throw new Error('You are not part of this kit order. Ask the coach.')
+    const wasPaid = mockKit.orders.some((o) => o.participantId === id && o.paymentStatus === 'paid')
     saveMockOrder(id, [
       ...team.map((t) => ({ ...t, teamKit: true, quantity: 1 })),
       ...draft.extra.map(({ productId, size, legCm, quantity }) => ({
@@ -153,10 +161,10 @@ async function saveOrder({ draft, participantId }: SaveKitOrderArgs): Promise<vo
         teamKit: false,
       })),
     ])
-    return
+    return { paidMarkCleared: wasPaid }
   }
   // No prices: the server sets them.
-  const { error } = await supabase.rpc('save_kit_order', {
+  const { data, error } = await supabase.rpc('save_kit_order', {
     p_team: team.map((t) => ({ product_id: t.productId, size: t.size, leg_cm: t.legCm })),
     p_extra: draft.extra.map((l) => ({
       product_id: l.productId,
@@ -167,6 +175,7 @@ async function saveOrder({ draft, participantId }: SaveKitOrderArgs): Promise<vo
     p_participant_id: participantId,
   })
   if (error) throw kitError(error)
+  return { paidMarkCleared: data[0]?.paid_mark_cleared ?? false }
 }
 
 export function useSaveKitOrder() {
@@ -178,6 +187,24 @@ export function useSaveKitOrder() {
     onError: async () => {
       await client.invalidateQueries({ queryKey: ['kit', 'round'] })
       await client.invalidateQueries({ queryKey: ['kit', 'products'] })
+    },
+  })
+}
+
+/** Account holder and IBAN: the coach always, a rider once she owes a final amount. */
+export function usePaymentDetails(roundId: string, enabled = true) {
+  return useQuery({
+    queryKey: ['kit', 'payment-details', roundId],
+    enabled,
+    queryFn: async (): Promise<PaymentDetails | null> => {
+      if (!supabase) return mockKit.paymentDetails
+      const { data, error } = await supabase
+        .from('kit_payment_details')
+        .select('account_holder, iban')
+        .eq('round_id', roundId)
+        .maybeSingle()
+      if (error) throw new Error(`payment details: ${error.message}`)
+      return data ? { accountHolder: data.account_holder, iban: data.iban } : null
     },
   })
 }

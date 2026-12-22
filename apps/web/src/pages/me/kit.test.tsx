@@ -3,6 +3,7 @@ import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { AuthState } from '@/auth/auth-context.ts'
 import { mockKit, resetMockKit } from '@/data/kit-mock.ts'
+import type { KitOrder } from '@/data/kit-order.ts'
 import { MOCK_RIDERS } from '@/data/mock/riders.ts'
 import { renderAt } from '@/test/render-app.tsx'
 
@@ -110,6 +111,7 @@ describe('Kit in the rider portal', () => {
               legCm: 2,
               quantity: 1,
               unitPriceCents: 0,
+              cancelled: false,
             },
             {
               productId: 'mock-jersey',
@@ -118,6 +120,7 @@ describe('Kit in the rider portal', () => {
               legCm: 0,
               quantity: 2,
               unitPriceCents: 4000,
+              cancelled: false,
             },
           ],
         },
@@ -134,6 +137,53 @@ describe('Kit in the rider portal', () => {
     expect(within(panel).getByText(/2 × Reactive Jersey/)).toHaveTextContent('· M')
     expect(within(panel).getByText('22 December 2026, 14:03')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Save Order' })).not.toBeInTheDocument()
+  })
+
+  // Acceptance tests 18 and 19, on screen.
+  it('shows a cancelled line and how to pay once confirmed, and nothing to pay without an amount', async () => {
+    const participantId = mockKit.participants[0]?.id ?? ''
+    const line = { teamKit: false, size: 'M', legCm: 0, unitPriceCents: 8000, cancelled: true }
+    const order: KitOrder = {
+      id: 'o',
+      participantId,
+      savedAt: '2026-12-22T13:03:00Z',
+      amountDueCents: 2550,
+      paymentStatus: 'to_pay',
+      lines: [
+        { ...line, productId: 'mock-suit', quantity: 1 },
+        {
+          ...line,
+          productId: 'mock-cap',
+          size: 'One size',
+          quantity: 1,
+          unitPriceCents: 2550,
+          cancelled: false,
+        },
+      ],
+    }
+    resetMockKit({
+      round: { ...mockKit.round, status: 'confirmed' },
+      orders: [order],
+      paymentDetails: { accountHolder: 'Example Team', iban: 'DE89370400440532013000' },
+    })
+    const { unmount } = renderAt('/me/kit', RIDER)
+    const pay = await screen.findByRole('region', { name: 'How to Pay' })
+    expect(await within(pay).findByText('€25.50')).toBeInTheDocument()
+    expect(pay).toHaveTextContent('12 January 2027')
+    expect(pay).toHaveTextContent('Example Team')
+    expect(pay).toHaveTextContent('DE89 3704 0044 0532 0130 00')
+    expect(pay).toHaveTextContent(`KIT27 ${MOCK_RIDERS[0]?.name ?? ''}`)
+    expect(screen.getByText('Cancelled: not enough orders')).toBeInTheDocument()
+    expect(screen.queryByText(/Please do not transfer money yet/)).not.toBeInTheDocument()
+    unmount()
+
+    resetMockKit({
+      ...mockKit,
+      orders: [{ ...order, amountDueCents: 0, paymentStatus: 'nothing_to_pay' }],
+    })
+    renderAt('/me/kit', RIDER)
+    expect(await screen.findByText('Nothing to Pay')).toBeInTheDocument()
+    expect(screen.queryByText(/DE89/)).not.toBeInTheDocument()
   })
 
   it('tells a rider who is not a participant', async () => {

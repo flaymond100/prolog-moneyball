@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mockKit, resetMockKit } from '@/data/kit-mock.ts'
+import { mockKit, resetMockKit, saveMockOrder } from '@/data/kit-mock.ts'
 import { MOCK_RIDERS } from '@/data/mock/riders.ts'
 import { setRole } from '@/data/role-store.ts'
 import { renderAt } from '@/test/render-app.tsx'
@@ -85,6 +85,63 @@ describe('Kit for the coach', () => {
     await waitFor(() => {
       expect(screen.queryByRole('button', { name: 'Save Product' })).not.toBeInTheDocument()
     })
+  })
+
+  it('takes a closed round to ordered: decision, payment details, confirm, paid', async () => {
+    const participantId = mockKit.participants[0]?.id ?? ''
+    resetMockKit({ round: { ...mockKit.round, status: 'closed' } })
+    saveMockOrder(participantId, [
+      { productId: 'mock-suit', teamKit: false, size: 'S', legCm: 0, quantity: 1 },
+      { productId: 'mock-cap', teamKit: false, size: 'One size', legCm: 0, quantity: 1 },
+    ])
+    mockKit.products = mockKit.products.map((p) =>
+      p.id === 'mock-cap' ? { ...p, minPieces: null } : p,
+    )
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const user = userEvent.setup()
+    renderAt('/kit')
+    const next = await screen.findByRole('region', { name: 'Next Step' })
+    expect(next).toHaveTextContent('Below the minimum: Madison Aerosuit.')
+    const confirm = within(next).getByRole('button', { name: 'Confirm Round' })
+    expect(confirm).toBeDisabled()
+
+    await user.click(screen.getByRole('tab', { name: 'Pieces' }))
+    await user.click(screen.getByRole('button', { name: 'Cancel Extra Pieces' }))
+    await waitFor(() => {
+      expect(confirm).toBeEnabled()
+    })
+    expect(mockKit.orders[0]?.amountDueCents).toBe(2550)
+
+    // Someone owes money, so the payment details come first.
+    await user.click(confirm)
+    expect(await within(next).findByRole('alert')).toHaveTextContent('Enter the account holder')
+    await user.click(screen.getByRole('tab', { name: 'Payment' }))
+    await user.type(await screen.findByLabelText('Account Holder'), 'Example Team')
+    await user.type(screen.getByLabelText('IBAN'), 'DE89 3704 0044 0532 0130 01')
+    await user.click(screen.getByRole('button', { name: 'Save Payment Details' }))
+    expect(screen.getByLabelText('IBAN')).toBeInvalid()
+    await user.type(screen.getByLabelText('IBAN'), '{Backspace}0')
+    await user.click(screen.getByRole('button', { name: 'Save Payment Details' }))
+    await waitFor(() => {
+      expect(mockKit.paymentDetails?.iban).toBe('DE89370400440532013000')
+    })
+    await user.click(confirm)
+
+    // Unpaid orders warn with the name, and do not block.
+    await user.click(await within(next).findByRole('button', { name: 'Mark as Ordered' }))
+    expect(ask).toHaveBeenLastCalledWith(
+      expect.stringContaining(`Not paid yet: ${first} (€25.50).`),
+    )
+    expect(
+      await screen.findByText('Ordered', { selector: '[data-slot=badge]' }),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('tab', { name: 'Orders' }))
+    await user.click(screen.getByRole('button', { name: `Mark Paid for ${first}` }))
+    expect(
+      await screen.findByRole('button', { name: `Undo Paid for ${first}` }),
+    ).toBeInTheDocument()
+    ask.mockRestore()
   })
 
   it('is closed to other staff', async () => {

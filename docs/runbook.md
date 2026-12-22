@@ -459,3 +459,11 @@ A rider with `can_sign_in` false needs an account first (§18, Rider Access).
 - **Products:** prices, sizes, links, minimums and position. Untick **Active** to take a product off the list; orders that have it keep it. You can edit here instead of loading the CSV again.
 - **Deadline:** move the last minute to order (Leipzig time). The payment due date moves with it. A later time reopens a closed round.
 - **Supplier Export** (from closed): product, size, leg length and pieces, with no names or prices. **Packing List:** who gets what.
+
+**Close the round** (coach, after the deadline)
+
+1. **Pieces:** for each product that is "Short by …", choose **Order Anyway** or **Cancel Extra Pieces**. Cancelling affects extra kit only; the rider sees "Cancelled: not enough orders" and pays less. Moving the deadline later clears these choices.
+2. **Payment:** enter the account holder and IBAN. They are stored in the database only, and only riders who owe something see them, once the round is confirmed.
+3. **Confirm Round:** the totals become final and riders see how to pay, with the reference KIT27 and their name. You can still correct an order. The deadline can no longer move, and there is no way back.
+4. **Supplier Export**, place the order with the suppliers, then **Mark as Ordered**. The app names anyone who has not paid; it does not stop you. After this only the payment status changes, so check the IBAN before.
+5. **Orders → Mark Paid** when a transfer arrives; **Undo Paid** takes it back. If a correction changes the amount of a paid order, the paid mark is removed and the page tells you.
