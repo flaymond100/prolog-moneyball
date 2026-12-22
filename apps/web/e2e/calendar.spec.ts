@@ -3,6 +3,10 @@ import { signedIn, staffRow } from './session.ts'
 
 // TODO 13.3 AC: the staff Calendar against a stubbed database.
 
+// Runs in the browser; e2e code is typed without the DOM lib.
+declare const document: { documentElement: { scrollWidth: number; clientWidth: number } }
+declare const localStorage: { setItem(key: string, value: string): void }
+
 const EVENT = {
   id: '5eed0000-0000-4000-8000-000000000002',
   kind: 'training_camp',
@@ -61,6 +65,31 @@ test('staff: the Calendar lists events and opens one with its logistics', async 
   // The deep link survives a reload.
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Winter Camp', level: 1 })).toBeVisible()
+})
+
+test('coach: on a 360 px phone the Calendar fits without scrolling sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await signedIn(page)
+  await staffRow(page, 'coach')
+  // The staff menu stays open on a phone until collapsed (lib/sidebar-collapsed.ts).
+  await page.addInitScript(() => {
+    localStorage.setItem('prolog-moneyball-sidebar-collapsed', '1')
+  })
+  await page.goto('#/calendar?mandatory=true')
+
+  await expect(page.getByRole('heading', { name: 'Calendar 2099', level: 1 })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Mandatory 0/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(page.getByText('No events match these filters.')).toBeVisible()
+  const newEvent = page.getByRole('link', { name: 'New Event' })
+  await expect(newEvent).toBeVisible()
+  expect(await newEvent.boundingBox()).toMatchObject({ width: 44, height: 44 })
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  expect(overflow).toBeLessThanOrEqual(0)
 })
 
 test('coach: the Calendar offers New Event and editing', async ({ page }) => {

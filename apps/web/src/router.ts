@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-router'
 import { AuthGate } from '@/auth/auth-gate.tsx'
 import { RouteError } from '@/components/view-state.tsx'
+import { parseCalendarSearch } from '@/data/calendar-filters.ts'
 import {
   CalendarRoute,
   EditEventRoute,
@@ -118,10 +119,12 @@ const testsRoute = createRoute({
   component: TestsPage,
 })
 
-// Team calendar (TODO 13.3, KB §12). Not in the public demo yet.
+// Team calendar (TODO 13.3, KB §12). Not in the public demo yet. The tab, year
+// and filters live in the URL, so a reload, Back and an open event keep them.
 const calendarRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/calendar',
+  validateSearch: parseCalendarSearch,
   beforeLoad: () => {
     notInDemo()
   },
@@ -170,6 +173,7 @@ const meRoute = createRoute({
 const meCalendarRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/me/calendar',
+  validateSearch: parseCalendarSearch,
   component: RiderCalendarRoute,
 })
 

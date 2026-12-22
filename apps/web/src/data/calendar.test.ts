@@ -2,10 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   defaultTakesSignUps,
   formatDateRange,
-  matchesView,
   isPast,
   leipzigToday,
-  monthLabel,
   openForRiders,
   signUpNote,
   type CalendarEvent,
@@ -49,7 +47,6 @@ describe('formatDateRange', () => {
     expect(formatDateRange('2027-01-10', '2027-01-20')).toBe('10–20 January 2027')
     expect(formatDateRange('2027-02-28', '2027-03-02')).toBe('28 February – 2 March 2027')
     expect(formatDateRange('2026-12-30', '2027-01-03')).toBe('30 December 2026 – 3 January 2027')
-    expect(monthLabel('2027-03-12')).toBe('March 2027')
   })
 })
 
@@ -168,22 +165,6 @@ describe('eventSchema', () => {
     expect(
       eventSchema.parse({ ...valid, onWebsite: true, publicSlug: 'rad-am-ring' }).publicSlug,
     ).toBe('rad-am-ring')
-  })
-})
-
-describe('matchesView', () => {
-  it('sorts events into the quick views', () => {
-    const team = event({})
-    const mandatory = event({ mandatory: true })
-    const cancelled = event({ mandatory: true, status: 'cancelled' })
-    const athlete = event({ teamEvent: false, proposedBy: 'i1' })
-    const all = [team, mandatory, cancelled, athlete]
-    expect(all.filter((e) => matchesView(e, 'all'))).toHaveLength(4)
-    expect(all.filter((e) => matchesView(e, 'mandatory'))).toEqual([mandatory])
-    expect(all.filter((e) => matchesView(e, 'team'))).toEqual([team, mandatory, cancelled])
-    expect(all.filter((e) => matchesView(e, 'athlete'))).toEqual([athlete])
-    expect(matchesView(team, 'going', true)).toBe(true)
-    expect(matchesView(team, 'going', false)).toBe(false)
   })
 })
 

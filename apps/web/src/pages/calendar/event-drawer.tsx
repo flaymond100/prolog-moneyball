@@ -7,7 +7,8 @@ import { InEventDrawer } from '@/pages/calendar/event-drawer-context.ts'
 // An event opens in a panel that slides in from the left over the calendar
 // (requested by Kosta, 18 December 2026). It keeps its own URL, so a link to
 // an event still works: it opens the calendar with the panel open. Closing it
-// (×, Escape or a click beside it) goes back to the calendar where it was.
+// (×, Escape or a click beside it) goes back to the calendar where it was,
+// with its tab, year and filters (the calendar's URL query).
 
 /** Matches the panel's slide-out, so the calendar's URL changes once it has gone. */
 const CLOSE_MS = 300
@@ -36,7 +37,7 @@ export function EventDrawer({
   function close(next: boolean) {
     if (next) return
     setOpen(false)
-    timer.current = setTimeout(() => void navigate({ to: backTo }), CLOSE_MS)
+    timer.current = setTimeout(() => void navigate({ to: backTo, search: true }), CLOSE_MS)
   }
 
   return (

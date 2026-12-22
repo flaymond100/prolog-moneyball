@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AuthState } from '@/auth/auth-context.ts'
 import { resetMockCalendar } from '@/data/calendar.ts'
 import { renderAt } from '@/test/render-app.tsx'
@@ -8,7 +8,14 @@ import { renderAt } from '@/test/render-app.tsx'
 const VIEWER: AuthState = { status: 'staff', email: null, role: 'viewer', mock: true }
 
 describe('Calendar', () => {
+  // The mock calendar sits around "today": pin it so every upcoming mock event falls in 2027.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-03-01T10:00:00Z') })
+    resetMockCalendar()
+  })
+
   afterEach(() => {
+    vi.useRealTimers()
     resetMockCalendar()
     sessionStorage.clear()
     window.location.hash = ''
@@ -17,11 +24,20 @@ describe('Calendar', () => {
 
   it('lists upcoming events by month, soonest first', async () => {
     renderAt('/calendar')
+    expect(await screen.findByRole('heading', { name: 'Calendar 2027', level: 1 })).toBeVisible()
     const titles = await screen.findAllByRole('link', { name: /\(Mock\)/ })
     const names = titles.map((t) => t.textContent)
     expect(names[0]).toContain('Season Kick-Off (Mock)')
     expect(names.join(' ')).toContain('Winter Camp (Mock)')
     expect(names.join(' ')).not.toContain('Autumn Classic (Mock)')
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'March',
+      'April',
+    ])
+    // The tile's date range is in the link's name.
+    expect(
+      screen.getByRole('link', { name: /Winter Camp \(Mock\), 21–31 March 2027/ }),
+    ).toBeVisible()
   })
 
   it('filters by kind and shows past events on request', async () => {
@@ -39,48 +55,101 @@ describe('Calendar', () => {
     expect(screen.queryByText('Winter Camp (Mock)')).not.toBeInTheDocument()
   })
 
-  it('highlights mandatory events and filters athlete events', async () => {
+  it('names mandatory and rider-organised events in the row and filters them', async () => {
     const user = userEvent.setup()
     renderAt('/calendar')
     const race = await screen.findByRole('link', { name: /Leipzig Kriterium \(Mock\)/ })
-    expect(within(race).getByText('Mandatory')).toBeInTheDocument()
-    const gravel = screen.getByRole('link', { name: /Gravel Weekend \(Mock\)/ })
-    expect(within(gravel).getByText('Athlete Event')).toBeInTheDocument()
-    expect(await within(gravel).findByText(/Proposed by/)).toBeInTheDocument()
+    const raceRow = race.closest('li')
+    if (!raceRow) throw new Error('no row')
+    expect(within(raceRow).getAllByText('Mandatory').length).toBeGreaterThan(0)
+    expect(within(raceRow).getByText(/1\.2 race/)).toBeInTheDocument()
+    expect(within(raceRow).getAllByText(/0 going/).length).toBeGreaterThan(0)
 
-    await user.click(screen.getByRole('button', { name: /^Athlete Events/ }))
+    const gravel = screen.getByRole('link', { name: /Gravel Weekend \(Mock\)/ }).closest('li')
+    if (!gravel) throw new Error('no row')
+    expect((await within(gravel).findAllByText(/Rider-organised by/)).length).toBeGreaterThan(0)
+
+    await user.click(screen.getByRole('button', { name: 'Rider-Organised 1' }))
     expect(screen.getByText('Gravel Weekend (Mock)')).toBeInTheDocument()
     expect(screen.queryByText('Leipzig Kriterium (Mock)')).not.toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: /^Team Events/ }))
-    expect(screen.getByText('Leipzig Kriterium (Mock)')).toBeInTheDocument()
-    expect(screen.queryByText('Gravel Weekend (Mock)')).not.toBeInTheDocument()
+    expect(screen.getByText('1 event')).toHaveAttribute('aria-live', 'polite')
   })
 
-  it('counts each quick view, keeps the filters and offers a reset when empty', async () => {
+  it('combines filters with the season strip, keeps them in the URL and clears them', async () => {
     const user = userEvent.setup()
-    const { unmount } = renderAt('/calendar')
+    const { router, unmount } = renderAt('/calendar')
     await screen.findByText('Winter Camp (Mock)')
-    // Upcoming mock events: kick-off, camp, gravel weekend (athlete), kriterium (mandatory).
-    expect(screen.getByRole('button', { name: 'All 4' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: 'Mandatory 1' })).toBeInTheDocument()
+    // Upcoming mock events: kick-off, camp, gravel weekend (rider-organised), kriterium (mandatory, 1.2).
+    expect(screen.getByText('4 events')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Mandatory 1' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    expect(screen.getByRole('button', { name: '1.2 1' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Going/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Mandatory 1' }))
+    const mandatory = screen.getByRole('button', { name: 'Mandatory 1' })
+    await user.click(mandatory)
+    expect(mandatory).toHaveFocus()
     expect(screen.getByText('Leipzig Kriterium (Mock)')).toBeInTheDocument()
     expect(screen.queryByText('Winter Camp (Mock)')).not.toBeInTheDocument()
+    // The strip follows the other filters: March is empty now.
+    expect(screen.getByRole('button', { name: 'March 2027, 0 events' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+
+    await user.click(screen.getByRole('button', { name: 'April 2027, 1 event' }))
+    expect(screen.getByRole('button', { name: 'April 2027, 1 event' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(router.state.location.search).toMatchObject({ mandatory: true, month: 4 })
     unmount()
 
-    // Coming back keeps the view.
-    renderAt('/calendar')
+    // A reload keeps them.
+    renderAt('/calendar?mandatory=true&month=4')
     expect(await screen.findByRole('button', { name: 'Mandatory 1' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
     await user.click(screen.getByRole('button', { name: 'Past' }))
-    expect(screen.getByText(/Nothing here in the past/)).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Show All' }))
+    expect(screen.getByText('No events match these filters.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Clear' }))
     expect(screen.getByText('Autumn Classic (Mock)')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Past' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Mandatory/ })).toHaveFocus()
+  })
+
+  it('says when there are no events in a tab', async () => {
+    const user = userEvent.setup()
+    vi.setSystemTime(new Date('2027-06-01T10:00:00Z'))
+    renderAt('/calendar')
+    expect(await screen.findByText('No upcoming events yet.')).toBeInTheDocument()
+    vi.setSystemTime(new Date('2026-01-01T10:00:00Z'))
+    await user.click(screen.getByRole('button', { name: 'Past' }))
+    expect(screen.getByText('No past events yet.')).toBeInTheDocument()
+  })
+
+  it('steps between years when a tab spans more than one', async () => {
+    const user = userEvent.setup()
+    vi.setSystemTime(new Date('2026-12-21T10:00:00Z'))
+    resetMockCalendar()
+    renderAt('/calendar')
+    // The kick-off falls on 28 December 2026, the other three in 2027: open on 2027.
+    expect(await screen.findByRole('heading', { name: 'Calendar 2027', level: 1 })).toBeVisible()
+    expect(screen.getByText('Winter Camp (Mock)')).toBeInTheDocument()
+    expect(screen.queryByText('Season Kick-Off (Mock)')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next Year' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+    await user.click(screen.getByRole('button', { name: 'Previous Year, 2026' }))
+    expect(screen.getByRole('heading', { name: 'Calendar 2026', level: 1 })).toBeVisible()
+    expect(screen.getByText('Season Kick-Off (Mock)')).toBeInTheDocument()
+    expect(screen.queryByText('Winter Camp (Mock)')).not.toBeInTheDocument()
   })
 
   it('lets the coach make an athlete event a team event', async () => {
@@ -168,7 +237,17 @@ describe('Calendar', () => {
 
   it('opens an event in a panel over the calendar and closes it again', async () => {
     const user = userEvent.setup()
-    const { router } = renderAt('/calendar')
+    const { router } = renderAt('/calendar?rider=true')
+    await user.click(await screen.findByRole('link', { name: /Gravel Weekend \(Mock\)/ }))
+    const gravel = await screen.findByRole('dialog', { name: 'Gravel Weekend (Mock)' })
+    await user.click(within(gravel).getByRole('button', { name: 'Close' }))
+    // Closing keeps the calendar's filters.
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/calendar')
+    })
+    expect(router.state.location.search).toEqual({ rider: true })
+    await user.click(screen.getByRole('button', { name: 'Clear' }))
+
     await user.click(await screen.findByRole('link', { name: /Winter Camp \(Mock\)/ }))
     const panel = await screen.findByRole('dialog', { name: 'Winter Camp (Mock)' })
     expect(within(panel).getByRole('heading', { name: 'Winter Camp (Mock)' })).toBeVisible()
@@ -180,7 +259,7 @@ describe('Calendar', () => {
       expect(router.state.location.pathname).toBe('/calendar')
     })
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Calendar', level: 1 })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Calendar 2027', level: 1 })).toBeVisible()
   })
 
   it('turns sign-ups off for a meeting unless the coach chose otherwise', async () => {
