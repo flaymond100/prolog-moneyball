@@ -6,10 +6,12 @@ import { Button } from '@/components/ui/button.tsx'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs.tsx'
 import {
   useAddParticipant,
+  useChooseKitMinimum,
   useKitAthletes,
   useKitOverview,
   useRemoveParticipant,
   useSetClosingTime,
+  useSetKitPaid,
   type KitOverview,
 } from '@/data/kit-coach.ts'
 import {
@@ -29,11 +31,13 @@ import {
   pieceRows,
   supplierCsv,
   type KitParticipant,
+  type KitProductTotal,
 } from '@/data/kit-overview.ts'
 import { useKitProducts, useKitRound } from '@/data/kit.ts'
 import { downloadCsv } from '@/lib/csv.ts'
 import { formatDate } from '@/lib/format.ts'
 import { slugify } from '@/lib/slug.ts'
+import { NextStep, PaymentDetailsPanel } from '@/pages/kit/confirm.tsx'
 import { ProductsPanel } from '@/pages/kit/products.tsx'
 import { Panel } from '@/pages/rider/panels.tsx'
 
@@ -93,11 +97,15 @@ function Overview({
   return (
     <>
       <ClosingTime key={round.closesAt} round={round} />
+      {round.status !== 'open' && (
+        <NextStep round={round} products={products} overview={overview} />
+      )}
       <Tabs defaultValue="orders" className="gap-4">
         <TabsList>
           <TabsTrigger value="orders">Orders</TabsTrigger>
           <TabsTrigger value="pieces">Pieces</TabsTrigger>
           <TabsTrigger value="products">Products</TabsTrigger>
+          <TabsTrigger value="payment">Payment</TabsTrigger>
         </TabsList>
         <TabsContent value="orders" className="space-y-4">
           <OrdersPanel overview={overview} ordered={round.status === 'ordered'} />
@@ -108,6 +116,9 @@ function Overview({
         </TabsContent>
         <TabsContent value="products">
           <ProductsPanel products={products} />
+        </TabsContent>
+        <TabsContent value="payment">
+          <PaymentDetailsPanel round={round} />
         </TabsContent>
       </Tabs>
     </>
@@ -171,6 +182,7 @@ function ClosingTime({ round }: { round: KitRound }) {
 
 function OrdersPanel({ overview, ordered }: { overview: KitOverview; ordered: boolean }) {
   const remove = useRemoveParticipant()
+  const pay = useSetKitPaid()
   const orderOf = new Map(overview.orders.map((o) => [o.participantId, o]))
   const sum = (paid: boolean) =>
     overview.orders
@@ -242,6 +254,26 @@ function OrdersPanel({ overview, ordered }: { overview: KitOverview; ordered: bo
                             Remove
                           </Button>
                         )}
+                        {order && ['to_pay', 'overdue', 'paid'].includes(order.paymentStatus) && (
+                          <Button
+                            size="sm"
+                            variant={order.paymentStatus === 'paid' ? 'ghost' : 'outline'}
+                            aria-label={
+                              order.paymentStatus === 'paid'
+                                ? `Undo Paid for ${person.name}`
+                                : `Mark Paid for ${person.name}`
+                            }
+                            disabled={pay.isPending}
+                            onClick={() => {
+                              pay.mutate({
+                                orderId: order.id,
+                                paid: order.paymentStatus !== 'paid',
+                              })
+                            }}
+                          >
+                            {order.paymentStatus === 'paid' ? 'Undo Paid' : 'Mark Paid'}
+                          </Button>
+                        )}
                         <Button size="sm" variant="outline" asChild>
                           <Link
                             to="/kit/orders/$participantId"
@@ -260,9 +292,9 @@ function OrdersPanel({ overview, ordered }: { overview: KitOverview; ordered: bo
           </table>
         </div>
       )}
-      {remove.error && (
+      {(remove.error ?? pay.error) && (
         <p role="alert" className="text-sm text-destructive">
-          {remove.error.message}
+          {(remove.error ?? pay.error)?.message}
         </p>
       )}
     </Panel>
@@ -426,8 +458,12 @@ function PiecesPanel({
                     {product.name}
                   </th>
                   <td className="py-1.5 pr-3 text-right tabular-nums">{total?.teamPieces ?? 0}</td>
-                  <td className="py-1.5 pr-3 text-right tabular-nums">{total?.extraPieces ?? 0}</td>
-                  <td className="py-1.5 pr-3 text-right tabular-nums">{total?.pieces ?? 0}</td>
+                  <td className="py-1.5 pr-3 text-right tabular-nums">
+                    {(total?.extraPieces ?? 0) - (total?.cancelledPieces ?? 0)}
+                  </td>
+                  <td className="py-1.5 pr-3 text-right tabular-nums">
+                    {(total?.pieces ?? 0) - (total?.cancelledPieces ?? 0)}
+                  </td>
                   <td className="py-1.5 pr-3 text-right tabular-nums">
                     {product.minPieces ?? '–'}
                   </td>
@@ -439,6 +475,9 @@ function PiecesPanel({
                     }
                   >
                     {minimumLabel(total)}
+                    {total?.shortBy ? (
+                      <MinimumChoice round={round} product={product} total={total} />
+                    ) : null}
                   </td>
                 </tr>
                 {rows
@@ -464,6 +503,59 @@ function PiecesPanel({
         </table>
       </div>
     </Panel>
+  )
+}
+
+/** For a product below its minimum: the coach's decision once the round has closed. */
+function MinimumChoice({
+  round,
+  product,
+  total,
+}: {
+  round: KitRound
+  product: KitProduct
+  total: KitProductTotal
+}) {
+  const choose = useChooseKitMinimum()
+  if (round.status === 'open') return null
+  if (round.status !== 'closed') {
+    return total.choice === 'cancel_extra'
+      ? ` · ${String(total.cancelledPieces)} extra cancelled`
+      : ' · Ordered anyway'
+  }
+  const options = [
+    { choice: 'order_anyway', label: 'Order Anyway' },
+    { choice: 'cancel_extra', label: 'Cancel Extra Pieces' },
+  ] as const
+  return (
+    <span
+      role="group"
+      aria-label={`Decision for ${product.name}`}
+      className="ml-3 inline-flex gap-2"
+    >
+      {options
+        // Team kit is never cancelled: without extra pieces there is nothing to cancel.
+        .filter((o) => o.choice === 'order_anyway' || total.extraPieces > 0)
+        .map(({ choice, label }) => (
+          <Button
+            key={choice}
+            size="sm"
+            variant={total.choice === choice ? 'default' : 'outline'}
+            aria-pressed={total.choice === choice}
+            disabled={choose.isPending}
+            onClick={() => {
+              choose.mutate({ roundId: round.id, productId: product.id, choice })
+            }}
+          >
+            {label}
+          </Button>
+        ))}
+      {choose.error && (
+        <span role="alert" className="text-destructive">
+          {choose.error.message}
+        </span>
+      )}
+    </span>
   )
 }
 

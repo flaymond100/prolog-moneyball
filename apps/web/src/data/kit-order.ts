@@ -13,6 +13,8 @@ export interface KitRound {
   /** The first moment orders are closed: midnight after the last day. */
   closesAt: string
   paymentDueOn: string
+  /** Goes before the name in the payment reference. */
+  paymentCode: string
   /** From the server clock, never the browser's. */
   status: KitRoundStatus
 }
@@ -39,6 +41,8 @@ export interface KitLine {
   quantity: number
   /** The price when the order was saved; 0 for team kit. */
   unitPriceCents: number
+  /** Extra pieces of a product with too few orders: not made and not charged. */
+  cancelled: boolean
 }
 
 export interface KitOrder {
@@ -98,6 +102,16 @@ function lastMoment(closesAt: string): Date {
 /** "29 December 2026, 23:59" for a round that closes at midnight. */
 export function deadlineLabel(closesAt: string): string {
   return formatLeipzig(lastMoment(closesAt).toISOString())
+}
+
+export interface PaymentDetails {
+  accountHolder: string
+  iban: string
+}
+
+/** In groups of four, as banks print it. */
+export function formatIban(iban: string): string {
+  return iban.replace(/(.{4})(?=.)/g, '$1 ')
 }
 
 /** The same words as kit_closed_message() in the database. */

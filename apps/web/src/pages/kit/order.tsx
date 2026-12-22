@@ -30,6 +30,11 @@ export function KitOrderPage({ participantId }: { participantId: string }) {
       <h1 id="page-title" className="text-2xl font-semibold">
         {person ? `Order for ${person.name}` : 'Order'}
       </h1>
+      {save.data?.paidMarkCleared && (
+        <p role="alert" className="rounded-md bg-mandatory-soft px-3 py-2 text-sm">
+          The amount due has changed, so this order is no longer marked as paid.
+        </p>
+      )}
       {error ? (
         <p role="alert" className="text-sm text-destructive">
           The order could not be loaded: {error.message}

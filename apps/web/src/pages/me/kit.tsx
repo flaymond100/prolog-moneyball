@@ -4,13 +4,22 @@ import {
   closedMessage,
   deadlineLabel,
   formatCents,
+  formatIban,
   formatLeipzig,
   PAYMENT_STATUS_LABELS,
   type KitOrder,
   type KitProduct,
   type KitRound,
 } from '@/data/kit-order.ts'
-import { useKitProducts, useKitRound, useMyKit, useSaveKitOrder } from '@/data/kit.ts'
+import {
+  useKitProducts,
+  useKitRound,
+  useMyKit,
+  usePaymentDetails,
+  useSaveKitOrder,
+} from '@/data/kit.ts'
+import { useMyProfile } from '@/data/rider-contact.ts'
+import { formatDate } from '@/lib/format.ts'
 import { Panel } from '@/pages/rider/panels.tsx'
 
 // Kit in the rider portal (TODO 15.1, KB §12): she orders until the round
@@ -98,6 +107,10 @@ function MyOrder({
         {!open && order && <KitOrderLines lines={order.lines} products={products} />}
       </Panel>
 
+      {(order?.paymentStatus === 'to_pay' || order?.paymentStatus === 'overdue') && (
+        <HowToPay round={round} order={order} />
+      )}
+
       {open &&
         (ready ? (
           <KitOrderForm
@@ -116,6 +129,41 @@ function MyOrder({
           <p className="text-sm">The kit list is not ready yet. Try again later.</p>
         ))}
     </>
+  )
+}
+
+/** Shown once the round is confirmed, to a rider with an unpaid amount. */
+function HowToPay({ round, order }: { round: KitRound; order: KitOrder }) {
+  const details = usePaymentDetails(round.id)
+  const profile = useMyProfile()
+  return (
+    <Panel title="How to Pay">
+      {(details.error ?? profile.error) ? (
+        <p role="alert" className="text-sm text-destructive">
+          The payment details could not be loaded: {(details.error ?? profile.error)?.message}
+        </p>
+      ) : !details.data || !profile.data ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          Loading the payment details…
+        </p>
+      ) : (
+        <>
+          <p className="text-sm">
+            Please transfer <strong>{formatCents(order.amountDueCents)}</strong> by{' '}
+            <strong>{formatDate(round.paymentDueOn)}</strong>
+            {order.paymentStatus === 'overdue' && ' (this date has passed)'}.
+          </p>
+          <dl className="space-y-2 text-sm select-text">
+            <Fact label="Account Holder">{details.data.accountHolder}</Fact>
+            <Fact label="IBAN">{formatIban(details.data.iban)}</Fact>
+            <Fact label="Payment Reference">{`${round.paymentCode} ${profile.data.name}`}</Fact>
+          </dl>
+          <p className="text-xs text-muted-foreground">
+            The coach marks your order as paid when the money has arrived.
+          </p>
+        </>
+      )}
+    </Panel>
   )
 }
 

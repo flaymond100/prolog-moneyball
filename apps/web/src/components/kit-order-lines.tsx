@@ -1,4 +1,5 @@
 import { formatCents, legLengthLabel, type KitLine, type KitProduct } from '@/data/kit-order.ts'
+import { cn } from '@/lib/utils.ts'
 
 // A saved kit order, read only (TODO 15.1, KB §12): team kit first, then the
 // extra kit with the prices it was saved at.
@@ -23,7 +24,10 @@ export function KitOrderLines({
         return (
           <li
             key={[line.productId, line.teamKit, line.size, line.legCm].join('|')}
-            className="flex items-baseline justify-between gap-4 py-2"
+            className={cn(
+              'flex items-baseline justify-between gap-4 py-2',
+              line.cancelled && 'text-muted-foreground',
+            )}
           >
             <span>
               {line.quantity} × {product?.name ?? 'Product'}
@@ -34,7 +38,11 @@ export function KitOrderLines({
               </span>
             </span>
             <span className="shrink-0 tabular-nums">
-              {line.teamKit ? 'Team kit' : formatCents(line.quantity * line.unitPriceCents)}
+              {line.cancelled
+                ? 'Cancelled: not enough orders'
+                : line.teamKit
+                  ? 'Team kit'
+                  : formatCents(line.quantity * line.unitPriceCents)}
             </span>
           </li>
         )

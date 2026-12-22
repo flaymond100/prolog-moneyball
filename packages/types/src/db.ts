@@ -871,8 +871,53 @@ export type Database = {
           },
         ]
       }
+      kit_minimum_choices: {
+        Row: {
+          choice: Database['public']['Enums']['kit_minimum_choice']
+          chosen_at: string
+          product_id: string
+          round_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          choice: Database['public']['Enums']['kit_minimum_choice']
+          chosen_at?: string
+          product_id: string
+          round_id: string
+        }
+        Update: {
+          choice?: Database['public']['Enums']['kit_minimum_choice']
+          chosen_at?: string
+          product_id?: string
+          round_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'kit_minimum_choices_product_id_fkey'
+            columns: ['product_id']
+            isOneToOne: false
+            referencedRelation: 'kit_products'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'kit_minimum_choices_round_id_fkey'
+            columns: ['round_id']
+            isOneToOne: false
+            referencedRelation: 'kit_rounds'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'kit_minimum_choices_round_id_fkey'
+            columns: ['round_id']
+            isOneToOne: false
+            referencedRelation: 'v_kit_rounds'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       kit_order_lines: {
         Row: {
+          cancelled: boolean
           id: string
           leg_cm: number
           order_id: string
@@ -884,6 +929,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cancelled?: boolean
           id?: string
           leg_cm?: number
           order_id: string
@@ -894,6 +940,7 @@ export type Database = {
           unit_price_cents: number
         }
         Update: {
+          cancelled?: boolean
           id?: string
           leg_cm?: number
           order_id?: string
@@ -930,6 +977,7 @@ export type Database = {
       kit_orders: {
         Row: {
           id: string
+          paid_amount_cents: number | null
           paid_at: string | null
           paid_by: string | null
           participant_id: string
@@ -938,6 +986,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           id?: string
+          paid_amount_cents?: number | null
           paid_at?: string | null
           paid_by?: string | null
           participant_id: string
@@ -945,6 +994,7 @@ export type Database = {
         }
         Update: {
           id?: string
+          paid_amount_cents?: number | null
           paid_at?: string | null
           paid_by?: string | null
           participant_id?: string
@@ -1108,6 +1158,7 @@ export type Database = {
           id: string
           name: string
           ordered_at: string | null
+          payment_code: string
           payment_days: number
           payment_due_on: string
           updated_at: string
@@ -1120,6 +1171,7 @@ export type Database = {
           id?: string
           name: string
           ordered_at?: string | null
+          payment_code?: string
           payment_days?: number
           payment_due_on?: never
           updated_at?: string
@@ -1131,6 +1183,7 @@ export type Database = {
           id?: string
           name?: string
           ordered_at?: string | null
+          payment_code?: string
           payment_days?: number
           payment_due_on?: never
           updated_at?: string
@@ -2388,6 +2441,8 @@ export type Database = {
       }
       v_kit_product_totals: {
         Row: {
+          cancelled_pieces: number | null
+          choice: Database['public']['Enums']['kit_minimum_choice'] | null
           extra_pieces: number | null
           pieces: number | null
           product_id: string
@@ -2426,6 +2481,7 @@ export type Database = {
           created_at: string
           id: string
           name: string
+          payment_code: string
           payment_days: number
           payment_due_on: string
           status: Database['public']['Enums']['kit_round_status'] | null
@@ -2436,6 +2492,7 @@ export type Database = {
           created_at?: string | null
           id?: string | null
           name?: string | null
+          payment_code?: string | null
           payment_days?: number | null
           payment_due_on?: string | null
           status?: never
@@ -2445,6 +2502,7 @@ export type Database = {
           created_at?: string | null
           id?: string | null
           name?: string | null
+          payment_code?: string | null
           payment_days?: number | null
           payment_due_on?: string | null
           status?: never
@@ -2622,8 +2680,18 @@ export type Database = {
           user_id: string
         }[]
       }
+      choose_kit_minimum: {
+        Args: {
+          p_choice: Database['public']['Enums']['kit_minimum_choice']
+          p_product_id: string
+          p_round_id: string
+        }
+        Returns: undefined
+      }
+      confirm_kit_round: { Args: { p_round_id: string }; Returns: undefined }
       current_athlete_id: { Args: Record<PropertyKey, never>; Returns: string }
       current_kit_round_id: { Args: Record<PropertyKey, never>; Returns: string }
+      drop_settled_kit_choices: { Args: { p_round_id: string }; Returns: undefined }
       durability_candidates: {
         Args: { p_after: string; p_limit: number }
         Returns: {
@@ -2707,6 +2775,10 @@ export type Database = {
       is_strictly_increasing: { Args: { vals: number[] }; Returns: boolean }
       kit_amount_due_cents: { Args: { p_order_id: string }; Returns: number }
       kit_closed_message: { Args: { p_closes_at: string }; Returns: string }
+      kit_coach_round: {
+        Args: { p_round_id: string }
+        Returns: Database['public']['Enums']['kit_round_status']
+      }
       kit_participant_removable: { Args: { p_participant_id: string }; Returns: boolean }
       kit_participants_open: { Args: { p_round_id: string }; Returns: boolean }
       kit_payment_status_on: {
@@ -2719,10 +2791,12 @@ export type Database = {
         }
         Returns: Database['public']['Enums']['kit_payment_status']
       }
+      kit_rider_owes: { Args: { p_round_id: string }; Returns: boolean }
       kit_round_status_at: {
         Args: { p_closes_at: string; p_confirmed_at: string; p_now: string; p_ordered_at: string }
         Returns: Database['public']['Enums']['kit_round_status']
       }
+      mark_kit_round_ordered: { Args: { p_round_id: string }; Returns: undefined }
       my_rider_profile: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2783,13 +2857,17 @@ export type Database = {
       }
       save_kit_order: {
         Args: { p_extra?: Json; p_participant_id?: string; p_team: Json }
-        Returns: string
+        Returns: {
+          order_id: string
+          paid_mark_cleared: boolean
+        }[]
       }
       seed_model_reference: { Args: Record<PropertyKey, never>; Returns: undefined }
       set_kit_closing_time: {
         Args: { p_last_minute: string; p_round_id: string }
         Returns: undefined
       }
+      set_kit_order_paid: { Args: { p_order_id: string; p_paid: boolean }; Returns: undefined }
       staff_cp_estimates: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2871,6 +2949,7 @@ export type Database = {
           wkg: number[]
         }[]
       }
+      sync_kit_cancellations: { Args: { p_round_id: string }; Returns: undefined }
       sync_upsert_activity: { Args: { p_activity: Json; p_intervals: Json }; Returns: undefined }
       website_races: {
         Args: Record<PropertyKey, never>
@@ -2889,6 +2968,10 @@ export type Database = {
           website: string
         }[]
       }
+      write_kit_order: {
+        Args: { p_extra?: Json; p_participant_id?: string; p_team: Json }
+        Returns: string
+      }
     }
     Enums: {
       benchmark_method: 'z_score' | 'anchors'
@@ -2899,6 +2982,7 @@ export type Database = {
       event_kind: 'race' | 'training_camp' | 'meeting' | 'other'
       event_status: 'planned' | 'cancelled'
       evidence_status: 'source' | 'prior'
+      kit_minimum_choice: 'order_anyway' | 'cancel_extra'
       kit_payment_status: 'nothing_to_pay' | 'not_final' | 'to_pay' | 'overdue' | 'paid'
       kit_round_status: 'open' | 'closed' | 'confirmed' | 'ordered'
       lab_test_method: 'inscyd_lab' | 'lab_step_test' | 'inscyd_ppd_field'
@@ -3031,6 +3115,7 @@ export const Constants = {
       event_kind: ['race', 'training_camp', 'meeting', 'other'],
       event_status: ['planned', 'cancelled'],
       evidence_status: ['source', 'prior'],
+      kit_minimum_choice: ['order_anyway', 'cancel_extra'],
       kit_payment_status: ['nothing_to_pay', 'not_final', 'to_pay', 'overdue', 'paid'],
       kit_round_status: ['open', 'closed', 'confirmed', 'ordered'],
       lab_test_method: ['inscyd_lab', 'lab_step_test', 'inscyd_ppd_field'],

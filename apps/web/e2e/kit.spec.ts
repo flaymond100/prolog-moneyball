@@ -46,6 +46,7 @@ test('rider: she orders kit on a phone; a refusal after the deadline is shown', 
           name: 'Kit 2027',
           closes_at: '2026-12-29T23:00:00+00:00',
           payment_due_on: '2027-01-12',
+          payment_code: 'KIT27',
           status: 'open',
         },
       ],
@@ -72,7 +73,7 @@ test('rider: she orders kit on a phone; a refusal after the deadline is shown', 
         : [],
     }),
   )
-  const line = { team_kit: true, leg_cm: 0, quantity: 1, unit_price_cents: 0 }
+  const line = { team_kit: true, leg_cm: 0, quantity: 1, unit_price_cents: 0, cancelled: false }
   await page.route('**/rest/v1/kit_order_lines?**', (route) =>
     route.fulfill({
       json: [
@@ -85,6 +86,7 @@ test('rider: she orders kit on a phone; a refusal after the deadline is shown', 
           leg_cm: 0,
           quantity: 2,
           unit_price_cents: 2550,
+          cancelled: false,
         },
       ],
     }),
@@ -93,7 +95,7 @@ test('rider: she orders kit on a phone; a refusal after the deadline is shown', 
   await page.route('**/rest/v1/rpc/save_kit_order', (route) => {
     if (!closed) {
       saved = true
-      return route.fulfill({ json: 'o1' })
+      return route.fulfill({ json: [{ order_id: 'o1', paid_mark_cleared: false }] })
     }
     return route.fulfill({
       status: 400,
