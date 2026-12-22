@@ -7,7 +7,7 @@ truncate public.athletes, public.sync_runs, public.edit_history cascade;
 delete from auth.users where email in ('coach@example.com', 'viewer@example.com');
 create extension if not exists pgtap with schema extensions;
 
-select plan(31);
+select plan(32);
 
 -- Fixtures (as postgres) ------------------------------------------------------
 
@@ -39,13 +39,27 @@ insert into public.rider_contact (athlete_id, location) values ('i2', 'Halle');
 insert into public.consents (athlete_id, scope, policy_version, granted_at)
 values ('i1', 'cycle_data', 'v1', now() - interval '30 days');
 
+-- A teammate's kit order and the payment details: hidden from Rider One.
+insert into public.kit_rounds (id, name, closes_at)
+values ('10000000-0000-0000-0000-000000000000', 'Test Round', now() + interval '1 day');
+insert into public.kit_payment_details (round_id, account_holder, iban)
+values ('10000000-0000-0000-0000-000000000000', 'Test Team', 'DE00TEST00000000000000');
+insert into public.kit_products (id, name, sizes, price_cents)
+values ('20000000-0000-0000-0000-000000000001', 'Test Jersey', '{S}', 4000);
+insert into public.kit_participants (id, round_id, athlete_id)
+values ('30000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000000', 'i2');
+insert into public.kit_orders (id, participant_id)
+values ('40000000-0000-0000-0000-000000000002', '30000000-0000-0000-0000-000000000002');
+insert into public.kit_order_lines (order_id, product_id, team_kit, size, quantity, unit_price_cents)
+values ('40000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000001', false, 'S', 1, 4000);
+
 insert into public.rider_accounts (user_id, athlete_id, created_by) values
   ('00000000-0000-0000-0000-000000000006', 'i1', '00000000-0000-0000-0000-000000000001'),
   ('00000000-0000-0000-0000-000000000007', 'i2', '00000000-0000-0000-0000-000000000001');
 
 -- Rows the current role sees in every public table and view, and in every
 -- staff function that returns rows. Left out: what riders may read (their
--- account, the calendar), each tested in its own file.
+-- account, the calendar, the kit round and products), each tested in its own file.
 create function public.test_rows_visible()
 returns text[]
 language plpgsql
@@ -58,7 +72,7 @@ begin
   for rel in
     select c.relname from pg_class c join pg_namespace ns on ns.oid = c.relnamespace
      where ns.nspname = 'public' and c.relkind in ('r', 'v', 'm')
-       and c.relname not in ('rider_accounts', 'events', 'event_entries')
+       and c.relname not in ('rider_accounts', 'events', 'event_entries', 'kit_rounds', 'v_kit_rounds', 'kit_products')
      order by c.relname
   loop
     begin
@@ -84,6 +98,8 @@ grant execute on function public.test_rows_visible() to authenticated;
 
 -- The sweep finds data when there is data to find.
 select ok(cardinality(public.test_rows_visible()) >= 10, 'postgres: the sweep sees the fixtures');
+select is((select count(*)::int from unnest(public.test_rows_visible()) seen where seen like '%kit%'), 5,
+  'postgres: and the kit participants, orders, lines, order view and payment details among them');
 
 -- Schema --------------------------------------------------------------------------
 

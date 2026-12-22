@@ -871,6 +871,272 @@ export type Database = {
           },
         ]
       }
+      kit_order_lines: {
+        Row: {
+          id: string
+          leg_cm: number
+          order_id: string
+          product_id: string
+          quantity: number
+          size: string
+          team_kit: boolean
+          unit_price_cents: number
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          leg_cm?: number
+          order_id: string
+          product_id: string
+          quantity: number
+          size: string
+          team_kit: boolean
+          unit_price_cents: number
+        }
+        Update: {
+          id?: string
+          leg_cm?: number
+          order_id?: string
+          product_id?: string
+          quantity?: number
+          size?: string
+          team_kit?: boolean
+          unit_price_cents?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'kit_order_lines_order_id_fkey'
+            columns: ['order_id']
+            isOneToOne: false
+            referencedRelation: 'kit_orders'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'kit_order_lines_order_id_fkey'
+            columns: ['order_id']
+            isOneToOne: false
+            referencedRelation: 'v_kit_orders'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'kit_order_lines_product_id_fkey'
+            columns: ['product_id']
+            isOneToOne: false
+            referencedRelation: 'kit_products'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      kit_orders: {
+        Row: {
+          id: string
+          paid_at: string | null
+          paid_by: string | null
+          participant_id: string
+          saved_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          paid_at?: string | null
+          paid_by?: string | null
+          participant_id: string
+          saved_at?: string
+        }
+        Update: {
+          id?: string
+          paid_at?: string | null
+          paid_by?: string | null
+          participant_id?: string
+          saved_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'kit_orders_participant_id_fkey'
+            columns: ['participant_id']
+            isOneToOne: true
+            referencedRelation: 'kit_participants'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      kit_participants: {
+        Row: {
+          athlete_id: string | null
+          created_at: string
+          id: string
+          person_name: string | null
+          round_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          athlete_id?: string | null
+          created_at?: string
+          id?: string
+          person_name?: string | null
+          round_id: string
+        }
+        Update: {
+          athlete_id?: string | null
+          created_at?: string
+          id?: string
+          person_name?: string | null
+          round_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'kit_participants_athlete_id_fkey'
+            columns: ['athlete_id']
+            isOneToOne: false
+            referencedRelation: 'athletes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'kit_participants_athlete_id_fkey'
+            columns: ['athlete_id']
+            isOneToOne: false
+            referencedRelation: 'v_sync_health'
+            referencedColumns: ['athlete_id']
+          },
+          {
+            foreignKeyName: 'kit_participants_round_id_fkey'
+            columns: ['round_id']
+            isOneToOne: false
+            referencedRelation: 'kit_rounds'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'kit_participants_round_id_fkey'
+            columns: ['round_id']
+            isOneToOne: false
+            referencedRelation: 'v_kit_rounds'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      kit_payment_details: {
+        Row: {
+          account_holder: string
+          iban: string
+          round_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_holder: string
+          iban: string
+          round_id: string
+          updated_at?: string
+        }
+        Update: {
+          account_holder?: string
+          iban?: string
+          round_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'kit_payment_details_round_id_fkey'
+            columns: ['round_id']
+            isOneToOne: true
+            referencedRelation: 'kit_rounds'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'kit_payment_details_round_id_fkey'
+            columns: ['round_id']
+            isOneToOne: true
+            referencedRelation: 'v_kit_rounds'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      kit_products: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string | null
+          id: string
+          leg_length_allowed: boolean
+          min_pieces: number | null
+          name: string
+          price_cents: number
+          product_url: string | null
+          sizes: string[]
+          sort_order: number
+          team_kit: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          id?: string
+          leg_length_allowed?: boolean
+          min_pieces?: number | null
+          name: string
+          price_cents: number
+          product_url?: string | null
+          sizes: string[]
+          sort_order?: number
+          team_kit?: boolean
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          id?: string
+          leg_length_allowed?: boolean
+          min_pieces?: number | null
+          name?: string
+          price_cents?: number
+          product_url?: string | null
+          sizes?: string[]
+          sort_order?: number
+          team_kit?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      kit_rounds: {
+        Row: {
+          closes_at: string
+          confirmed_at: string | null
+          created_at: string
+          id: string
+          name: string
+          ordered_at: string | null
+          payment_days: number
+          payment_due_on: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          closes_at: string
+          confirmed_at?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          ordered_at?: string | null
+          payment_days?: number
+          payment_due_on?: never
+          updated_at?: string
+        }
+        Update: {
+          closes_at?: string
+          confirmed_at?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          ordered_at?: string | null
+          payment_days?: number
+          payment_due_on?: never
+          updated_at?: string
+        }
+        Relationships: []
+      }
       lab_tests: {
         Row: {
           at_w: number | null
@@ -2085,6 +2351,72 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      v_kit_orders: {
+        Row: {
+          amount_due_cents: number | null
+          id: string
+          paid_at: string | null
+          participant_id: string
+          payment_status: Database['public']['Enums']['kit_payment_status'] | null
+          round_id: string
+          saved_at: string
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: 'kit_orders_participant_id_fkey'
+            columns: ['participant_id']
+            isOneToOne: true
+            referencedRelation: 'kit_participants'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'kit_participants_round_id_fkey'
+            columns: ['round_id']
+            isOneToOne: false
+            referencedRelation: 'kit_rounds'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'kit_participants_round_id_fkey'
+            columns: ['round_id']
+            isOneToOne: false
+            referencedRelation: 'v_kit_rounds'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      v_kit_rounds: {
+        Row: {
+          closes_at: string
+          created_at: string
+          id: string
+          name: string
+          payment_days: number
+          payment_due_on: string
+          status: Database['public']['Enums']['kit_round_status'] | null
+        }
+        ComputedFields: never
+        Insert: {
+          closes_at?: string | null
+          created_at?: string | null
+          id?: string | null
+          name?: string | null
+          payment_days?: number | null
+          payment_due_on?: string | null
+          status?: never
+        }
+        Update: {
+          closes_at?: string | null
+          created_at?: string | null
+          id?: string | null
+          name?: string | null
+          payment_days?: number | null
+          payment_due_on?: string | null
+          status?: never
+        }
+        Relationships: []
+      }
       v_power_profile: {
         Row: {
           as_of: string | null
@@ -2257,6 +2589,7 @@ export type Database = {
         }[]
       }
       current_athlete_id: { Args: Record<PropertyKey, never>; Returns: string }
+      current_kit_round_id: { Args: Record<PropertyKey, never>; Returns: string }
       durability_candidates: {
         Args: { p_after: string; p_limit: number }
         Returns: {
@@ -2338,6 +2671,22 @@ export type Database = {
       is_rider: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_strictly_increasing: { Args: { vals: number[] }; Returns: boolean }
+      kit_amount_due_cents: { Args: { p_order_id: string }; Returns: number }
+      kit_closed_message: { Args: { p_closes_at: string }; Returns: string }
+      kit_payment_status_on: {
+        Args: {
+          p_amount_cents: number
+          p_due_on: string
+          p_paid: boolean
+          p_status: Database['public']['Enums']['kit_round_status']
+          p_today: string
+        }
+        Returns: Database['public']['Enums']['kit_payment_status']
+      }
+      kit_round_status_at: {
+        Args: { p_closes_at: string; p_confirmed_at: string; p_now: string; p_ordered_at: string }
+        Returns: Database['public']['Enums']['kit_round_status']
+      }
       my_rider_profile: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2395,6 +2744,10 @@ export type Database = {
           name: string
           user_id: string
         }[]
+      }
+      save_kit_order: {
+        Args: { p_extra?: Json; p_participant_id?: string; p_team: Json }
+        Returns: string
       }
       seed_model_reference: { Args: Record<PropertyKey, never>; Returns: undefined }
       staff_cp_estimates: {
@@ -2506,6 +2859,8 @@ export type Database = {
       event_kind: 'race' | 'training_camp' | 'meeting' | 'other'
       event_status: 'planned' | 'cancelled'
       evidence_status: 'source' | 'prior'
+      kit_payment_status: 'nothing_to_pay' | 'not_final' | 'to_pay' | 'overdue' | 'paid'
+      kit_round_status: 'open' | 'closed' | 'confirmed' | 'ordered'
       lab_test_method: 'inscyd_lab' | 'lab_step_test' | 'inscyd_ppd_field'
       power_curve_window: '42d' | '84d' | 'season'
       power_test_method: 'ftp_20min' | 'cp'
@@ -2636,6 +2991,8 @@ export const Constants = {
       event_kind: ['race', 'training_camp', 'meeting', 'other'],
       event_status: ['planned', 'cancelled'],
       evidence_status: ['source', 'prior'],
+      kit_payment_status: ['nothing_to_pay', 'not_final', 'to_pay', 'overdue', 'paid'],
+      kit_round_status: ['open', 'closed', 'confirmed', 'ordered'],
       lab_test_method: ['inscyd_lab', 'lab_step_test', 'inscyd_ppd_field'],
       power_curve_window: ['42d', '84d', 'season'],
       power_test_method: ['ftp_20min', 'cp'],
