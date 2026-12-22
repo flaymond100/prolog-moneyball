@@ -232,7 +232,7 @@ Magic links are sent through Resend (set up 20 November 2026), not the Supabase 
 
 - **Resend:** domain `prolog-cycling.com`, region Ireland (eu-west-1), API key `supabase-auth` with sending access to that domain only. The key lives only in Supabase's SMTP settings; to rotate it, create a new key in Resend, paste it there, then delete the old one.
 - **DNS (Namecheap):** TXT `resend._domainkey`, CNAME `send` and CNAME `rsend` (values from the Resend domain page). The `@` MX and SPF records belong to Namecheap Private Email (the `@prolog-cycling.com` mailboxes) and stay as they are; `_dmarc` is `p=quarantine`, which Resend passes through DKIM.
-- **Supabase** (Authentication → Emails → SMTP Settings): host `smtp.resend.com`, port 465, user `resend`, sender `no-reply@prolog-cycling.com`. Rate limits: 30 emails an hour, one link per address per minute. The magic-link subject is "Your PROLOG Moneyball Sign-In Link"; the template is edited in Authentication → Emails → Templates (the free plan only allows that while custom SMTP is on).
+- **Supabase** (Authentication → Emails → SMTP Settings): host `smtp.resend.com`, port 465, user `resend`, sender `no-reply@prolog-cycling.com`. Rate limits: 30 emails an hour, one link per address per minute. The magic-link subject is "Your PROLOG Dashboard Sign-In Link"; the template is edited in Authentication → Emails → Templates (the free plan only allows that while custom SMTP is on).
 - **A link does not arrive:** check spam first, then Resend → Emails for the message and its status (delivered, bounced, or missing; missing means Supabase could not reach Resend, usually a wrong key). `auth.users.recovery_sent_at` shows when Supabase last sent a link to an address.
 
 ## 13. Local Development With Synthetic Riders
