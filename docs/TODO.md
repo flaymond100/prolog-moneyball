@@ -192,6 +192,15 @@ Riders sign in to see the team calendar (races, camps, meetings, other events), 
 
 - [x] **14.1 Lab step test method.** A `lab_step_test` method for lab tests, a "blood lactate measured" flag, and LT1, LT2 (W and bpm), MAP and max heart rate with range checks (KB §10). Tests page form, rider lab timeline. AC: pgTAP for ranges and grants; the step test's VO2max is rated. *Status (17 December 2026): done; Greta Roehrs's SCYENCE tests of 10 September and 10 December 2026 entered on live.*
 
+## Phase 15 – Kit Orders (requested by Kosta, 22 December 2026)
+
+Riders order their 2027 team kit and extra kit in the rider portal; the coach checks minimums, exports the supplier order and tracks bank transfers (KB §5, §11, §12; task in `docs/kit-orders-agent-guide.md`, whose section 6 numbers the acceptance tests). **Orders close on 29 December 2026**, so 15.1 comes first and must be live by 24 December. One task = one PR, each stacked on the one before. Prices, bank details and participants never enter the repo.
+
+- [x] **15.0 Knowledge base and TODO.** KB §5, §11 and §12 describe kit orders; the rider portal has four pages; this phase added. AC: docs only.
+- [ ] **15.1 Riders can order.** Migration for round, products, participants and orders, with policies and the save function; `/me/kit` with a tab on desktop and phone; a script that turns the catalogue CSV into SQL outside the repo; runbook. AC: acceptance tests 1 to 12; component tests; a Playwright test at phone width.
+- [ ] **15.2 Coach overview.** Kit page for the coach: who has ordered, pieces and minimums, entering and correcting orders, products, participants, the closing time and both exports. AC: acceptance tests 13 to 16.
+- [ ] **15.3 Confirm and pay.** Minimum decisions, confirming the round, payment details, payment status for riders, marking paid, marking as ordered. AC: acceptance tests 17 to 22.
+
 ## Open items for Kosta
 
 These do not block Phases 0–7; the agent should ask about each one when it reaches the task named.
