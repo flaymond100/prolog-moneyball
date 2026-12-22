@@ -1,6 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { mockKit, myMockParticipant, saveMockOrder } from '@/data/kit-mock.ts'
-import type { KitDraft, KitOrder, KitProduct, KitRound, PaymentDetails } from '@/data/kit-order.ts'
+import {
+  designCaption,
+  type KitDraft,
+  type KitOrder,
+  type KitProduct,
+  type KitRound,
+  type PaymentDetails,
+} from '@/data/kit-order.ts'
 import { supabase } from '@/lib/supabase.ts'
 
 // Kit orders (TODO 15.1, KB §5, §12): reading and saving. RLS gives a rider
@@ -205,6 +212,36 @@ export function usePaymentDetails(roundId: string, enabled = true) {
         .maybeSingle()
       if (error) throw new Error(`payment details: ${error.message}`)
       return data ? { accountHolder: data.account_holder, iban: data.iban } : null
+    },
+  })
+}
+
+export interface KitPicture {
+  caption: string
+  url: string
+}
+
+const DESIGN_URL_SECONDS = 60 * 60
+
+/** Pictures of the kit design, in file name order (runbook §20). */
+export function useKitDesign() {
+  return useQuery({
+    queryKey: ['kit-design'],
+    staleTime: (DESIGN_URL_SECONDS - 10 * 60) * 1000,
+    queryFn: async (): Promise<KitPicture[]> => {
+      if (!supabase) return []
+      const bucket = supabase.storage.from('kit-design')
+      const files = await bucket.list('', { sortBy: { column: 'name', order: 'asc' } })
+      if (files.error) throw new Error(`kit design: ${files.error.message}`)
+      const names = files.data
+        .map((f) => f.name)
+        .filter((name) => /\.(webp|png|jpe?g)$/i.test(name))
+      if (names.length === 0) return []
+      const signed = await bucket.createSignedUrls(names, DESIGN_URL_SECONDS)
+      if (signed.error) throw new Error(`kit design: ${signed.error.message}`)
+      return signed.data.flatMap((s) =>
+        s.path && s.signedUrl ? [{ caption: designCaption(s.path), url: s.signedUrl }] : [],
+      )
     },
   })
 }

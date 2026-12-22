@@ -449,7 +449,13 @@ select coalesce(a.name, p.person_name) as name, u.email is not null as can_sign_
 
 A rider with `can_sign_in` false needs an account first (§18, Rider Access).
 
-**3. Tell the riders** to open <https://app.prolog-cycling.com/> → **Kit**, choose their sizes and press **Save Order**. Only a saved order counts. They can change it until the round closes.
+**3. Upload the design pictures** (optional)
+
+Riders see them under **Kit Design**; without pictures the section is hidden. Keep them in `~/prolog-data/kit-design/`, never in the repo, which is public.
+
+In the Supabase dashboard → **Storage** → **kit-design**, drop the files in, not inside a folder. JPEG, PNG or WebP, up to 2 MB each. The file name sets the order and the caption: `2-bib-shorts.webp` comes second as "Bib Shorts". To replace a picture, delete it and upload the new one.
+
+**4. Tell the riders** to open <https://app.prolog-cycling.com/> → **Kit**, choose their sizes and press **Save Order**. Only a saved order counts. They can change it until the round closes.
 
 **Run the round** (coach, **Kit** in the menu)
 

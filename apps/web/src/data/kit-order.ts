@@ -217,3 +217,13 @@ export function pricesChanged(order: KitOrder | null, products: readonly KitProd
     (l) => !l.teamKit && price.has(l.productId) && price.get(l.productId) !== l.unitPriceCents,
   )
 }
+
+/** A design picture's caption from its file name: "2-bib-shorts.webp" is "Bib Shorts". */
+export function designCaption(fileName: string): string {
+  return fileName
+    .replace(/\.\w+$/, '')
+    .replace(/^\d+-/, '')
+    .split('-')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ')
+}

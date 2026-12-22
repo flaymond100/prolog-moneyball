@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   closedMessage,
   deadlineLabel,
+  designCaption,
   draftFrom,
   draftProblem,
   draftTotalCents,
@@ -62,6 +63,11 @@ const order = (...lines: KitLine[]): KitOrder => ({
 })
 
 describe('kit order rules', () => {
+  it('names a design picture after its file', () => {
+    expect(designCaption('2-bib-shorts.webp')).toBe('Bib Shorts')
+    expect(designCaption('helmet.png')).toBe('Helmet')
+  })
+
   it('shows cents as euros and the deadline in Leipzig time', () => {
     expect(formatCents(4000)).toBe('€40.00')
     expect(formatCents(10550)).toBe('€105.50')
