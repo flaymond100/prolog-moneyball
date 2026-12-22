@@ -12,6 +12,7 @@ import {
   type KitRound,
 } from '@/data/kit-order.ts'
 import {
+  useKitDesign,
   useKitProducts,
   useKitRound,
   useMyKit,
@@ -92,6 +93,8 @@ function MyOrder({
         )}
       </div>
 
+      <DesignPreview />
+
       <Panel title="Your Order">
         {order ? (
           <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
@@ -129,6 +132,41 @@ function MyOrder({
           <p className="text-sm">The kit list is not ready yet. Try again later.</p>
         ))}
     </>
+  )
+}
+
+/** Pictures only: without them, or if they fail to load, she can still order. */
+function DesignPreview() {
+  const design = useKitDesign()
+  if (!design.data?.length) return null
+  return (
+    <Panel title="Kit Design">
+      <p className="text-sm text-muted-foreground">
+        This is the design in general. The cut and details of the products you order can differ. Tap
+        a picture to enlarge it.
+      </p>
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {design.data.map((picture) => (
+          <li key={picture.caption}>
+            <a
+              href={picture.url}
+              target="_blank"
+              rel="noreferrer"
+              className="block space-y-1 text-center text-xs text-muted-foreground"
+            >
+              {/* The drawings have a white background in both themes. */}
+              <img
+                src={picture.url}
+                alt=""
+                className="aspect-[3/2] w-full rounded-lg border bg-white object-contain"
+              />
+              {picture.caption}
+              <span className="sr-only"> design (opens in a new tab)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Panel>
   )
 }
 

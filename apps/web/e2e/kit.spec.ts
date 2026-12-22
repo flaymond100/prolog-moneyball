@@ -56,6 +56,25 @@ test('rider: she orders kit on a phone; a refusal after the deadline is shown', 
   await page.route('**/rest/v1/kit_participants?**', (route) =>
     route.fulfill({ json: [{ id: 'p1' }] }),
   )
+  // Two design pictures, from the private bucket.
+  await page.route('**/storage/v1/object/list/kit-design', (route) =>
+    route.fulfill({ json: [{ name: '1-jersey.webp' }, { name: '2-bib-shorts.webp' }] }),
+  )
+  await page.route('**/storage/v1/object/sign/kit-design', (route) =>
+    route.fulfill({
+      json: ['1-jersey.webp', '2-bib-shorts.webp'].map((path) => ({
+        path,
+        error: null,
+        signedURL: `/object/sign/kit-design/${path}?token=t`,
+      })),
+    }),
+  )
+  await page.route('**/storage/v1/object/sign/kit-design/*', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="3" height="2"/>',
+    }),
+  )
   // What the server holds once she has saved.
   let saved = false
   await page.route('**/rest/v1/v_kit_orders?**', (route) =>
@@ -111,6 +130,9 @@ test('rider: she orders kit on a phone; a refusal after the deadline is shown', 
   await tabs.getByRole('link', { name: 'Kit' }).click()
   await expect(page.getByRole('heading', { name: 'Kit 2027', level: 1 })).toBeVisible()
   await expect(tabs.getByRole('link')).toHaveCount(4)
+
+  const design = page.getByRole('region', { name: 'Kit Design' })
+  await expect(design.getByRole('link')).toHaveText([/^Jersey/, /^Bib Shorts/])
 
   await page.getByLabel('Size of Reactive Jersey', { exact: true }).selectOption('S')
   await page.getByLabel('Size of X Print Bib Shorts', { exact: true }).selectOption('XS')
