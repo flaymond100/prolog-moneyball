@@ -258,7 +258,7 @@ export function KitOrderForm({
 
       <Panel title="Extra Kit">
         <p className="text-sm text-muted-foreground">
-          Optional. You pay for extra kit by bank transfer after orders close.
+          Optional. Extra kit is paid by bank transfer after orders close.
         </p>
         <ul className="divide-y">
           {extra.map((product) => (

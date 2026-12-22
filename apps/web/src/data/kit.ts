@@ -124,18 +124,24 @@ export function useMyKit(roundId: string | undefined) {
 }
 
 /** The database's own sentences for a refusal; anything else gets a lead-in. */
-function saveError(error: { code?: string; message: string }): Error {
+export function kitError(error: { code?: string; message: string }): Error {
   return new Error(
     error.code === 'P0001' || error.code === '42501'
       ? error.message
-      : `The order could not be saved: ${error.message}`,
+      : `This could not be saved: ${error.message}`,
   )
 }
 
-async function saveOrder(draft: KitDraft): Promise<void> {
+export interface SaveKitOrderArgs {
+  draft: KitDraft
+  /** Whose order the coach saves; a rider saves her own. */
+  participantId?: string
+}
+
+async function saveOrder({ draft, participantId }: SaveKitOrderArgs): Promise<void> {
   const team = Object.entries(draft.team).map(([productId, t]) => ({ productId, ...t }))
   if (!supabase) {
-    const id = myMockParticipant()?.id
+    const id = participantId ?? myMockParticipant()?.id
     if (!id) throw new Error('You are not part of this kit order. Ask the coach.')
     saveMockOrder(id, [
       ...team.map((t) => ({ ...t, teamKit: true, quantity: 1 })),
@@ -158,8 +164,9 @@ async function saveOrder(draft: KitDraft): Promise<void> {
       leg_cm: l.legCm,
       quantity: l.quantity,
     })),
+    p_participant_id: participantId,
   })
-  if (error) throw saveError(error)
+  if (error) throw kitError(error)
 }
 
 export function useSaveKitOrder() {

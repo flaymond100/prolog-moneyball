@@ -28,6 +28,7 @@ import {
 } from '@/pages/me/routes.tsx'
 import { FormPage } from '@/pages/form.tsx'
 import { GuidePage } from '@/pages/guide.tsx'
+import { KitOrderRoute, KitRoute } from '@/pages/kit/routes.tsx'
 import { LivePage } from '@/pages/live.tsx'
 import { PalettePage } from '@/pages/dev/palette.tsx'
 import { NotFoundPage } from '@/pages/not-found.tsx'
@@ -161,6 +162,25 @@ const editEventRoute = createRoute({
   component: EditEventRoute,
 })
 
+// Kit orders for the coach (TODO 15.2, KB §12). Not in the public demo.
+const kitRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/kit',
+  beforeLoad: () => {
+    notInDemo()
+  },
+  component: KitRoute,
+})
+
+const kitOrderRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/kit/orders/$participantId',
+  beforeLoad: () => {
+    notInDemo()
+  },
+  component: KitOrderRoute,
+})
+
 // The rider portal (TODO 13.5, KB §12). AuthGate shows these to riders only
 // and sends riders anywhere else back here, to her dashboard (13.12).
 const meRoute = createRoute({
@@ -283,6 +303,8 @@ const routeTree = rootRoute.addChildren([
     calendarRoute.addChildren([eventRoute]),
     newEventRoute,
     editEventRoute,
+    kitRoute,
+    kitOrderRoute,
     settingsRoute,
     rosterRoute,
     liveRoute,

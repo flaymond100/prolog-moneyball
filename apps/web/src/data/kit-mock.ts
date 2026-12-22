@@ -1,20 +1,15 @@
 import type { KitLine, KitOrder, KitProduct, KitRound } from '@/data/kit-order.ts'
+import type { KitParticipant } from '@/data/kit-overview.ts'
 import { MOCK_RIDERS } from '@/data/mock/riders.ts'
 
 // Kit orders without Supabase (dev build, unit tests): one round in memory for
 // the session. Every price is invented. The rules live in the database; this
 // only stores what the form sends.
 
-export interface MockParticipant {
-  id: string
-  athleteId: string | null
-  name: string
-}
-
 export interface MockKit {
   round: KitRound
   products: KitProduct[]
-  participants: MockParticipant[]
+  participants: KitParticipant[]
   orders: KitOrder[]
 }
 
@@ -85,7 +80,7 @@ export function resetMockKit(changes: Partial<MockKit> = {}) {
 }
 
 /** The signed-in mock rider: the first one. */
-export function myMockParticipant(): MockParticipant | undefined {
+export function myMockParticipant(): KitParticipant | undefined {
   return mockKit.participants.find((p) => p.athleteId === MOCK_RIDERS[0]?.id)
 }
 

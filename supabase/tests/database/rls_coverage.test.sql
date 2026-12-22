@@ -20,7 +20,7 @@ select tables_are('public', array[
   'saved_filters', 'saved_layouts', 'staff', 'sync_runs', 'wellness'
 ], 'public tables are exactly the known set; add a new table here with its tests');
 
-select views_are('public', array['v_body_mass', 'v_cp_estimates', 'v_durability', 'v_eftp_weekly', 'v_kit_orders', 'v_kit_rounds', 'v_power_profile', 'v_power_tests', 'v_roster', 'v_sync_health', 'v_sync_last_run'], 'public views are exactly the known set');
+select views_are('public', array['v_body_mass', 'v_cp_estimates', 'v_durability', 'v_eftp_weekly', 'v_kit_orders', 'v_kit_product_totals', 'v_kit_rounds', 'v_power_profile', 'v_power_tests', 'v_roster', 'v_sync_health', 'v_sync_last_run'], 'public views are exactly the known set');
 
 select is_empty(
   $$select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -62,9 +62,13 @@ select policies_are('public', 'events', array[
 select policies_are('public', 'forecasts', array['Staff read forecasts']);
 select policies_are('public', 'kit_order_lines', array['Coach reads kit order lines', 'Riders read their own kit order lines']);
 select policies_are('public', 'kit_orders', array['Coach reads kit orders', 'Riders read their own kit order']);
-select policies_are('public', 'kit_participants', array['Coach reads kit participants', 'Riders read their own kit participation']);
+select policies_are('public', 'kit_participants', array[
+  'Coach reads kit participants', 'Coach adds kit participants', 'Coach removes kit participants without an order',
+  'Riders read their own kit participation']);
 select policies_are('public', 'kit_payment_details', array['Coach reads kit payment details']);
-select policies_are('public', 'kit_products', array['Coach reads kit products', 'Riders read active kit products and their own']);
+select policies_are('public', 'kit_products', array[
+  'Coach reads kit products', 'Coach adds kit products', 'Coach updates kit products',
+  'Riders read active kit products and their own']);
 select policies_are('public', 'kit_rounds', array['Coach reads kit rounds', 'Riders read kit rounds']);
 select policies_are('public', 'lab_tests', array[
   'Coach, analyst and medical read lab tests', 'Coach inserts lab tests',
