@@ -13,6 +13,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
+  Shirt,
   Users,
   type LucideIcon,
 } from 'lucide-react'
@@ -41,6 +42,7 @@ interface NavItem {
     | '/scatter'
     | '/tests'
     | '/calendar'
+    | '/kit'
     | '/settings'
     | '/roster'
     | '/live'
@@ -48,10 +50,12 @@ interface NavItem {
     | '/docs'
   label: string
   icon: LucideIcon
+  /** Shown to the coach only. */
+  coachOnly?: boolean
 }
 
-// The public demo leaves out the Metrics Guide and, for now, the Calendar.
-const DEMO_HIDDEN: ReadonlySet<NavItem['to']> = new Set(['/guide', '/calendar'])
+// The public demo leaves out the Metrics Guide and, for now, the Calendar and Kit.
+const DEMO_HIDDEN: ReadonlySet<NavItem['to']> = new Set(['/guide', '/calendar', '/kit'])
 
 // Navigation order from KB §12.
 const ALL_NAV: readonly NavItem[] = [
@@ -61,6 +65,7 @@ const ALL_NAV: readonly NavItem[] = [
   { to: '/scatter', label: 'Scatter', icon: ChartScatter },
   { to: '/tests', label: 'Tests', icon: FlaskConical },
   { to: '/calendar', label: 'Calendar', icon: CalendarDays },
+  { to: '/kit', label: 'Kit', icon: Shirt, coachOnly: true },
   { to: '/settings', label: 'Settings', icon: Settings },
   // Signed riders with their reported numbers, until they sync from intervals.icu.
   { to: '/roster', label: 'Roster 2027', icon: ClipboardList },
@@ -113,26 +118,28 @@ export function AppShell() {
           Views
         </p>
         <ul className={cn('space-y-1', collapsed ? 'px-2' : 'px-3')}>
-          {NAV.map(({ to, label, icon: Icon }) => (
-            <li key={to}>
-              <Link
-                to={to}
-                // Collapsed: icon only, the label stays for screen readers and as a tooltip.
-                title={collapsed ? label : undefined}
-                className={cn(
-                  'flex items-center gap-3 rounded-lg py-2 text-sm font-medium transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-                  collapsed ? 'justify-center px-0' : 'px-3',
-                )}
-                activeProps={{
-                  className:
-                    'bg-sidebar-primary text-sidebar-primary-foreground shadow-sm hover:bg-sidebar-primary hover:text-sidebar-primary-foreground',
-                }}
-              >
-                <Icon className="size-4 shrink-0" aria-hidden="true" />
-                <span className={cn('whitespace-nowrap', collapsed && 'sr-only')}>{label}</span>
-              </Link>
-            </li>
-          ))}
+          {NAV.filter((item) => !item.coachOnly || role === 'coach').map(
+            ({ to, label, icon: Icon }) => (
+              <li key={to}>
+                <Link
+                  to={to}
+                  // Collapsed: icon only, the label stays for screen readers and as a tooltip.
+                  title={collapsed ? label : undefined}
+                  className={cn(
+                    'flex items-center gap-3 rounded-lg py-2 text-sm font-medium transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+                    collapsed ? 'justify-center px-0' : 'px-3',
+                  )}
+                  activeProps={{
+                    className:
+                      'bg-sidebar-primary text-sidebar-primary-foreground shadow-sm hover:bg-sidebar-primary hover:text-sidebar-primary-foreground',
+                  }}
+                >
+                  <Icon className="size-4 shrink-0" aria-hidden="true" />
+                  <span className={cn('whitespace-nowrap', collapsed && 'sr-only')}>{label}</span>
+                </Link>
+              </li>
+            ),
+          )}
         </ul>
         <div
           className={cn('mt-auto border-t border-sidebar-border py-3', collapsed ? 'px-2' : 'px-3')}

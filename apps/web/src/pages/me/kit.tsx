@@ -109,7 +109,7 @@ function MyOrder({
             justSaved={save.isSuccess}
             error={save.error?.message}
             onSave={(draft) => {
-              save.mutate(draft)
+              save.mutate({ draft })
             }}
           />
         ) : (

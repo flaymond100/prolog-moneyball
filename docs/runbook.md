@@ -450,3 +450,12 @@ select coalesce(a.name, p.person_name) as name, u.email is not null as can_sign_
 A rider with `can_sign_in` false needs an account first (§18, Rider Access).
 
 **3. Tell the riders** to open <https://app.prolog-cycling.com/> → **Kit**, choose their sizes and press **Save Order**. Only a saved order counts. They can change it until the round closes.
+
+**Run the round** (coach, **Kit** in the menu)
+
+- **Orders:** who has ordered and who is missing, amount due and payment status. **Enter** or **Edit** saves an order for anyone, with or without a login, until the kit is ordered from the suppliers. Saving an order again uses today's prices.
+- **Participants:** add riders, or people without a login by name. Someone with a saved order cannot be removed.
+- **Pieces:** per product, size and leg length, with the minimum check ("Short by 2").
+- **Products:** prices, sizes, links, minimums and position. Untick **Active** to take a product off the list; orders that have it keep it. You can edit here instead of loading the CSV again.
+- **Deadline:** move the last minute to order (Leipzig time). The payment due date moves with it. A later time reopens a closed round.
+- **Supplier Export** (from closed): product, size, leg length and pieces, with no names or prices. **Packing List:** who gets what.

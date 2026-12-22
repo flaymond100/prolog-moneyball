@@ -98,8 +98,8 @@ grant execute on function public.test_rows_visible() to authenticated;
 
 -- The sweep finds data when there is data to find.
 select ok(cardinality(public.test_rows_visible()) >= 10, 'postgres: the sweep sees the fixtures');
-select is((select count(*)::int from unnest(public.test_rows_visible()) seen where seen like '%kit%'), 5,
-  'postgres: and the kit participants, orders, lines, order view and payment details among them');
+select is((select count(*)::int from unnest(public.test_rows_visible()) seen where seen like '%kit%'), 6,
+  'postgres: and the kit participants, orders, lines, both order views and payment details among them');
 
 -- Schema --------------------------------------------------------------------------
 
