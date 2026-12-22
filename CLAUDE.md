@@ -4,7 +4,7 @@ Guidance for Claude Code (and other agents) working in this repository.
 
 ## Purpose
 
-PROLOG Moneyball is a staff dashboard for PROLOG Cycling Team (a women's road team near Leipzig, launching in the 2027 season). Staff use it to evaluate and compare riders in the style of a Football Manager scouting tool: rider profile, compare, form and readiness, and development (Current Ability / Potential Ability). Riders get a small portal: a season dashboard, the team calendar and their own basic profile.
+PROLOG Moneyball is a staff dashboard for PROLOG Cycling Team (a women's road team near Leipzig, launching in the 2027 season). Staff use it to evaluate and compare riders in the style of a Football Manager scouting tool: rider profile, compare, form and readiness, and development (Current Ability / Potential Ability). Riders get a small portal: a season dashboard, the team calendar, their kit order and their own basic profile.
 
 **Read [`docs/knowledge-base.md`](docs/knowledge-base.md) before starting each phase.** It is the source of truth for domain rules, formulas, priors, data sources and privacy constraints. Work is tracked in [`docs/TODO.md`](docs/TODO.md). If a task and the knowledge base disagree, the knowledge base wins — stop and ask Kosta.
 
@@ -60,8 +60,9 @@ Supabase commands (from Phase 2): `supabase start`, `supabase db diff`, `supabas
 - **British spelling in UI copy** (organisation, colour, analyse, programme, normalise). Title Case for headings, buttons and navigation labels; sentence case for body text. Dates as 19 October 2026.
 - **Privacy:** cycle data and medical markers are `medical`-only with active consent and never appear in squad tables, scatter, compare or exports (knowledge base §11).
 - **Body weight:** kg and body fat are coach/medical only (KB §11). Client roles get column-level grants on `athletes`, `activities`, `activity_intervals`, `wellness`, `power_curves`, `activity_power_curves`, `planned_events` and `lab_tests` that exclude kg, body fat and `raw`, so never `select *` (or `return=representation`) on them; coach and medical read kg from `v_body_mass`. A new column on these tables needs its own `grant select (col)` in the same migration.
+- **Kit orders:** prices, bank details and participants never enter the repo (it is public); `seed.sql` and tests use invented prices.
 - **Workflow:** one TODO task = one branch and one PR. A task is done only when its acceptance criteria pass and CI is green. Ask before anything that touches the remote database outside a migration, rotates secrets or deletes data.
 - **shadcn/ui on React 18:** add components with `pnpm dlx shadcn@latest add <name>` from `apps/web`. Current shadcn templates assume React 19 (`ref` as a prop). Wrap a component in `React.forwardRef` when it is used as a Radix `asChild` target (e.g. a Button inside a TooltipTrigger). Check the generated `cn` import points at `@/lib/utils`.
 - **Rating colours:** use `RatingChip` and the `--rating-band-*` tokens. Never hard-code band colours. The colour-blind-safe palette is switched with `data-palette="colour-blind"` on any ancestor.
 - **Out of v1:** Banister impulse-response model, recruitment UI, rider access to performance data. Keep schema and scoring recruitment-ready (`cohort`, `data_source`, scoring on plain arrays).
-- **Riders** sign in to the rider portal only (KB §12): Dashboard, Calendar and My Profile. They are not staff, so `is_staff()` policies already shut them out; give them access only through rider policies with pgTAP tests, never by widening a staff policy.
+- **Riders** sign in to the rider portal only (KB §12): Dashboard, Calendar, Kit and My Profile. They are not staff, so `is_staff()` policies already shut them out; give them access only through rider policies with pgTAP tests, never by widening a staff policy.

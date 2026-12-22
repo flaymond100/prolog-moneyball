@@ -20,7 +20,7 @@ PROLOG Cycling Team is a women's road team near Leipzig, launching in the 2027 s
 | --- | --- |
 | Squad | 12 female riders, aged 18–32, average FTP about 4.1 W/kg |
 | Employment | Riders are employed by PROLOG (affects privacy, section 11) |
-| Users | Staff (coach, analyst, medical, viewer) and riders. Riders sign in to the rider portal only: their own basic profile and the team calendar, no performance data (agreed with Kosta, 17 December 2026) |
+| Users | Staff (coach, analyst, medical, viewer) and riders. Riders sign in to the rider portal only: their own basic profile, the team calendar and their kit order, no performance data (agreed with Kosta, 17 and 22 December 2026) |
 | Coaching tools | Planning in TrainingPeaks; data for the dashboard from intervals.icu |
 | Lab data | INSCYD only (lab and field tests), entered manually |
 
@@ -159,6 +159,11 @@ Rules for this pattern:
 | `event_entries` | new | (`event_id`, `athlete_id`) | who is going; the rider's own comment (e.g. a free seat in her car) |
 | `event_changes` | new | id | calendar email queue: each create, key-detail edit and delete of a team event, with the key details before and after, who made it, when, and when its email went out (section 12) |
 | `notification_preferences` | new | `user_id` | per login: whether calendar change emails are on (default on) |
+| `kit_rounds` | new | id | one kit order round ("Kit 2027"): closing time, payment due date, when it was confirmed and ordered; its status follows from these (section 12) |
+| `kit_payment_details` | new | `round_id` | account holder and IBAN, entered by the coach |
+| `kit_products` | new | id | name, short description, sizes, price in cents, minimum pieces, product link, leg length allowed, team kit item, active, sort order. No supplier purchase prices |
+| `kit_participants` | new | id | who takes part in a round: a rider linked to `athletes`, or a person entered by name only |
+| `kit_orders`, `kit_order_lines` | new | id; one order per participant per round | team kit and extra lines: product, size, leg length, quantity and the unit price in cents at the time of saving; who marked the order paid, and when |
 
 **RLS**
 
@@ -176,6 +181,19 @@ Rules for this pattern:
 - Teammates see each other's name and avatar only; location is visible to the rider and staff.
 - `events`, descriptions and logistics: `coach` writes, all staff read. The coach can add or remove any rider's entry at any time, and edit, delete or make a team event of any athlete event. Only team events can be mandatory or on the website (check constraints); `event_proposers()` gives staff and riders the proposer's name.
 - Public website: anyone, signed in or not, reads `website_races()`, a security-definer function that returns only events ticked "Show on website" and not cancelled, with public fields only (title, dates, location, country, race category, race website, web address, type, facts, text). `events` itself stays closed to anon (agreed with Kosta, 18 December 2026).
+- Kit orders (agreed with Kosta, 22 December 2026) follow the pattern of `event_entries`; no staff policy is widened:
+
+  | Action | Rider | Coach | Analyst, medical, viewer | Signed out |
+  | --- | --- | --- | --- | --- |
+  | See active products and prices | yes | yes | no | no |
+  | See and save an order | her own only | anyone's | no | no |
+  | See teammates' orders, sizes or payments | no | yes | no | no |
+  | See payment details | hers, once confirmed with an amount due | yes | no | no |
+  | Manage products, participants and the round | no | yes | no | no |
+  | Mark paid, cancel extra pieces, export | no | yes | no | no |
+
+  Riders get no direct write access to order lines or prices. They save through one database function that checks the round, participant, products, sizes and quantities, sets the prices, and replaces the order in one transaction.
+- Prices, bank details and participants are data in the live database only: never in the repo, which is public. `seed.sql` holds invented prices.
 - Avatars: a private storage bucket, one folder per rider; she writes her own, staff and riders read.
 - Every policy has a pgTAP test.
 
@@ -469,6 +487,7 @@ Riders are PROLOG employees, so training and performance data are processed on t
 | Lab tests | INSCYD and step test results | Employment basis | coach, medical, analyst |
 | Rider portal | location, avatar, event sign-ups and comments | Employment basis; avatar voluntary; Art. 13 notice | the rider and staff; teammates see name, avatar, sign-ups and comments |
 | Public race calendar | events ticked for the website: title, dates, place, category, race website, type, facts, text; no personal data | Public by choice of the coach | anyone (`website_races()`, read by prolog-cycling.com) |
+| Kit orders | sizes, extra kit, amount due, payment status; the team's account holder and IBAN | Employment basis for team kit, purchase contract for extra kit (to confirm); Art. 13 notice | the rider herself and the coach only; no other staff role, no teammates. The supplier export has no names and no prices |
 | Calendar emails | each login's email address and email switch; event details already visible in the calendar | Employment basis; Resend (EU region) as processor, already used for sign-in links | the person themselves; addresses only on the server, one email per person, never shared with others |
 
 **Controls the app must have**
@@ -490,7 +509,7 @@ Riders are PROLOG employees, so training and performance data are processed on t
 
 ## 12. Views (Football Manager concepts translated)
 
-The app copies the information architecture of the FM scouting tool — profile, compare, filter, scatter, table — with cycling attributes in place of football ones. Navigation: Squad, Form, Compare, Scatter, Tests, Calendar, Settings.
+The app copies the information architecture of the FM scouting tool — profile, compare, filter, scatter, table — with cycling attributes in place of football ones. Navigation: Squad, Form, Compare, Scatter, Tests, Calendar, Kit (coach only), Settings.
 
 | FM concept | Cycling view | Must have |
 | --- | --- | --- |
@@ -502,14 +521,16 @@ The app copies the information architecture of the FM scouting tool — profile,
 | — | **Form board** | One card per rider: TSB, readiness light with reasons, ln rMSSD band chart, eFTP sparkline, next race with projected TSB |
 | — | **Tests** | Entry forms, per-rider timeline, slope charts, delta table, VO2max × VLamax quadrant |
 | — | **Calendar** | Team events (races, training camps, meetings, other) as a list by month, upcoming first, filterable by kind. Each event has a detail page, which opens as a glass panel sliding in from the left over the calendar, keeping its own link (Kosta, 18 December 2026): kind, title, date, place, race category, the description, who is going with each rider's comment, and the logistics sections (hotel, arrival and departure, schedule, other information). The page follows the calendar's rows (Kosta, 22 December 2026): the date tile, the name and "Mandatory · Bundesliga race" at the top, then one panel with the description, logistics and who is going; a rider's own sign-up comes first. The coach creates and edits events, chooses whether riders sign up (on by default for races and camps), and adds or removes riders. Descriptions and logistics are plain text with line breaks and clickable links (requested by Kosta, 17 December 2026). The coach ticks "Show on the public website" per event and writes its website text there; prolog-cycling.com reads those events live (18 December 2026). The coach ticks "Mandatory for the team" on team events. **Season strip layout** (variant C, agreed with Kosta, 21 December 2026; replaces the quick views, amber cards and tags of 18 December): the title "Calendar {year}" with an Upcoming/Past switch; a 12-month strip with one dot per event (amber mandatory, violet optional; four dots, then "+n"), where a month filters the list and a second click clears it; then filters that combine, each with a count that applies every other filter: Mandatory, one per series (the race category, taken from the events), Rider-Organised, Going (rider portal only) and a kind menu when there is more than one kind. Filters of different kinds combine with AND, series with OR. Clear resets every filter but Upcoming/Past. The list covers one year (Upcoming opens on the year with the most upcoming events, the earlier on a tie; Past on the most recent year), with buttons to step to other years that have events; events sit under the month they start in, upcoming soonest first, past most recent first, on one panel. Each row has a date tile (amber when mandatory), the name, "Mandatory · Bundesliga race" (the word always in the row), the place and "n going"; in the rider portal a Join / Going button signs her up or withdraws her without opening the event. The tab, year and filters are kept in the URL (`apps/web/src/data/calendar-filters.ts`) |
+| — | **Kit** (coach only) | The kit order round: who has ordered, pieces per product with the minimum check, money, entering and correcting orders, products, participants, the closing time, and the supplier and packing exports (rules under Kit orders below) |
 | — | **Settings** | Rider profiles, benchmark set, CA weights, PA priors (coach only), consents (medical only), typical error per lab metric, sync health; Rider Access (coach only): invite a rider by email, see who has signed in, revoke access |
 | — | **Metrics Guide** | What each metric means and how it is calculated (sections 4, 6–10), with the benchmark points, CA weights and priors read from the seed tables; PA priors shown to the coach only (requested by Kosta, 30 November 2026) |
 
-**Rider portal** (agreed with Kosta, 17 December 2026). A rider who signs in sees only three pages, built for a phone first, and starts on her Dashboard. On a wider screen the portal is laid out like the staff app: a collapsible menu on the left (Dashboard, Calendar, My Profile), a top bar with the Dark Mode button, her avatar (a link to My Profile) and Sign Out, and the page at about 80% of the width; on a phone the three views sit as tabs at the bottom (agreed with Kosta, 18 December 2026):
+**Rider portal** (agreed with Kosta, 17 December 2026). A rider who signs in sees only four pages (Dashboard, Calendar, Kit, My Profile), built for a phone first, and starts on her Dashboard. On a wider screen the portal is laid out like the staff app: a collapsible menu on the left (Dashboard, Calendar, Kit, My Profile), a top bar with the Dark Mode button, her avatar (a link to My Profile) and Sign Out, and the page at about 80% of the width; on a phone the four views sit as tabs at the bottom (agreed with Kosta, 18 December 2026):
 
 - **Dashboard** (Kosta, 22 December 2026): a greeting, the days to her next race, a quote of the day (200 sports quotes in `apps/web/src/data/quotes.json`, one a day, the same for every rider), her season on one timeline (the races she is signed up for, team camps and meetings, and the days between her races), and the races she could still join, mandatory first, with Sign Up. She can withdraw from a race there too, under the Calendar's rules. From 18 December it shows the coming season. The season is a 3D road through a contour-line landscape (three.js; Kosta, 22 December 2026): distance along it is time, true to scale, each event is a light on its date with a label on a pole (amber mandatory, violet optional), a camp also lights the days it covers, and a small rider stands at today. Clicking a light, pole or label shows the event in the card at the bottom, whose Open Event button leads to its page; the arrows step from event to event. She zooms with the buttons, a double click, a pinch or Ctrl/⌘ + scroll, and drags to move along. Without WebGL she gets the list below. Under 960 px of content width the timeline runs from top to bottom.
 - **Calendar:** the same events, detail pages and logistics as staff see. On events that take sign-ups she signs up with one tap, with no approval step, and can withdraw until the event's start date. She can add a short comment to her own entry, e.g. "1 free seat in my car from Leipzig".
 - **Athlete events** (agreed with Kosta, 18 December 2026): she can propose her own event (Propose Event), so the squad organises itself in the one calendar. It is shown as "Rider-organised by" with her name, she is signed up for it, teammates sign up and comment as usual, and she edits or deletes it. It is never mandatory or on the website. When enough riders are interested, the coach can make it a team event (Make Team Event); its sign-ups stay and she can no longer edit it.
+- **Kit** (agreed with Kosta, 22 December 2026): she chooses her team kit sizes, orders extra kit, and sees her total, the deadline and, once the round is confirmed, how to pay (Kit orders below).
 - **My Profile:** her name and date of birth (read only), and her location and avatar, which she edits. Instagram was removed (Kosta, 18 December 2026).
 
 No ratings, CA/PA, tests, training data, notes or other staff pages. Riders get accounts only by the coach's invite; sign-ups stay off. The public demo comes later.
@@ -527,6 +548,32 @@ No ratings, CA/PA, tests, training data, notes or other staff pages. Riders get 
   - The person who made the change gets no email.
 - **Switch:** each person can switch the emails off (Email Me Calendar Changes: My Profile for riders, Settings for staff). Changes to mandatory events, mandatory before or after the change, reach everyone even with the switch off.
 - **Sending:** through Resend from no-reply@prolog-cycling.com, one email per person so addresses are never shared, with a link to the event (or to the calendar for a deleted event). Resend's free plan allows 100 emails a day; a change that cannot be sent waits for the next run.
+
+**Kit orders** (agreed with Kosta, 22 December 2026; full task in `docs/kit-orders-agent-guide.md`). Rules marked *default* are not confirmed by Kosta yet: they are built as written, and dates, prices and minimums are data, so a change needs no code.
+
+- **Round.** All orders belong to one round, "Kit 2027". Its status moves forward only: open → closed → confirmed → ordered.
+  - *Open:* riders create and change their orders.
+  - *Closed:* starts by itself when the closing time passes, compared with the server clock on every write. Orders close on 29 December 2026 at 23:59 Leipzig time (the time is a *default*).
+  - *Confirmed:* the coach has checked the minimums. Totals are final and payment details appear.
+  - *Ordered:* the coach has placed the order with the suppliers. Only the payment status still changes.
+  - The coach can move the closing time while the round is open or closed; moving a closed round to a later time reopens it.
+- **Products.** Prices are fixed per piece, entered by the coach, and exactly what the rider pays: the app adds nothing and shows no VAT line. Money is whole cents, shown as €40.00. An inactive product cannot be added; orders that already contain it keep it. Supplier purchase prices are never stored.
+- **Participants.** The coach decides who takes part (14 people); not every athlete does. A participant is a rider, or a person entered by name only. Anyone else sees "You are not part of this kit order. Ask the coach." The coach enters orders for people without a login, and can enter or correct any order until the round is ordered.
+- **An order.** One per participant per round, in two parts:
+  - *Team kit:* free, exactly one of each: Reactive jersey, Vest Plus, X Print bibs, Vortex Dusk socks, Limar Air Atlas UAP helmet. She chooses the sizes, all of them before she can save.
+  - *Extra kit:* optional, any active product including the team kit items, 1 to 10 pieces a line. Lines with the same product, size and leg length are merged.
+  - Leg length is for the X Print bibs only: standard, +2, +4 or +6 cm, at no extra charge (*default*). The bib pad is K9 for everyone, with no choice shown (*default*).
+  - Save Order saves everything or nothing; there are no drafts on the server. She can change her order until the round closes, then it is read only: "Orders closed on 29 December 2026. Ask the coach if something is wrong." (with the round's real date).
+- **Price and total.** The server sets every price from the product table. Each extra line stores the unit price at the time of saving; a later price change does not alter it until the order is saved again. Amount due = sum of quantity × stored unit price over extra lines that are not cancelled.
+- **Minimum quantities.** Pieces per product = team kit + extra pieces over all participants, sizes and leg lengths, shown as "OK", "Short by 3" or "No minimum set". Nothing is cancelled automatically: once the round has closed, the coach chooses Order Anyway or Cancel Extra Pieces for each product that is short (*default*), and the round cannot be confirmed before that. A product nobody ordered needs no decision. Cancelling affects the extra lines only: the rider still sees them as "Cancelled: not enough orders", and they leave her amount due and the supplier export.
+- **Payment.** Extra kit only, by bank transfer within 14 days, counted from the order deadline: 12 January 2027, the same for everyone (*default*). There is no online payment.
+  - Status, worked out from the data: Nothing to Pay (amount due 0); Not Final Yet (round open or closed); To Pay (confirmed or ordered, not paid, due date not passed); Overdue (after the due date, Leipzig time); Paid (marked by the coach).
+  - Before confirmation the page says: "Please do not transfer money yet. We confirm the final amount after orders close." Afterwards a rider with an amount due sees the amount, due date, account holder, IBAN and the payment reference: KIT27 and her name.
+  - Confirming is refused while account holder or IBAN is empty and anyone has an amount due.
+  - Only the coach marks an order paid or undoes it; who and when is stored. A coach correction that changes the amount due on a paid order clears the paid mark and tells the coach.
+  - Overdue is only a label, and unpaid orders do not block the supplier order; the coach sees a warning with the names before marking the round as ordered.
+- **Coach overview.** Who has ordered (Ordered or Missing), pieces per product, size and leg length split into team kit and extra, and money per person with total due and total paid. Two CSV exports: the supplier export (product, size, leg length, pieces; no names, no prices, no cancelled lines; from closed) and the packing list (participant, product, size, leg length, pieces, team kit or extra).
+- **Not in this version:** online payment, emails and reminders, returns and exchanges, stock, several rounds at once in the UI, the public demo.
 
 **Look and feel:** light theme for readability (agreed with Kosta, 19 November 2026; replaces the dark Espresso / Deep Blue / Champagne Gold theme): white cards on a soft lavender page, near-black ink text, Inter, one violet accent (#6250D6) for actions, selection and rider A, orange (#EB6834) for rider B, green (#1BAF7A) for rider C and yellow (#EDA100) for rider D in Compare (with legends, as yellow is below 3:1 on white); text keeps at least 5:1 contrast; chart series from the validated dataviz light palette (tokens in `apps/web/src/index.css`); rating colours from section 6. **Glass** is the default (agreed with Kosta, 18 December 2026): frosted, translucent panels (backdrop blur) over a backdrop carrying the PROLOG mark, in dark (espresso to deep blue, the mark in champagne gold; the default) or light (cream to lavender, the mark in violet and gold). Glass is always on, with no switch to turn it off; the top bar's Dark Mode button switches light and dark glass, remembered per browser (agreed with Kosta, 18 December 2026). The solid light theme described above is now only what a reduced-transparency system setting falls back to. A reduced-transparency system setting makes the panels opaque. The optical settings (blur 22 px, saturation 190 %, card 58 %, sidebar 42 %, background 22 %, specular rim 75 %; the amber glow on mandatory events went with the season strip layout, 21 December 2026) follow the glass reference Kosta shared and sit as `--glass-*` variables at the top of the theme in `index.css`.
 
