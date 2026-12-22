@@ -53,7 +53,7 @@ test.beforeEach(async ({ page }) => {
   )
 })
 
-test('rider: a staff link lands on her calendar; she signs up for a race', async ({ page }) => {
+test('rider: a staff link lands on her dashboard; she signs up for a race', async ({ page }) => {
   await asRider(page)
   let roster: unknown[] = []
   await page.route('**/rest/v1/rpc/event_roster', (route) => route.fulfill({ json: roster }))
@@ -74,9 +74,10 @@ test('rider: a staff link lands on her calendar; she signs up for a race', async
   })
 
   await page.goto('#/squad')
-  await expect(page).toHaveURL(/#\/me\/calendar$/)
+  await expect(page).toHaveURL(/#\/me$/)
   await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0)
 
+  await page.getByRole('link', { name: 'Team Calendar' }).click()
   await page.getByRole('link', { name: /Leipzig Kriterium/ }).click()
   await expect(page.getByRole('heading', { name: 'Leipzig Kriterium', level: 1 })).toBeVisible()
   await expect(page.getByText('Meet at the service course at 08:00.')).toBeVisible()
@@ -94,6 +95,80 @@ test('rider: a staff link lands on her calendar; she signs up for a race', async
   await expect(page.getByRole('region', { name: "Who's Going (1)" })).toContainText(
     '1 free seat in my car',
   )
+})
+
+test('rider: she zooms the season timeline and opens an event from it', async ({ page }) => {
+  // No animation: CI draws the 3D scene without a graphics card.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await asRider(page)
+  // The dashboard shows one season: next year's holds at any time of the year.
+  const year = String(new Date().getFullYear() + 1)
+  const race = { ...EVENT, start_date: `${year}-02-14`, end_date: `${year}-02-14` }
+  const meeting = {
+    ...EVENT,
+    id: '5eed0000-0000-4000-8000-000000000004',
+    kind: 'meeting',
+    title: 'Race Briefing',
+    start_date: `${year}-06-10`,
+    end_date: `${year}-06-10`,
+    race_category: null,
+    takes_sign_ups: false,
+    team_event: true,
+  }
+  await page.route('**/rest/v1/events?**', (route) => route.fulfill({ json: [race, meeting] }))
+  await page.route('**/rest/v1/rpc/event_roster', (route) =>
+    route.fulfill({ json: [{ event_id: EVENT.id, athlete_id: 'seed-01', name: 'Alma Kessler' }] }),
+  )
+  await page.goto('#/me')
+  const season = page.getByRole('region', { name: `Season ${year}` })
+  const timeline = season.getByRole('group', { name: 'Timeline' })
+  const race1 = season.getByRole('button', { name: /^Leipzig Kriterium/ })
+  const meeting1 = season.getByRole('button', { name: /^Race Briefing/ })
+  await expect(race1).toBeVisible()
+  const x = async (label: typeof race1) => (await label.boundingBox())?.x ?? 0
+  const apart = async () => (await x(meeting1)) - (await x(race1))
+  await expect.poll(apart).toBeGreaterThan(200)
+  const whole = await apart()
+
+  // Buttons zoom in and back out.
+  await season.getByRole('button', { name: 'Zoom In' }).click()
+  await expect.poll(apart).toBeGreaterThan(whole * 1.5)
+
+  // Dragging moves along the season and selects nothing.
+  const before = await x(race1)
+  await timeline.hover({ position: { x: 800, y: 380 } })
+  await page.mouse.down()
+  await page.mouse.move(500, 700, { steps: 5 })
+  await page.mouse.up()
+  await expect.poll(() => x(race1)).toBeLessThan(before - 100)
+  const open = season.getByRole('link', { name: /^Open Event/ })
+  await expect(open).toHaveAccessibleName('Open Event Leipzig Kriterium')
+
+  await season.getByRole('button', { name: 'Whole Season' }).click()
+  await expect.poll(async () => Math.abs((await apart()) - whole)).toBeLessThan(3)
+
+  // Ctrl + scroll, which is also how a trackpad pinch arrives.
+  await timeline.hover({ position: { x: 500, y: 380 } })
+  await page.keyboard.down('Control')
+  await page.mouse.wheel(0, -40)
+  await page.keyboard.up('Control')
+  await expect.poll(apart).toBeGreaterThan(whole * 1.2)
+  await season.getByRole('button', { name: 'Whole Season' }).click()
+  await expect.poll(async () => Math.abs((await apart()) - whole)).toBeLessThan(3)
+
+  // A click in the 3D scene itself, on the pole under the label.
+  const box = await meeting1.boundingBox()
+  if (!box) throw new Error('no label')
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height + 15)
+  await expect(open).toHaveAccessibleName('Open Event Race Briefing')
+  await season.getByRole('button', { name: 'Previous Event' }).click()
+  await expect(open).toHaveAccessibleName('Open Event Leipzig Kriterium')
+
+  await meeting1.click()
+  await season.getByRole('link', { name: 'Open Event Race Briefing' }).click()
+  await expect(page).toHaveURL(new RegExp(`#/me/calendar/${meeting.id}$`))
+  await expect(page.getByRole('heading', { name: 'Race Briefing', level: 1 })).toBeVisible()
 })
 
 test('rider: Join in the list rolls back when the database refuses it', async ({ page }) => {

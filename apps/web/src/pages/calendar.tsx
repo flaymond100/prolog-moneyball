@@ -1,7 +1,7 @@
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
-import { Check, ChevronLeft, ChevronRight, Plus, Star, UserRound } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
-import { Badge } from '@/components/ui/badge.tsx'
+import { DateTile } from '@/components/date-tile.tsx'
 import {
   EVENT_KIND_LABELS,
   EVENT_KIND_PLURALS,
@@ -159,7 +159,8 @@ export function EventList({
                 update({ when: w, year: undefined, month: undefined })
               }}
               className={cn(
-                'rounded-[9px] px-4 text-sm font-medium',
+                // The track's rounded-xl less its 4 px padding, so both curves run parallel.
+                'rounded-lg px-4 text-sm font-medium',
                 FOCUS,
                 filters.when === w
                   ? 'bg-popover text-foreground'
@@ -553,27 +554,7 @@ function EventRow({
           : '@min-[960px]:grid-cols-[64px_minmax(0,1.4fr)_minmax(0,1fr)_5.5rem]',
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          'flex h-14 w-16 flex-col items-center justify-center rounded-[14px] leading-tight',
-          mandatory
-            ? 'bg-mandatory-tile text-mandatory-tile-foreground'
-            : 'bg-secondary text-foreground',
-        )}
-      >
-        <span className="text-[18px] font-semibold tracking-tight whitespace-nowrap tabular-nums">
-          {tile.day}
-        </span>
-        <span
-          className={cn(
-            'text-xs whitespace-nowrap',
-            mandatory ? 'text-mandatory-tile-ink' : 'text-muted-foreground',
-          )}
-        >
-          {tile.weekday}
-        </span>
-      </span>
+      <DateTile {...tile} mandatory={mandatory} />
 
       <div className="min-w-0">
         <Link
@@ -691,26 +672,6 @@ function JoinButton({
         <p role="alert" className="col-span-full pt-1 text-sm text-destructive">
           {error}
         </p>
-      )}
-    </>
-  )
-}
-
-/** Mandatory and Athlete Event tags, for the event page. */
-export function EventTags({ event }: { event: CalendarEvent }) {
-  return (
-    <>
-      {isMandatory(event) && (
-        <Badge className="gap-1 border-mandatory-border bg-mandatory-soft text-mandatory">
-          <Star className="size-3 fill-current" aria-hidden="true" />
-          Mandatory
-        </Badge>
-      )}
-      {!event.teamEvent && (
-        <Badge variant="secondary" className="gap-1">
-          <UserRound className="size-3" aria-hidden="true" />
-          Athlete Event
-        </Badge>
       )}
     </>
   )

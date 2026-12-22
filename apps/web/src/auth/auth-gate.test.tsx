@@ -9,7 +9,7 @@ describe('AuthGate', () => {
 
   it('keeps a rider out of the staff views, whatever the link', async () => {
     renderAt('/squad', { status: 'rider', email: 'rider@example.com', athleteId: 'i900001' })
-    expect(await screen.findByRole('heading', { name: 'Calendar', level: 1 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /^Hey/, level: 1 })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Rider' })).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
     expect(screen.queryByText('Squad')).not.toBeInTheDocument()

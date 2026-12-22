@@ -158,7 +158,7 @@ describe('Calendar', () => {
     renderAt('/calendar/mock-athlete')
     await user.click(await screen.findByRole('button', { name: 'Make Team Event' }))
     await waitFor(() => {
-      expect(screen.queryByText('Athlete Event')).not.toBeInTheDocument()
+      expect(screen.queryByText(/Rider-organised/)).not.toBeInTheDocument()
     })
     expect(screen.queryByRole('button', { name: 'Make Team Event' })).not.toBeInTheDocument()
   })

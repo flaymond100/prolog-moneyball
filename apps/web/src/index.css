@@ -75,6 +75,18 @@
   --selected: var(--ink);
   --selected-foreground: #ffffff;
 
+  /* Rider dashboard season panel (22 December 2026): dark in both themes. */
+  --season: #1d1b2f;
+  --season-raised: #2f2c47;
+  --season-button: #45415f;
+  --season-line: #38344f;
+  --season-gap: #6b6590;
+  --season-muted: #bcb7d4;
+  --season-past: #a29cc0;
+  --season-mandatory: #ffb629;
+  --season-optional: #b3a9f5;
+  --season-optional-selected: #6a5cd6;
+
   /*
    * Chart series (power windows, durability, rider types in RIDER_TYPES order): the dataviz
    * reference light palette with violet first, validated on white (adjacent CVD ΔE ≥ 9.1,
@@ -376,6 +388,16 @@
   --color-dot-optional: var(--dot-optional);
   --color-dot-optional-selected: var(--dot-optional-selected);
   --color-selected: var(--selected);
+  --color-season: var(--season);
+  --color-season-raised: var(--season-raised);
+  --color-season-button: var(--season-button);
+  --color-season-line: var(--season-line);
+  --color-season-gap: var(--season-gap);
+  --color-season-muted: var(--season-muted);
+  --color-season-past: var(--season-past);
+  --color-season-mandatory: var(--season-mandatory);
+  --color-season-optional: var(--season-optional);
+  --color-season-optional-selected: var(--season-optional-selected);
   --color-selected-foreground: var(--selected-foreground);
 
   --color-rating-band-1: var(--rating-band-1);
