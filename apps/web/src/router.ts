@@ -18,6 +18,7 @@ import {
 } from '@/pages/calendar/routes.tsx'
 import { ComparePage } from '@/pages/compare.tsx'
 import { RiderDashboardPage } from '@/pages/me/dashboard.tsx'
+import { MyKitPage } from '@/pages/me/kit.tsx'
 import { MyProfilePage } from '@/pages/me/profile.tsx'
 import {
   RiderCalendarRoute,
@@ -194,6 +195,16 @@ const meEditEventRoute = createRoute({
   component: RiderEditEventRoute,
 })
 
+// Her kit order (TODO 15.1). Not in the public demo.
+const meKitRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/me/kit',
+  beforeLoad: () => {
+    notInDemo()
+  },
+  component: MyKitPage,
+})
+
 const meProfileRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/me/profile',
@@ -282,6 +293,7 @@ const routeTree = rootRoute.addChildren([
     meCalendarRoute.addChildren([meEventRoute]),
     meNewEventRoute,
     meEditEventRoute,
+    meKitRoute,
     meProfileRoute,
   ]),
   paletteRoute,

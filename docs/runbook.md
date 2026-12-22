@@ -398,3 +398,55 @@ Riders and staff get an email about 10 minutes after a team event is created, de
 - **What was sent:** the coach can read `event_changes` (`select event_id, action, changed_at, sent_at, outcome from event_changes order by id desc limit 20`). `outcome` says `sent to N`, or why nothing was sent (no net change, nobody to email). Resend → Emails shows each delivery.
 - **An email does not arrive:** check spam, then Resend → Emails. Then check `event_changes` for a row with no `sent_at` (still waiting or failing), then the function's logs (Dashboard → Edge Functions → send-event-emails → Logs, one `send_event_emails` line per run). `select status_code, content from net._http_response order by created desc limit 5` shows recent replies to pg_cron's calls.
 - **Who gets it:** every staff login and every rider with an account, except whoever made all the changes. Anyone who switched Email Me Calendar Changes off gets no email, except for mandatory events. Deleting a login removes it from the list.
+
+## 20. Kit Orders
+
+Riders order their team kit and extra kit under **Kit** in the rider portal (KB §12, TODO 15.1). The first round, "Kit 2027", comes with the migration and closes by itself on 29 December 2026 at 23:59 Leipzig time.
+
+After the merge has deployed (§17), riders see the Kit tab, but it says "You are not part of this kit order. Ask the coach." until the two steps below are done. Prices, bank details and names are never committed: the repo is public.
+
+**1. Load the products**
+
+1. Keep the catalogue in `~/prolog-data/kit-catalogue-2027.csv`. Prices are in cents (4000 is €40.00) and are exactly what riders pay.
+2. Turn it into SQL. The script writes `kit-catalogue-2027.sql` beside the CSV, touches no database, and refuses any path inside the repo:
+   ```bash
+   pnpm kit:sql --csv ~/prolog-data/kit-catalogue-2027.csv
+   ```
+3. Read the file, then paste it into the Supabase dashboard → **SQL Editor** and run it. It is one transaction: all products or none.
+
+To change a price, a size or a link, edit the CSV and do the same again: products are matched by name and updated, and nothing is deleted. Orders already saved keep their old price until the rider saves again. To take a product off the list: `update public.kit_products set active = false where name = '…';`.
+
+**2. Add the participants**
+
+Only the people you add take part. In the SQL Editor, list the riders and check the names (test athletes may be among them):
+
+```sql
+select id, name from public.athletes order by name;
+```
+
+Then add the riders by id, and anyone without an athlete record by name:
+
+```sql
+insert into public.kit_participants (round_id, athlete_id)
+select r.id, a.id from public.kit_rounds r, public.athletes a
+ where r.name = 'Kit 2027' and a.id in ('i…', 'i…');
+
+insert into public.kit_participants (round_id, person_name)
+select r.id, n from public.kit_rounds r, unnest(array['First Last', 'First Last']) as n
+ where r.name = 'Kit 2027';
+```
+
+Check the count: 14 people take part.
+
+```sql
+select coalesce(a.name, p.person_name) as name, u.email is not null as can_sign_in
+  from public.kit_participants p
+  left join public.athletes a on a.id = p.athlete_id
+  left join public.rider_accounts ra on ra.athlete_id = p.athlete_id
+  left join auth.users u on u.id = ra.user_id
+ order by 1;
+```
+
+A rider with `can_sign_in` false needs an account first (§18, Rider Access).
+
+**3. Tell the riders** to open <https://app.prolog-cycling.com/> → **Kit**, choose their sizes and press **Save Order**. Only a saved order counts. They can change it until the round closes.

@@ -1,5 +1,13 @@
 import { Link, Navigate, Outlet, useLocation } from '@tanstack/react-router'
-import { CalendarDays, House, LogOut, PanelLeftClose, PanelLeftOpen, UserRound } from 'lucide-react'
+import {
+  CalendarDays,
+  House,
+  LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Shirt,
+  UserRound,
+} from 'lucide-react'
 import prologLogo from '@/assets/prolog-logo.svg'
 import prologMark from '@/assets/prolog-mark.svg'
 import { useAuth } from '@/auth/auth-context.ts'
@@ -11,7 +19,7 @@ import { useSidebarCollapsed } from '@/lib/sidebar-collapsed.ts'
 import { cn } from '@/lib/utils.ts'
 
 // The rider portal's frame (TODO 13.5, KB §12), laid out like the staff app:
-// a collapsible menu on the left with her three views, a top bar with the theme toggle, her
+// a collapsible menu on the left with her four views, a top bar with the theme toggle, her
 // avatar and Sign Out, and the page at about 80% of the width. Phones get the
 // tabs at the bottom instead, within thumb reach. Any path outside /me, a
 // staff link she was sent for instance, lands on her dashboard; the staff
@@ -20,6 +28,7 @@ import { cn } from '@/lib/utils.ts'
 const TABS = [
   { to: '/me', label: 'Dashboard', icon: House },
   { to: '/me/calendar', label: 'Calendar', icon: CalendarDays },
+  { to: '/me/kit', label: 'Kit', icon: Shirt },
   { to: '/me/profile', label: 'My Profile', icon: UserRound },
 ] as const
 
@@ -153,7 +162,7 @@ export function RiderShell() {
       {/* Phones: the tabs sit at the bottom, within thumb reach. */}
       <nav
         aria-label="Rider tabs"
-        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-3 border-t bg-background sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t bg-background sm:hidden"
       >
         {TABS.map((tab) => (
           <Link

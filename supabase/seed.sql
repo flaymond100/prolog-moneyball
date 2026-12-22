@@ -559,3 +559,52 @@ values
 -- The seeded events queued calendar emails (TODO 13.9); mark them done so a
 -- local stack never tries to send them.
 update public.event_changes set sent_at = now(), outcome = 'seed' where sent_at is null;
+
+-- Kit orders (TODO 15.1) ---------------------------------------------------------------------
+-- Real product names with INVENTED prices: the real ones are never in the repo.
+-- The round closes a week after the seed loads, so ordering works at any time
+-- of the year. rider@example.com (seed-01) has not ordered yet.
+
+update public.kit_rounds
+   set closes_at = (current_date + 8)::timestamp at time zone 'Europe/Berlin'
+ where name = 'Kit 2027';
+
+insert into public.kit_products
+  (sort_order, name, description, sizes, price_cents, min_pieces, team_kit, leg_length_allowed, product_url)
+values
+  (1, 'Reactive Jersey', 'Short sleeve, close race fit.', '{2XS,XS,S,M,L,XL,2XL}', 4000, 5, true, false, 'https://example.com/reactive'),
+  (2, 'CX Pro Jersey', 'Short sleeve jersey.', '{2XS,XS,S,M,L,XL}', 3000, 5, false, false, null),
+  (3, 'Vanquish Long Sleeve Jersey', 'Light long sleeve for spring and autumn.', '{2XS,XS,S,M,L,XL}', 3500, 5, false, false, null),
+  (4, 'Vest Plus', 'Windproof front, mesh back.', '{2XS,XS,S,M,L,XL,2XL}', 2500, 5, true, false, null),
+  (5, 'X Print Bib Shorts', 'K9 pad, second-skin fit.', '{2XS,XS,S,M,L,XL,2XL}', 6000, 5, true, true, null),
+  (6, 'Frontier Print Aerosuit (gravel)', 'K9 pad, back and cargo pockets.', '{2XS,XS,S,M,L,XL}', 7000, 5, false, false, null),
+  (7, 'Madison Aerosuit', 'K9 pad, road race suit.', '{2XS,XS,S,M,L,XL}', 8000, 5, false, false, null),
+  (8, 'Kaba Arm Warmers', 'Thermal, water-repellent.', '{XS-S,M,L-XL}', 1500, 5, false, false, null),
+  (9, 'Vortex Dusk Socks', 'Aero socks with silicone grip.', '{S,M,L}', 1000, 5, true, false, null),
+  (10, 'Team Trucker Cap', 'Perforated, adjustable.', '{One size}', 1200, 10, false, false, null),
+  (11, 'Artic Winter Jacket', 'Windproof thermal jacket.', '{2XS,XS,S,M,L,XL}', 9000, 5, false, false, null),
+  (12, 'Limar Air Atlas UAP Helmet', 'S 52-56 cm, M 54-58 cm, L 57-62 cm.', '{S,M,L}', 10000, null, true, false, null);
+
+insert into public.kit_participants (round_id, athlete_id)
+select r.id, s.id from public.kit_rounds r cross join seed_riders s where r.name = 'Kit 2027';
+insert into public.kit_participants (round_id, person_name)
+select r.id, n from public.kit_rounds r
+ cross join unnest(array['Mara Example', 'Jule Example']) as n where r.name = 'Kit 2027';
+
+-- Seven riders have ordered: team kit in S or M, two of them with extra kit.
+insert into public.kit_orders (participant_id)
+select id from public.kit_participants where athlete_id between 'seed-02' and 'seed-08';
+insert into public.kit_order_lines (order_id, product_id, team_kit, size, leg_cm, quantity, unit_price_cents)
+select o.id, p.id, true, case when pa.athlete_id < 'seed-05' then 'S' else 'M' end,
+       case when p.leg_length_allowed and pa.athlete_id = 'seed-03' then 2 else 0 end, 1, 0
+  from public.kit_orders o
+  join public.kit_participants pa on pa.id = o.participant_id
+ cross join public.kit_products p
+ where p.team_kit;
+insert into public.kit_order_lines (order_id, product_id, team_kit, size, quantity, unit_price_cents)
+select o.id, p.id, false, 'S', x.quantity, p.price_cents
+  from (values ('seed-02', 'Madison Aerosuit', 1), ('seed-02', 'Reactive Jersey', 2),
+               ('seed-04', 'Madison Aerosuit', 2)) as x (athlete_id, product, quantity)
+  join public.kit_participants pa on pa.athlete_id = x.athlete_id
+  join public.kit_orders o on o.participant_id = pa.id
+  join public.kit_products p on p.name = x.product;

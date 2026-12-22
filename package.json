@@ -21,6 +21,7 @@
     "db:seed": "supabase db reset --local </dev/null && pnpm seed:derive",
     "seed:derive": "set -a && eval \"$(supabase status -o env 2>/dev/null </dev/null)\" && set +a && node --experimental-strip-types --no-warnings=ExperimentalWarning supabase/functions/scripts/derive-seed.ts",
     "cp60:check": "set -a && eval \"$(supabase status -o env 2>/dev/null </dev/null)\" && set +a && node --experimental-strip-types --no-warnings=ExperimentalWarning supabase/functions/scripts/cp60-check.ts",
+    "kit:sql": "node --experimental-strip-types --no-warnings=ExperimentalWarning supabase/functions/scripts/kit-catalogue-sql.ts",
     "demo:snapshot": "set -a && eval \"$(supabase status -o env 2>/dev/null </dev/null)\" && set +a && node apps/web/scripts/demo-snapshot.mjs"
   },
   "devDependencies": {
