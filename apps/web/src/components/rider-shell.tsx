@@ -1,5 +1,5 @@
 import { Link, Navigate, Outlet, useLocation } from '@tanstack/react-router'
-import { CalendarDays, LogOut, PanelLeftClose, PanelLeftOpen, UserRound } from 'lucide-react'
+import { CalendarDays, House, LogOut, PanelLeftClose, PanelLeftOpen, UserRound } from 'lucide-react'
 import prologLogo from '@/assets/prolog-logo.svg'
 import prologMark from '@/assets/prolog-mark.svg'
 import { useAuth } from '@/auth/auth-context.ts'
@@ -11,13 +11,14 @@ import { useSidebarCollapsed } from '@/lib/sidebar-collapsed.ts'
 import { cn } from '@/lib/utils.ts'
 
 // The rider portal's frame (TODO 13.5, KB §12), laid out like the staff app:
-// a collapsible menu on the left with her two views, a top bar with the theme toggle, her
+// a collapsible menu on the left with her three views, a top bar with the theme toggle, her
 // avatar and Sign Out, and the page at about 80% of the width. Phones get the
 // tabs at the bottom instead, within thumb reach. Any path outside /me, a
-// staff link she was sent for instance, lands on her calendar; the staff
+// staff link she was sent for instance, lands on her dashboard; the staff
 // views never render for a rider.
 
 const TABS = [
+  { to: '/me', label: 'Dashboard', icon: House },
   { to: '/me/calendar', label: 'Calendar', icon: CalendarDays },
   { to: '/me/profile', label: 'My Profile', icon: UserRound },
 ] as const
@@ -29,7 +30,7 @@ export function RiderShell() {
   const [collapsed, toggle] = useSidebarCollapsed()
 
   if (pathname !== '/me' && !pathname.startsWith('/me/')) {
-    return <Navigate to="/me/calendar" replace />
+    return <Navigate to="/me" replace />
   }
 
   return (
@@ -44,8 +45,8 @@ export function RiderShell() {
       >
         <div className={cn('flex items-center py-5', collapsed ? 'justify-center' : 'px-5')}>
           <Link
-            to="/me/calendar"
-            title="Calendar"
+            to="/me"
+            title="Dashboard"
             className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
           >
             {collapsed ? (
@@ -68,6 +69,7 @@ export function RiderShell() {
             <li key={to}>
               <Link
                 to={to}
+                activeOptions={{ exact: to === '/me' }}
                 // Collapsed: icon only, the label stays for screen readers and as a tooltip.
                 title={collapsed ? label : undefined}
                 className={cn(
@@ -114,7 +116,7 @@ export function RiderShell() {
 
       <div className="flex min-w-0 flex-1 flex-col pb-20 sm:pb-0">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-card/90 px-4 text-sm backdrop-blur sm:px-6">
-          <Link to="/me/calendar" className="shrink-0 sm:hidden" title="Calendar">
+          <Link to="/me" className="shrink-0 sm:hidden" title="Dashboard">
             <img src={prologMark} alt="PROLOG Audare Cycling Team" className="h-7 w-auto" />
           </Link>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
@@ -138,7 +140,11 @@ export function RiderShell() {
 
         <main
           aria-label="PROLOG Team Dashboard"
-          className="mx-auto w-full flex-1 px-4 py-6 sm:px-6 sm:py-7 xl:w-4/5 xl:px-0"
+          className={cn(
+            'mx-auto w-full flex-1 px-4 py-6 sm:px-6 sm:py-7',
+            // The dashboard's timeline needs the full width; it caps itself at 1120 px.
+            pathname !== '/me' && 'xl:w-4/5 xl:px-0',
+          )}
         >
           <Outlet />
         </main>
@@ -147,12 +153,13 @@ export function RiderShell() {
       {/* Phones: the tabs sit at the bottom, within thumb reach. */}
       <nav
         aria-label="Rider tabs"
-        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-2 border-t bg-background sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-3 border-t bg-background sm:hidden"
       >
         {TABS.map((tab) => (
           <Link
             key={tab.to}
             to={tab.to}
+            activeOptions={{ exact: tab.to === '/me' }}
             className={cn(
               'flex flex-col items-center gap-0.5 py-2 text-xs text-muted-foreground',
               '[&[aria-current=page]]:text-primary',

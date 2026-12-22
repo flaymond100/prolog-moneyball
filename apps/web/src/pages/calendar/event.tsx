@@ -1,13 +1,13 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ArrowLeft, ExternalLink, Pencil, Star, Trash2, Users } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { ArrowLeft, ExternalLink, Pencil, Trash2, Users } from 'lucide-react'
+import { Fragment, useId, useState, type ReactNode } from 'react'
 import { Avatar } from '@/components/avatar.tsx'
+import { DateTile } from '@/components/date-tile.tsx'
 import { LinkedText } from '@/components/linked-text.tsx'
-import { Badge } from '@/components/ui/badge.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import {
-  EVENT_KIND_LABELS,
   formatDateRange,
+  isMandatory,
   LOGISTICS,
   signUpNote,
   useAddEntry,
@@ -20,11 +20,11 @@ import {
   type CalendarEvent,
   type EventEntry,
 } from '@/data/calendar.ts'
+import { dateTile } from '@/data/calendar-filters.ts'
 import { useSquad } from '@/data/queries.ts'
+import { placeOf, typeLabel } from '@/data/rider-dashboard.ts'
 import { cn } from '@/lib/utils.ts'
-import { EventTags } from '@/pages/calendar.tsx'
 import { useInEventDrawer } from '@/pages/calendar/event-drawer-context.ts'
-import { Panel } from '@/pages/rider/panels.tsx'
 
 // One event (TODO 13.3, KB §12): the description, who is going with each
 // rider's comment, and the logistics. The coach edits, deletes and adds or
@@ -66,74 +66,103 @@ export function EventPage({ eventId, canEdit }: { eventId: string; canEdit: bool
       )}
       {event && (
         <>
-          <EventHeader event={event} actions={canEdit && <CoachActions event={event} />} />
-          <div
-            className={cn('grid gap-4', !inDrawer && 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]')}
-          >
-            <div className="space-y-4">
-              <EventDescription event={event} />
-              <EventLogistics event={event} />
-            </div>
+          <EventHeader event={event} staff actions={canEdit && <CoachActions event={event} />} />
+          <EventCard>
+            <EventDescription event={event} />
+            <EventLogistics event={event} />
             <WhoIsGoing event={event} canEdit={canEdit} />
-          </div>
+          </EventCard>
         </>
       )}
     </section>
   )
 }
 
-export function EventHeader({ event, actions }: { event: CalendarEvent; actions?: ReactNode }) {
-  const place = [event.location, event.country].filter(Boolean).join(', ')
-  const proposer = useEventProposers().data?.get(event.id)
+/** One panel with a line between its sections, like the calendar's list. */
+export function EventCard({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <div className="space-y-1.5">
-        <div className="flex flex-wrap gap-1.5">
-          <EventTags event={event} />
-          <Badge variant="outline">{EVENT_KIND_LABELS[event.kind]}</Badge>
-          {event.raceCategory && <Badge variant="secondary">{event.raceCategory}</Badge>}
-          {event.status === 'cancelled' && <Badge variant="destructive">Cancelled</Badge>}
-          {event.onWebsite && event.status !== 'cancelled' && (
-            <Badge variant="outline">On Website</Badge>
+    <div className="divide-y rounded-[22px] border bg-card px-4 shadow-card sm:px-6">
+      {children}
+    </div>
+  )
+}
+
+export function EventSection({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId()
+  return (
+    <section aria-labelledby={id} className="space-y-2.5 py-5">
+      <h2 id={id} className="text-sm font-semibold">
+        {title}
+      </h2>
+      {children}
+    </section>
+  )
+}
+
+/** The date tile, name and "Mandatory · Bundesliga race" line of the calendar's rows, larger. */
+export function EventHeader({
+  event,
+  staff = false,
+  actions,
+}: {
+  event: CalendarEvent
+  /** Staff also see whether it is on the public website. */
+  staff?: boolean
+  actions?: ReactNode
+}) {
+  const place = placeOf(event)
+  const proposer = useEventProposers().data?.get(event.id)
+  const mandatory = isMandatory(event)
+  const cancelled = event.status === 'cancelled'
+  const meta = [
+    mandatory && <span className="font-semibold text-mandatory">Mandatory</span>,
+    !event.teamEvent && (proposer ? `Rider-organised by ${proposer}` : 'Rider-organised'),
+    typeLabel(event),
+    cancelled && <span className="font-semibold text-destructive">Cancelled</span>,
+    event.teamEvent && proposer && `Proposed by ${proposer}`,
+    staff && event.onWebsite && !cancelled && 'On website',
+  ].filter(Boolean)
+  return (
+    <header className="space-y-4">
+      <div className="flex items-start gap-4">
+        <DateTile {...dateTile(event.startDate, event.endDate)} mandatory={mandatory} />
+        <div className="min-w-0 space-y-1">
+          <h1
+            id="page-title"
+            className={cn(
+              'text-[25px] leading-tight font-semibold break-words',
+              cancelled && 'line-through opacity-70',
+            )}
+          >
+            {event.title}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {meta.map((part, i) => (
+              <Fragment key={i}>
+                {i > 0 && ' · '}
+                {part}
+              </Fragment>
+            ))}
+          </p>
+          <p className="text-sm">
+            {formatDateRange(event.startDate, event.endDate)}
+            {place && ` · ${place}`}
+          </p>
+          {event.website && (
+            <a
+              href={event.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-8 items-center gap-1.5 text-sm font-medium text-primary underline-offset-2 hover:underline"
+            >
+              Event Website
+              <ExternalLink className="size-3.5" aria-hidden="true" />
+            </a>
           )}
         </div>
-        <h1 id="page-title" className="text-2xl font-semibold">
-          {event.title}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {formatDateRange(event.startDate, event.endDate)}
-          {place && ` · ${place}`}
-        </p>
-        {proposer && (
-          <p className="text-sm text-muted-foreground">
-            {event.teamEvent ? `Proposed by ${proposer}` : `Organised by ${proposer}`}
-          </p>
-        )}
-        {event.mandatory && event.teamEvent && event.status !== 'cancelled' && (
-          <p className="flex items-center gap-1.5 rounded-md border border-mandatory-border bg-mandatory-soft px-3 py-1.5 text-sm text-mandatory">
-            <Star className="size-4 fill-current" aria-hidden="true" />
-            Mandatory team event: every rider is expected.
-          </p>
-        )}
-        {!event.teamEvent && (
-          <p className="text-sm text-muted-foreground">
-            An athlete event: riders organise it themselves. It is not on the website.
-          </p>
-        )}
-        {event.website && (
-          <a
-            href={event.website}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-sm text-primary underline underline-offset-2"
-          >
-            Event website
-            <ExternalLink className="size-3.5" aria-hidden="true" />
-          </a>
-        )}
       </div>
       {actions}
-    </div>
+    </header>
   )
 }
 
@@ -143,8 +172,8 @@ function CoachActions({ event }: { event: CalendarEvent }) {
   const navigate = useNavigate()
   const error = remove.error ?? promote.error
   return (
-    <div className="flex flex-col items-end gap-2">
-      <div className="flex flex-wrap justify-end gap-2">
+    <div className="space-y-2">
+      <div className="flex flex-wrap gap-2">
         {!event.teamEvent && (
           <Button
             disabled={promote.isPending}
@@ -196,25 +225,23 @@ function CoachActions({ event }: { event: CalendarEvent }) {
 export function EventDescription({ event }: { event: CalendarEvent }) {
   if (!event.description) return null
   return (
-    <Panel title="Description">
+    <EventSection title="Description">
       <LinkedText text={event.description} />
-    </Panel>
+    </EventSection>
   )
 }
 
 export function EventLogistics({ event }: { event: CalendarEvent }) {
   const filled = LOGISTICS.filter((s) => event[s.key])
   return (
-    <Panel title="Logistics">
+    <EventSection title="Logistics">
       {filled.length === 0 ? (
         <p className="text-sm text-muted-foreground">No logistics yet.</p>
       ) : (
-        <dl className="space-y-4">
+        <dl className="space-y-3">
           {filled.map((s) => (
-            <div key={s.key} className="space-y-1">
-              <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                {s.label}
-              </dt>
+            <div key={s.key} className="gap-x-4 sm:grid sm:grid-cols-[10rem_minmax(0,1fr)]">
+              <dt className="text-sm text-muted-foreground">{s.label}</dt>
               <dd>
                 <LinkedText text={event[s.key] ?? ''} />
               </dd>
@@ -222,7 +249,7 @@ export function EventLogistics({ event }: { event: CalendarEvent }) {
           ))}
         </dl>
       )}
-    </Panel>
+    </EventSection>
   )
 }
 
@@ -231,7 +258,7 @@ export function RosterList({ entries }: { entries: EventEntry[] }) {
     return <p className="text-sm text-muted-foreground">Nobody yet.</p>
   }
   return (
-    <ul className="divide-y">
+    <ul className="space-y-1">
       {entries.map((e) => (
         <li key={e.athleteId} className="flex items-start gap-3 py-2">
           <Avatar name={e.name} path={e.avatarPath} />
@@ -249,7 +276,7 @@ function WhoIsGoing({ event, canEdit }: { event: CalendarEvent; canEdit: boolean
   const roster = useEventRoster()
   const entries = (roster.data ?? []).filter((r) => r.eventId === event.id)
   return (
-    <Panel title={`Who's Going (${String(entries.length)})`} className="self-start">
+    <EventSection title={`Who's Going (${String(entries.length)})`}>
       <p className="text-xs text-muted-foreground">{signUpNote(event)}</p>
       {roster.error && (
         <p role="alert" className="text-sm text-destructive">
@@ -257,7 +284,7 @@ function WhoIsGoing({ event, canEdit }: { event: CalendarEvent; canEdit: boolean
         </p>
       )}
       {canEdit ? <CoachRoster event={event} entries={entries} /> : <RosterList entries={entries} />}
-    </Panel>
+    </EventSection>
   )
 }
 
@@ -276,7 +303,7 @@ function CoachRoster({ event, entries }: { event: CalendarEvent; entries: EventE
       {entries.length === 0 ? (
         <p className="text-sm text-muted-foreground">Nobody yet.</p>
       ) : (
-        <ul className="divide-y">
+        <ul className="space-y-1">
           {entries.map((e) => (
             <li key={e.athleteId} className="flex items-start justify-between gap-3 py-2">
               <span className="flex min-w-0 items-start gap-3">

@@ -5,6 +5,7 @@ import { useAuth } from '@/auth/auth-context.ts'
 import { LinkedText } from '@/components/linked-text.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import {
+  isMandatory,
   openForRiders,
   signUpNote,
   useAddEntry,
@@ -18,13 +19,14 @@ import {
 } from '@/data/calendar.ts'
 import { useMyProfile } from '@/data/rider-contact.ts'
 import {
+  EventCard,
   EventDescription,
   EventHeader,
   EventLogistics,
+  EventSection,
   RosterList,
 } from '@/pages/calendar/event.tsx'
 import { useInEventDrawer } from '@/pages/calendar/event-drawer-context.ts'
-import { Panel } from '@/pages/rider/panels.tsx'
 
 // One event in the rider portal (TODO 13.5, KB §12): the same details as
 // staff see, with her own sign-up first. The database enforces the rules
@@ -33,7 +35,7 @@ import { Panel } from '@/pages/rider/panels.tsx'
 const COMMENT_MAX = 300
 
 const control =
-  'w-full rounded-md border bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50'
+  'w-full rounded-xl border bg-transparent px-3 py-2 text-sm placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50'
 
 export function RiderEventPage({ eventId }: { eventId: string }) {
   const { state } = useAuth()
@@ -81,18 +83,22 @@ export function RiderEventPage({ eventId }: { eventId: string }) {
             }
           />
           {event.takesSignUps && roster.data && (
-            <SignUpPanel event={event} athleteId={athleteId} mine={mine} />
+            <EventCard>
+              <SignUpPanel event={event} athleteId={athleteId} mine={mine} />
+            </EventCard>
           )}
-          <EventDescription event={event} />
-          <EventLogistics event={event} />
-          <Panel title={`Who's Going (${String(entries.length)})`}>
-            {!event.takesSignUps && (
-              <p className="text-xs text-muted-foreground">
-                No sign-up needed: this event is for everyone.
-              </p>
-            )}
-            <RosterList entries={entries} />
-          </Panel>
+          <EventCard>
+            <EventDescription event={event} />
+            <EventLogistics event={event} />
+            <EventSection title={`Who's Going (${String(entries.length)})`}>
+              {!event.takesSignUps && (
+                <p className="text-sm text-muted-foreground">
+                  No sign-up needed: this event is for everyone.
+                </p>
+              )}
+              {(event.takesSignUps || entries.length > 0) && <RosterList entries={entries} />}
+            </EventSection>
+          </EventCard>
         </>
       )}
     </section>
@@ -104,7 +110,7 @@ function OwnEventActions({ event }: { event: CalendarEvent }) {
   const remove = useDeleteEvent()
   const navigate = useNavigate()
   return (
-    <div className="flex flex-col items-end gap-2">
+    <div className="space-y-2">
       <div className="flex gap-2">
         <Button variant="outline" asChild>
           <Link to="/me/calendar/$eventId/edit" params={{ eventId: event.id }}>
@@ -200,11 +206,10 @@ function SignUpPanel({
 
   const commentField = (
     <label className="block space-y-1">
-      <span className="text-xs text-muted-foreground">
-        Comment for the team (optional), e.g. &quot;1 free seat in my car from Leipzig&quot;
-      </span>
+      <span className="text-xs text-muted-foreground">Comment for the team (optional)</span>
       <textarea
         rows={2}
+        placeholder="e.g. 1 free seat in my car from Leipzig"
         maxLength={COMMENT_MAX}
         value={comment}
         onChange={(e) => {
@@ -217,8 +222,11 @@ function SignUpPanel({
   )
 
   return (
-    <Panel title="Your Sign-Up" className={mine ? 'border-primary/40' : undefined}>
-      <p className="text-xs text-muted-foreground">{signUpNote(event, undefined, 'You')}</p>
+    <EventSection title="Your Sign-Up">
+      <p className="text-sm text-muted-foreground">
+        {isMandatory(event) && 'Every rider is expected. '}
+        {signUpNote(event, undefined, 'You')}
+      </p>
 
       {mine ? (
         <>
@@ -255,7 +263,7 @@ function SignUpPanel({
       ) : open ? (
         <form onSubmit={signUp} className="space-y-2" aria-label="Sign up">
           {commentField}
-          <Button type="submit" disabled={busy}>
+          <Button type="submit" className="h-11 rounded-xl px-5" disabled={busy}>
             {add.isPending ? 'Signing Up…' : 'Sign Up'}
           </Button>
         </form>
@@ -268,6 +276,6 @@ function SignUpPanel({
           {error.message}
         </p>
       )}
-    </Panel>
+    </EventSection>
   )
 }

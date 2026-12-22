@@ -30,8 +30,32 @@ describe('Rider portal', () => {
     vi.restoreAllMocks()
   })
 
-  it('lands a rider on her calendar with her events marked Going', async () => {
-    renderAt('/', RIDER)
+  it('lands a rider on her dashboard, where she signs up for a race and withdraws', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const { router } = renderAt('/', RIDER)
+    expect(await screen.findByRole('heading', { name: /^Hey/, level: 1 })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/me')
+    const next = screen.getByRole('region', { name: 'Next Race' })
+    expect(next).toHaveTextContent('No more races on your plan.')
+
+    await user.click(screen.getByRole('button', { name: 'Show 1 other race you could join' }))
+    await user.click(screen.getByRole('button', { name: 'Sign Up for Leipzig Kriterium (Mock)' }))
+    await waitFor(() => {
+      expect(next).toHaveTextContent('45 days to Leipzig Kriterium (Mock)')
+    })
+    expect(screen.queryByRole('region', { name: 'Other Races' })).not.toBeInTheDocument()
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Withdraw from Leipzig Kriterium (Mock)' }),
+    )
+    await waitFor(() => {
+      expect(next).toHaveTextContent('No more races on your plan.')
+    })
+  })
+
+  it('shows her calendar with her events marked Going', async () => {
+    renderAt('/me/calendar', RIDER)
     expect(await screen.findByRole('heading', { name: /^Calendar/, level: 1 })).toBeInTheDocument()
     const camp = await screen.findByRole('link', { name: /Winter Camp \(Mock\)/ })
     expect(camp).toHaveAttribute('href', '/#/me/calendar/mock-camp')
@@ -124,7 +148,7 @@ describe('Rider portal', () => {
 
     const panel = await screen.findByRole('dialog', { name: 'Saturday Coffee Ride' })
     expect(within(panel).getByRole('heading', { name: 'Saturday Coffee Ride' })).toBeInTheDocument()
-    expect(within(panel).getByText('Athlete Event')).toBeInTheDocument()
+    expect(within(panel).getByText(/Rider-organised by/)).toBeInTheDocument()
     expect(within(panel).getByRole('link', { name: 'Edit' })).toBeInTheDocument()
     const going = within(panel).getByRole('region', { name: /Who's Going/ })
     expect(within(going).getByText(me.name)).toBeInTheDocument()
